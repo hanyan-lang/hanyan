@@ -36,7 +36,7 @@ git clone https://codeberg.org/hanyan-lang/hanyan.git
 克隆下来直接跑解释器（只要 Python 3，无第三方依赖）：
 
 ```bash
-python3 hanyan.py 示例/01-你好.han
+python3 hanyan.py 运行 示例/01-你好.han
 ```
 
 目录速览：`hanyan.py` 解释器 / `库` 内置库 / `自举` 自举链 / `原生版` C 后端与运行时 / `渲染引擎` `游戏引擎` / `测试` / `工具` / `示例` / `语法手册.md`。
