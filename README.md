@@ -4,10 +4,11 @@
 
 ## 在线体验（不用装任何东西）
 
-- 官网与全部文档：https://hanyan-lang.netlify.app
-- 浏览器里直接写代码、直接运行：https://hanyan-lang.netlify.app/在线体验/编译器/index.html
-- 汉言版 2048：https://hanyan-lang.netlify.app/在线体验/2048/index.html
+- 官网与全部文档：https://hanyan-lang.github.io/hanyan/
+- 浏览器里直接写代码、直接运行：https://hanyan-lang.github.io/hanyan/在线体验/编译器/index.html
+- 汉言版 2048：https://hanyan-lang.github.io/hanyan/在线体验/2048/index.html
 - 镜像站：https://hanyan-lang.surge.sh
+- 源码：GitHub `hanyan-lang/hanyan` · Codeberg `hanyan-lang/hanyan`（内容一致，MIT）
 
 ## 三个组成部分
 
