@@ -1,0 +1,36 @@
+# 原生版/测试/RIPEMD.han —— T383 验收（内置 RIPEMD160）
+# ① 官方测试向量（RIPEMD-160 原始规范页面 9 条）
+# ② 边界：空串、1 字节、55/56/64/65 字节（补齐边界前后）
+# ③ UTF-8 文本与重复构造的长文本
+# ④ 类型报错
+# 期望值全部由 CPython hashlib.new("ripemd160", ...) 与 OpenSSL 3.0.2 legacy provider 现算核对。
+
+说 "== 官方测试向量 =="
+断言(RIPEMD160("") 等于 "9c1185a5c5e9fc54612808977ee8f548b2258d31", "空串")
+断言(RIPEMD160("a") 等于 "0bdc9d2d256b3ee9daae347be6f4dc835a467ffe", "a")
+断言(RIPEMD160("abc") 等于 "8eb208f7e05d987a9b044a8e98c6b087f15a0bfc", "abc")
+断言(RIPEMD160("message digest") 等于 "5d0689ef49d2fae572b881b123a85ffa21595f36", "message digest")
+断言(RIPEMD160("abcdefghijklmnopqrstuvwxyz") 等于 "f71c27109c692c1b56bbdceb5b9d2865b3708dbc", "a..z")
+断言(RIPEMD160("abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq") 等于 "12a053384a9c0c88e405a06c27dcf49ada62eb2b", "56 字节")
+断言(RIPEMD160("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789") 等于 "b0e20b6e3116640286ed3a87a5713079b21f5189", "字母数字")
+断言(RIPEMD160(文本重复次("1234567890", 8)) 等于 "9b752e45573d4b39f4dbd3323cab82bf63326bfb", "8×1234567890")
+说 "官方 8 条一致（百万 a 单独测）"
+
+说 "== 补齐边界 =="
+断言(RIPEMD160(文本重复次("y", 64)) 等于 "475c1883fcb86926a4799ffdb778dcebe741409b", "64 字节块边界")
+断言(RIPEMD160(文本重复次("x", 65)) 等于 "8421cbafb84e777fbd88c89863cee557103515d5", "65 字节跨块")
+断言(RIPEMD160(文本重复次("abcdefghij", 100)) 等于 "21a8077cb52cf2609cf4463affbce8fe1d878a14", "1000 字节")
+断言(长度(RIPEMD160("汉言")) 等于 40, "输出 40 位十六进制")
+
+说 "== UTF-8 与长文本 =="
+断言(RIPEMD160("汉言") 等于 "12cfc46effebb4ec5d43c62c104326c9370fa881", "UTF-8 汉言")
+断言(RIPEMD160(文本重复次("汉言中文编程", 25)) 等于 "2606000d4671599567b6802d708eaab87eb43580", "450 字节 UTF-8")
+断言(RIPEMD160(文本重复次("a", 1000000)) 等于 "52783243c1697bdbe16d37f97f68f08325dc1528", "百万元 a")
+说 "UTF-8 与长文本一致"
+
+说 "== 报错 =="
+尝试
+    RIPEMD160(123)
+捕获 错
+    说 错.信息
+说 "== 完成 =="

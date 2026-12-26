@@ -1,0 +1,123 @@
+# HTTP 客户端库验收（T22c）
+# 覆盖：HTTP构造请求 / HTTP解析响应 / HTTP读响应，正常路径与报错路径。
+# 读响应用单进程自连接：服务端先发预置响应再关闭，客户端随后读——同线程顺序执行即可，
+# 因此原生与解释器可以逐字节比对同一份文件。
+# 边界（写入进度.md）：不支持 chunked、不支持二进制体（由 字节文本 拒绝 NUL）、
+#                      不同时支持 keep-alive（请求自动带 Connection: close）。
+
+引用 "../../库/HTTP.han"
+
+函数 核对(名称, 实际, 期望)
+    断言(实际 等于 期望, "{名称} 不一致：{实际} ≠ {期望}")
+
+说 "== 构造请求 =="
+核对("GET 无体", HTTP构造请求("GET", "/", [], 空),
+"GET / HTTP/1.1\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
+核对("POST 中文体按字节计长", HTTP构造请求("POST", "/提交", [], "你好"),
+"POST /提交 HTTP/1.1\r\nContent-Length: 6\r\nConnection: close\r\n\r\n你好")
+核对("四字节表情按字节计长", HTTP构造请求("PUT", "/表情", [], "🙂"),
+"PUT /表情 HTTP/1.1\r\nContent-Length: 4\r\nConnection: close\r\n\r\n🙂")
+核对("自定义头", HTTP构造请求("GET", "/a", [["Accept", "text/plain"]], 空),
+"GET /a HTTP/1.1\r\nAccept: text/plain\r\nContent-Length: 0\r\nConnection: close\r\n\r\n")
+核对("显式 Connection 不重复", HTTP构造请求("GET", "/a", [["Connection", "keep-alive"]], 空),
+"GET /a HTTP/1.1\r\nConnection: keep-alive\r\nContent-Length: 0\r\n\r\n")
+核对("显式 Content-Length 合规则保留", HTTP构造请求("POST", "/x", [["Content-Length", "2"]], "ab"),
+"POST /x HTTP/1.1\r\nContent-Length: 2\r\nConnection: close\r\n\r\nab")
+
+说 "== 解析响应 =="
+响应 = HTTP解析响应("HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nContent-Length: 6\r\n\r\n你好")
+核对("状态码", 响应["状态码"], 200)
+核对("原因", 响应["原因"], "OK")
+核对("头名转小写", 响应["头"]["content-type"], "text/plain")
+核对("体", 响应["体"], "你好")
+核对("体字节长度", 字节长度(响应["体"]), 6)
+
+响响 = HTTP解析响应("HTTP/1.1 404 Not Found\r\nServer: x\r\n\r\n")
+核对("多词原因", 响响["原因"], "Not Found")
+核对("无体为空", 响响["体"], "")
+核对("无体头", 响响["头"]["server"], "x")
+
+带空 = HTTP解析响应("HTTP/1.1 200 OK\r\nX-测试 :  值  \r\n\r\n")
+核对("头名去空白", 带空["头"]["x-测试"], "值")
+核对("头值去空白", 带空["头"]["x-测试"], "值")
+
+零体 = HTTP解析响应("HTTP/1.1 204 No Content\r\nContent-Length: 0\r\n\r\n")
+核对("204 状态码", 零体["状态码"], 204)
+核对("204 体为空", 零体["体"], "")
+
+说 "== 解析报错 =="
+尝试
+    HTTP解析响应("HTTP/1.1 200 OK\r\nContent-Type: text/plain")
+捕获 错
+    核对("缺空行", 错["信息"], "HTTP 响应头部超过 8192 字节或缺少空行（收到 41 字节）")
+尝试
+    HTTP解析响应("GARBAGE\r\n\r\n")
+捕获 错
+    核对("状态行不是 HTTP/", 错["信息"], "HTTP 状态行不合法：GARBAGE")
+尝试
+    HTTP解析响应("HTTP/1.1 abc OK\r\n\r\n")
+捕获 错
+    核对("状态码非数字", 错["信息"], "HTTP 状态码必须是三位数字，实际是 abc")
+尝试
+    HTTP解析响应("HTTP/1.1 999 OK\r\n\r\n")
+捕获 错
+    核对("状态码越界", 错["信息"], "HTTP 状态码超出 100 到 599：999")
+尝试
+    HTTP解析响应("HTTP/1.1 200 OK\r\n没有冒号\r\n\r\n")
+捕获 错
+    核对("头缺冒号", 错["信息"], "HTTP 头缺少冒号：没有冒号")
+尝试
+    HTTP解析响应("HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n1\r\na\r\n0\r\n\r\n")
+捕获 错
+    核对("chunked 不支持", 错["信息"], "HTTP 响应使用分块传输（chunked），本库暂不支持")
+尝试
+    HTTP解析响应("HTTP/1.1 200 OK\r\nContent-Length: 9\r\n\r\n你好")
+捕获 错
+    核对("长度不符", 错["信息"], "HTTP 响应体是 6 字节，与 Content-Length 9 不符")
+尝试
+    HTTP构造请求("POST", "/x", [["Content-Length", "2"]], "abc")
+捕获 错
+    核对("请求长度不符", 错["信息"], "HTTP 请求体是 3 字节，与 Content-Length 2 不符")
+尝试
+    HTTP构造请求("POST", "/x", [["Content-Length", "abc"]], "")
+捕获 错
+    核对("请求长度非数字", 错["信息"], "Content-Length 必须是数字，实际是 abc")
+尝试
+    HTTP构造请求("GET", "/x", [["只有名"]], 空)
+捕获 错
+    核对("头不是两项", 错["信息"], "HTTP 头必须是 [名, 值] 两项，实际是 1 项")
+尝试
+    HTTP构造请求("GET", "/x", [[" ", "v"]], 空)
+捕获 错
+    核对("头名为空", 错["信息"], "HTTP 头名不能为空")
+
+说 "== 读响应（自连接） =="
+监听 = TCP监听(0)
+客户端 = TCP连接("127.0.0.1", TCP端口(监听))
+服务端 = TCP接受(监听)
+预置 = "HTTP/1.1 201 Created\r\nContent-Type: text/plain\r\nContent-Length: 6\r\n\r\n创建"
+TCP发送(服务端, 预置)
+TCP关闭(服务端)
+响应二 = HTTP读响应(客户端)
+核对("读响应状态码", 响应二["状态码"], 201)
+核对("读响应原因", 响应二["原因"], "Created")
+核对("读响应体", 响应二["体"], "创建")
+核对("读响应头", 响应二["头"]["content-type"], "text/plain")
+TCP关闭(客户端)
+TCP关闭(监听)
+
+说 "== 读响应：分段发送 =="
+# 服务端把响应拆成两次写；客户端按字节累积后一次解码，体必须完整。
+# 注意：这只证明“多次发送”能拼回，不等于证明 recv 在字符中间被切断时也安全——
+#       那需要真并发，放在 测试/test_http.py 里用 Python 服务端逐步发送来验证。
+监听二 = TCP监听(0)
+客户端二 = TCP连接("127.0.0.1", TCP端口(监听二))
+服务端二 = TCP接受(监听二)
+TCP发送(服务端二, "HTTP/1.1 200 OK\r\nContent-Length: 12\r\n\r\n你")
+TCP发送(服务端二, "好世界")
+TCP关闭(服务端二)
+响应三 = HTTP读响应(客户端二)
+核对("分段状态码", 响应三["状态码"], 200)
+核对("分段体完整", 响应三["体"], "你好世界")
+TCP关闭(客户端二)
+TCP关闭(监听二)

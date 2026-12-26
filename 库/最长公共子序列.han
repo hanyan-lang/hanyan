@@ -1,0 +1,89 @@
+# 库/最长公共子序列.han —— T220 最长公共子序列（O(nm) 动态规划）
+#
+# 前缀 _lc*（本文件专用）。
+# LCS_长度(甲, 乙) 只给长度（滚动两行，内存 O(乙长)）。
+# LCS_序列(甲, 乙) 给一个最长公共子序列（回溯口径：字符相等就取；否则取 dp 较大的一边，
+# 两边相等时优先「去掉甲尾」这一边，保证确定性）。
+# 按码点逐字符比较，不做大小写折叠/Unicode 规范化。
+# 边界：甲/乙 每边 ≤ 300 个字符；O(nm) 时间、O(nm) 内存（仅 LCS_序列）。
+_lc_长限 = 300
+
+函数 _lcv_文(值, 名)
+    如果 类型(值) 不等于 "文本"
+        报错(名 + " 必须是文本，实际是 " + 类型(值))
+    如果 长度(值) > _lc_长限
+        报错(名 + " 的长度不能超过 300")
+    返回 值
+
+函数 LCS_长度(甲, 乙)
+    _lcl_x = _lcv_文(甲, "最长公共子序列 的甲")
+    _lcl_y = _lcv_文(乙, "最长公共子序列 的乙")
+    _lcl_m = 长度(_lcl_y)
+    _lcl_前 = []
+    _lcl_k = 0
+    当 _lcl_k <= _lcl_m
+        追加(_lcl_前, 0)
+        _lcl_k = _lcl_k + 1
+    _lcl_i = 1
+    当 _lcl_i <= 长度(_lcl_x)
+        _lcl_今 = [0]
+        _lcl_j = 1
+        当 _lcl_j <= _lcl_m
+            _lcl_上 = _lcl_前[_lcl_j]
+            _lcl_左 = _lcl_今[_lcl_j - 1]
+            如果 码点(_lcl_x, _lcl_i - 1) 等于 码点(_lcl_y, _lcl_j - 1)
+                追加(_lcl_今, _lcl_前[_lcl_j - 1] + 1)
+            否则如果 _lcl_上 >= _lcl_左
+                追加(_lcl_今, _lcl_上)
+            否则
+                追加(_lcl_今, _lcl_左)
+            _lcl_j = _lcl_j + 1
+        _lcl_前 = _lcl_今
+        _lcl_i = _lcl_i + 1
+    返回 _lcl_前[_lcl_m]
+
+函数 LCS_序列(甲, 乙)
+    _lcs_x = _lcv_文(甲, "最长公共子序列 的甲")
+    _lcs_y = _lcv_文(乙, "最长公共子序列 的乙")
+    _lcs_n = 长度(_lcs_x)
+    _lcs_m = 长度(_lcs_y)
+    _lcs_t = []
+    _lcs_i = 0
+    当 _lcs_i <= _lcs_n
+        _lcs_行 = []
+        _lcs_j = 0
+        当 _lcs_j <= _lcs_m
+            追加(_lcs_行, 0)
+            _lcs_j = _lcs_j + 1
+        追加(_lcs_t, _lcs_行)
+        _lcs_i = _lcs_i + 1
+    _lcs_i = 1
+    当 _lcs_i <= _lcs_n
+        _lcs_j = 1
+        当 _lcs_j <= _lcs_m
+            如果 码点(_lcs_x, _lcs_i - 1) 等于 码点(_lcs_y, _lcs_j - 1)
+                _lcs_t[_lcs_i][_lcs_j] = _lcs_t[_lcs_i - 1][_lcs_j - 1] + 1
+            否则如果 _lcs_t[_lcs_i - 1][_lcs_j] >= _lcs_t[_lcs_i][_lcs_j - 1]
+                _lcs_t[_lcs_i][_lcs_j] = _lcs_t[_lcs_i - 1][_lcs_j]
+            否则
+                _lcs_t[_lcs_i][_lcs_j] = _lcs_t[_lcs_i][_lcs_j - 1]
+            _lcs_j = _lcs_j + 1
+        _lcs_i = _lcs_i + 1
+    _lcs_倒 = []
+    _lcs_i = _lcs_n
+    _lcs_j = _lcs_m
+    当 _lcs_i > 0 且 _lcs_j > 0
+        如果 码点(_lcs_x, _lcs_i - 1) 等于 码点(_lcs_y, _lcs_j - 1)
+            追加(_lcs_倒, 字符(码点(_lcs_x, _lcs_i - 1)))
+            _lcs_i = _lcs_i - 1
+            _lcs_j = _lcs_j - 1
+        否则如果 _lcs_t[_lcs_i - 1][_lcs_j] >= _lcs_t[_lcs_i][_lcs_j - 1]
+            _lcs_i = _lcs_i - 1
+        否则
+            _lcs_j = _lcs_j - 1
+    _lcs_出 = []
+    _lcs_k = 长度(_lcs_倒) - 1
+    当 _lcs_k >= 0
+        追加(_lcs_出, _lcs_倒[_lcs_k])
+        _lcs_k = _lcs_k - 1
+    返回 连接(_lcs_出, "")

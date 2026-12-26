@@ -1,0 +1,62 @@
+# 原生版/测试/MD5.han —— MD5验收（期望由 CPython hashlib 现算，不来自被测实现）
+函数 查文本(名, 实, 期)
+    如果 实 等于 期
+        返回 0
+    报错("断言失败：" + 名 + " 期望 " + 期 + " 实际 " + 实)
+
+函数 造长(n)
+    文 = []
+    i = 0
+    当 i < n
+        追加(文, "a")
+        i = i + 1
+    返回 连接(文, "")
+
+查文本("MD5.空.长", 转文本(长度(MD5(""))), "32")
+查文本("MD5.空.值", MD5(""), "d41d8cd98f00b204e9800998ecf8427e")
+查文本("MD5.abc.长", 转文本(长度(MD5("abc"))), "32")
+查文本("MD5.abc.值", MD5("abc"), "900150983cd24fb0d6963f7d28e17f72")
+查文本("MD5.汉.长", 转文本(长度(MD5("汉言"))), "32")
+查文本("MD5.汉.值", MD5("汉言"), "f05439d0e2cbc5daf77cf6911fdd3129")
+查文本("MD5.a55.长", 转文本(长度(MD5("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"))), "32")
+查文本("MD5.a55.值", MD5("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "ef1772b6dff9a122358552954ad0df65")
+查文本("MD5.a56.长", 转文本(长度(MD5("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"))), "32")
+查文本("MD5.a56.值", MD5("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "3b0c8ac703f828b04c6c197006d17218")
+查文本("MD5.a119.长", 转文本(长度(MD5("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"))), "32")
+查文本("MD5.a119.值", MD5("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "8a7bd0732ed6a28ce75f6dabc90e1613")
+查文本("MD5.a120.长", 转文本(长度(MD5("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"))), "32")
+查文本("MD5.a120.值", MD5("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "5f61c0ccad4cac44c75ff505e1f1e537")
+查文本("MD5.a1000.长", 转文本(长度(MD5("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"))), "32")
+查文本("MD5.a1000.值", MD5("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "cabe45dcc9ae5b66ba86600cca6b8ba8")
+查文本("MD5.消息50.长", 转文本(长度(MD5("消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息"))), "32")
+查文本("MD5.消息50.值", MD5("消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息"), "e4ca57eba4fc11689d3581381be33420")
+查文本("MD5.混合.长", 转文本(长度(MD5("汉言hanyan 2026"))), "32")
+查文本("MD5.混合.值", MD5("汉言hanyan 2026"), "808e3c3cb5c79b7c9643bc0b1e18b3e4")
+
+# 用 造长 复用长文本，验证「同内容不同构造方式」结果一致
+查文本("MD5.造长.值", MD5(造长(1000)), "cabe45dcc9ae5b66ba86600cca6b8ba8")
+
+# 参数校验（解释器与原生文案都要一致）
+记号 = 0
+尝试
+    MD5(1)
+捕获 错
+    如果 包含(错.信息, "MD5 需要文本")
+        记号 = 1
+查文本("err1", 转文本(记号), "1")
+记号 = 0
+尝试
+    MD5([1, 2])
+捕获 错
+    如果 包含(错.信息, "MD5 需要文本")
+        记号 = 2
+查文本("err2", 转文本(记号), "2")
+记号 = 0
+尝试
+    MD5(真)
+捕获 错
+    如果 包含(错.信息, "MD5 需要文本")
+        记号 = 3
+查文本("err3", 转文本(记号), "3")
+
+说("全部通过：21 条 MD5 断言 + 3 组报错")

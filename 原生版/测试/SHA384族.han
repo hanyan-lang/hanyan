@@ -1,0 +1,31 @@
+# 原生版/测试/SHA384族.han —— T493/T494 验收（HMAC/PBKDF2/HKDF 的 SHA3-384 与 SHA-512/224 补缺）
+# 参考值由 CPython 3.12 的 hashlib/hmac 现算（sha3_384、sha512_224、pbkdf2_hmac），逐字节对照。
+# 口径：HMAC 分组取 SHA3-384 的速率 104 字节（FIPS 202），SHA-512/224 取 128 字节；
+#       PBKDF2 同分组同摘要；HKDF 上限 255*48 = 12240 字节。
+
+说 "== HMAC_SHA3_384 =="
+断言(HMAC_SHA3_384("", "") 等于 "adca89f07bbfbeaf58880c1572379ea2416568fd3b66542bd42599c57c4567e6ae086299ea216c6f3e7aef90b6191d24", "空键空消息")
+断言(HMAC_SHA3_384("key", "The quick brown fox jumps over the lazy dog") 等于 "aa739ad9fcdf9be4a04f06680ade7a1bd1e01a0af64accb04366234cf9f6934a0f8589772f857681fcde8acc256091a2", "经典短语")
+断言(HMAC_SHA3_384("密钥", "消息") 等于 "1d3231c23dab3c8fe2c37dfbfbf8cfb522c9b3c9a239687048a413fee097037a8829f7af5469b01fdb5b7f671dca39e3", "UTF-8 键与消息")
+断言(长度(HMAC_SHA3_384("key", "abc")) 等于 96, "输出 96 位十六进制")
+
+说 "== HMAC_SHA512_224 =="
+断言(HMAC_SHA512_224("", "") 等于 "de43f6b96f2d08cebe1ee9c02c53d96b68c1e55b6c15d6843b410d4c", "空键空消息")
+断言(HMAC_SHA512_224("key", "The quick brown fox jumps over the lazy dog") 等于 "a1afb4f708cb63570639195121785ada3dc615989cc3c73f38e306a3", "经典短语")
+断言(HMAC_SHA512_224("密钥", "消息") 等于 "9e7110b855b57bb5238e6876fcb59e4074af928745ed5a3f58ef8ea4", "UTF-8 键与消息")
+断言(长度(HMAC_SHA512_224("key", "abc")) 等于 56, "输出 56 位十六进制")
+
+说 "== PBKDF2 =="
+断言(PBKDF2_SHA3_384("password", "salt", 1, 48) 等于 "7d7aba341e6ac84e9938f0f5a2f63c07daa3e0584cc6db99650a75eb2948f2b9591f591c805c9e918a2755fef7b7a3b0", "迭代 1")
+断言(PBKDF2_SHA3_384("password", "salt", 4096, 48) 等于 "9a5f1e45e8b83f1b259ba72d11c5908701b8678b86f01d81196771818e614d01797d3d5ac440435f00209cae8723c58c", "迭代 4096")
+断言(PBKDF2_SHA3_384("口令", "盐", 1000, 48) 等于 "a7007cbd2faaa59856c5b42ed3b0815201be3f18c7668c63e4a31ca54037eb8b0d72754144c1eeaeca521ad436cc72e5", "UTF-8 口令与盐")
+断言(PBKDF2_SHA512_224("password", "salt", 1, 28) 等于 "b34ab626276a61ce19d2ecb4c7e15f8198a2989abd74ade61cd6b117", "迭代 1")
+断言(PBKDF2_SHA512_224("password", "salt", 4096, 28) 等于 "ed54af699cc307e08965098bda5ff4e41ea1931f46da771c1ea9128e", "迭代 4096")
+断言(PBKDF2_SHA512_224("口令", "盐", 1000, 28) 等于 "b1dbe27090d86dc10bb85276fcc79cfe23fb63a7d4253dadf7834953", "UTF-8 口令与盐")
+
+说 "== HKDF_SHA3_384 =="
+断言(HKDF_SHA3_384("input key material", "salt", "info", 48) 等于 "8e3aff390153eccbc53281b97cba417f5da3db00a4534c31a8d67f03507cc5eb42e91c34513a387f5404f534bfa73761", "常规参数")
+断言(HKDF_SHA3_384("材料", "盐", "信息", 48) 等于 "8b4735dc09818c9b944c7f19d4f405863340240586201c0bdaa49e2ba73ee50c333e1bed890628859ca418a1cb40741b", "UTF-8 三个入参")
+断言(长度(HKDF_SHA3_384("ikm", "", "", 100)) 等于 200, "空盐按 48 个零字节、输出 100 字节")
+断言(HKDF_SHA3_384("ikm", "", "", 48) 等于 子串(HKDF_SHA3_384("ikm", "", "", 100), 0, 96), "扩展前 48 字节与短输出一致")
+说 "完成"

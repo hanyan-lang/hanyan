@@ -1,0 +1,272 @@
+# 库/CDQ分治.han —— T384 三维偏序（CDQ 分治 + 归并排序 + 树状数组）
+#
+# 问题：给定 n 个点 (甲, 乙, 丙)，对每个点 i 统计满足
+#   甲[j] <= 甲[i] 且 乙[j] <= 乙[i] 且 丙[j] <= 丙[i]
+# 的 j 的个数（含 i 自己），重复点各算一次。
+#
+# 做法：按 (甲, 乙, 丙) 排序后做自底向上的 CDQ 分治（按 乙 归并、按 丙 用树状数组统计），
+#       O(n log^2 n)。这里用「自底向上按宽度翻倍」而不是递归，避免汉言没有局部作用域时
+#       递归子调用把父层边界变量冲掉。
+#
+# 接口：CDQ_三维偏序(点表) -> 每个点的被支配计数（含自身），按输入顺序返回
+# 约定：点表 1..2000 个点，每个点是 [甲, 乙, 丙] 三个整数，分量 |值| ≤ 10^9。
+# 本文件是库，不带 主()。
+
+_CDQ_点限 = 2000
+_CDQ_值限 = 1000000000
+
+_CDQ_甲 = []
+_CDQ_乙 = []
+_CDQ_丙 = []
+_CDQ_序 = []
+_CDQ_计 = []
+_CDQ_丙位 = []
+_CDQ_值 = []
+_CDQ_树 = []
+_CDQ_临 = []
+_CDQ_重 = []
+_CDQ_归 = []
+_CDQ_点个数 = 0
+_CDQ_原点数 = 0
+_CDQ_丙数 = 0
+_CDQ_左 = 0
+_CDQ_中 = 0
+_CDQ_右 = 0
+
+函数 _CDQ_校验(点表)
+    如果 类型(点表) 不等于 "列表"
+        报错("CDQ_三维偏序 需要点表（列表），实际是 " + 类型(点表))
+    _CDQ_点个数 = 长度(点表)
+    如果 _CDQ_点个数 < 1
+        报错("CDQ_三维偏序 的点表不能为空")
+    如果 _CDQ_点个数 > _CDQ_点限
+        报错("CDQ_三维偏序 的点数不能超过 2000")
+    _CDQ_甲 = []
+    _CDQ_乙 = []
+    _CDQ_丙 = []
+    _CDQ_v_i = 0
+    当 _CDQ_v_i < _CDQ_点个数
+        _CDQ_v_p = 点表[_CDQ_v_i]
+        如果 类型(_CDQ_v_p) 不等于 "列表"
+            报错("CDQ_三维偏序 的第 " + 转文本(_CDQ_v_i) + " 个点不是列表")
+        如果 长度(_CDQ_v_p) 不等于 3
+            报错("CDQ_三维偏序 的第 " + 转文本(_CDQ_v_i) + " 个点必须有 3 个分量")
+        _CDQ_v_k = 0
+        当 _CDQ_v_k < 3
+            如果 类型(_CDQ_v_p[_CDQ_v_k]) 不等于 "整数"
+                报错("CDQ_三维偏序 的第 " + 转文本(_CDQ_v_i) + " 个点的第 " + 转文本(_CDQ_v_k + 1) + " 个分量不是整数")
+            如果 绝对值(_CDQ_v_p[_CDQ_v_k]) > _CDQ_值限
+                报错("CDQ_三维偏序 的分量绝对值不能超过 10^9")
+            _CDQ_v_k = _CDQ_v_k + 1
+        追加(_CDQ_甲, _CDQ_v_p[0])
+        追加(_CDQ_乙, _CDQ_v_p[1])
+        追加(_CDQ_丙, _CDQ_v_p[2])
+        _CDQ_v_i = _CDQ_v_i + 1
+
+函数 _CDQ_在前(_CDQ_x, _CDQ_y)
+    如果 _CDQ_甲[_CDQ_x] < _CDQ_甲[_CDQ_y]
+        返回 真
+    如果 _CDQ_甲[_CDQ_x] > _CDQ_甲[_CDQ_y]
+        返回 假
+    如果 _CDQ_乙[_CDQ_x] < _CDQ_乙[_CDQ_y]
+        返回 真
+    如果 _CDQ_乙[_CDQ_x] > _CDQ_乙[_CDQ_y]
+        返回 假
+    如果 _CDQ_丙[_CDQ_x] < _CDQ_丙[_CDQ_y]
+        返回 真
+    返回 假
+
+函数 _CDQ_位次(_CDQ_g)
+    _CDQ_g_低 = 0
+    _CDQ_g_高 = 长度(_CDQ_值) - 1
+    当 _CDQ_g_低 < _CDQ_g_高
+        _CDQ_g_中 = 整除(_CDQ_g_低 + _CDQ_g_高, 2)
+        如果 _CDQ_值[_CDQ_g_中] < _CDQ_g
+            _CDQ_g_低 = _CDQ_g_中 + 1
+        否则
+            _CDQ_g_高 = _CDQ_g_中
+    返回 _CDQ_g_低 + 1
+
+函数 _CDQ_压缩()
+    _CDQ_c_i = 0
+    _CDQ_值 = []
+    当 _CDQ_c_i < _CDQ_点个数
+        追加(_CDQ_值, _CDQ_丙[_CDQ_c_i])
+        _CDQ_c_i = _CDQ_c_i + 1
+    排序(_CDQ_值)
+    _CDQ_丙位 = []
+    _CDQ_c_i = 0
+    当 _CDQ_c_i < _CDQ_点个数
+        追加(_CDQ_丙位, _CDQ_位次(_CDQ_丙[_CDQ_c_i]))
+        _CDQ_c_i = _CDQ_c_i + 1
+    _CDQ_丙数 = 长度(_CDQ_值)
+    _CDQ_树 = []
+    _CDQ_c_i = 0
+    当 _CDQ_c_i <= _CDQ_丙数
+        追加(_CDQ_树, 0)
+        _CDQ_c_i = _CDQ_c_i + 1
+
+函数 _CDQ_树加(_CDQ_w, _CDQ_z)
+    _CDQ_s = _CDQ_w
+    当 _CDQ_s <= _CDQ_丙数
+        _CDQ_树[_CDQ_s] = _CDQ_树[_CDQ_s] + _CDQ_z
+        _CDQ_s = _CDQ_s + 位与(_CDQ_s, 0 - _CDQ_s)
+
+函数 _CDQ_树查(_CDQ_w)
+    _CDQ_s = _CDQ_w
+    _CDQ_r = 0
+    当 _CDQ_s > 0
+        _CDQ_r = _CDQ_r + _CDQ_树[_CDQ_s]
+        _CDQ_s = _CDQ_s - 位与(_CDQ_s, 0 - _CDQ_s)
+    返回 _CDQ_r
+
+函数 _CDQ_初并()
+    _CDQ_临 = []
+    _CDQ_p = _CDQ_左
+    _CDQ_q = _CDQ_中
+    当 _CDQ_p < _CDQ_中
+        如果 _CDQ_q < _CDQ_右
+            如果 _CDQ_在前(_CDQ_序[_CDQ_p], _CDQ_序[_CDQ_q])
+                追加(_CDQ_临, _CDQ_序[_CDQ_p])
+                _CDQ_p = _CDQ_p + 1
+            否则
+                追加(_CDQ_临, _CDQ_序[_CDQ_q])
+                _CDQ_q = _CDQ_q + 1
+        否则
+            追加(_CDQ_临, _CDQ_序[_CDQ_p])
+            _CDQ_p = _CDQ_p + 1
+    当 _CDQ_q < _CDQ_右
+        追加(_CDQ_临, _CDQ_序[_CDQ_q])
+        _CDQ_q = _CDQ_q + 1
+    _CDQ_t = 0
+    当 _CDQ_t < 长度(_CDQ_临)
+        _CDQ_序[_CDQ_左 + _CDQ_t] = _CDQ_临[_CDQ_t]
+        _CDQ_t = _CDQ_t + 1
+
+函数 _CDQ_去重()
+    _CDQ_u_甲 = []
+    _CDQ_u_乙 = []
+    _CDQ_u_丙 = []
+    _CDQ_u_重 = []
+    _CDQ_归 = []
+    _CDQ_p_i = 0
+    当 _CDQ_p_i < _CDQ_原点数
+        追加(_CDQ_归, 0)
+        _CDQ_p_i = _CDQ_p_i + 1
+    _CDQ_p_i = 0
+    当 _CDQ_p_i < _CDQ_原点数
+        _CDQ_p_x = _CDQ_序[_CDQ_p_i]
+        _CDQ_p_同 = 假
+        如果 长度(_CDQ_u_甲) > 0
+            _CDQ_p_g = 长度(_CDQ_u_甲) - 1
+            如果 _CDQ_甲[_CDQ_p_x] 等于 _CDQ_u_甲[_CDQ_p_g] 且 _CDQ_乙[_CDQ_p_x] 等于 _CDQ_u_乙[_CDQ_p_g] 且 _CDQ_丙[_CDQ_p_x] 等于 _CDQ_u_丙[_CDQ_p_g]
+                _CDQ_p_同 = 真
+                _CDQ_u_重[_CDQ_p_g] = _CDQ_u_重[_CDQ_p_g] + 1
+                _CDQ_归[_CDQ_p_x] = _CDQ_p_g
+        如果 _CDQ_p_同 等于 假
+            追加(_CDQ_u_甲, _CDQ_甲[_CDQ_p_x])
+            追加(_CDQ_u_乙, _CDQ_乙[_CDQ_p_x])
+            追加(_CDQ_u_丙, _CDQ_丙[_CDQ_p_x])
+            _CDQ_归[_CDQ_p_x] = 长度(_CDQ_u_甲) - 1
+            追加(_CDQ_u_重, 1)
+        _CDQ_p_i = _CDQ_p_i + 1
+    _CDQ_甲 = _CDQ_u_甲
+    _CDQ_乙 = _CDQ_u_乙
+    _CDQ_丙 = _CDQ_u_丙
+    _CDQ_重 = _CDQ_u_重
+    _CDQ_点个数 = 长度(_CDQ_u_甲)
+
+函数 _CDQ_初排()
+    _CDQ_序 = []
+    _CDQ_i = 0
+    当 _CDQ_i < _CDQ_点个数
+        追加(_CDQ_序, _CDQ_i)
+        _CDQ_i = _CDQ_i + 1
+    _CDQ_宽 = 1
+    当 _CDQ_宽 < _CDQ_点个数
+        _CDQ_起 = 0
+        当 _CDQ_起 < _CDQ_点个数
+            _CDQ_左 = _CDQ_起
+            _CDQ_中 = 最小值(_CDQ_起 + _CDQ_宽, _CDQ_点个数)
+            _CDQ_右 = 最小值(_CDQ_中 + _CDQ_宽, _CDQ_点个数)
+            如果 _CDQ_中 < _CDQ_右
+                _CDQ_初并()
+            _CDQ_起 = _CDQ_起 + 2 * _CDQ_宽
+        _CDQ_宽 = _CDQ_宽 * 2
+
+函数 _CDQ_计数()
+    _CDQ_i = _CDQ_左
+    _CDQ_j = _CDQ_中
+    当 _CDQ_j < _CDQ_右
+        当 _CDQ_i < _CDQ_中
+            如果 _CDQ_乙[_CDQ_序[_CDQ_i]] > _CDQ_乙[_CDQ_序[_CDQ_j]]
+                跳出
+            _CDQ_树加(_CDQ_丙位[_CDQ_序[_CDQ_i]], _CDQ_重[_CDQ_序[_CDQ_i]])
+            _CDQ_i = _CDQ_i + 1
+        _CDQ_计[_CDQ_序[_CDQ_j]] = _CDQ_计[_CDQ_序[_CDQ_j]] + _CDQ_树查(_CDQ_丙位[_CDQ_序[_CDQ_j]])
+        _CDQ_j = _CDQ_j + 1
+    _CDQ_k = _CDQ_左
+    当 _CDQ_k < _CDQ_i
+        _CDQ_树加(_CDQ_丙位[_CDQ_序[_CDQ_k]], 0 - _CDQ_重[_CDQ_序[_CDQ_k]])
+        _CDQ_k = _CDQ_k + 1
+
+函数 _CDQ_按并()
+    _CDQ_临 = []
+    _CDQ_p = _CDQ_左
+    _CDQ_q = _CDQ_中
+    当 _CDQ_p < _CDQ_中
+        如果 _CDQ_q < _CDQ_右
+            如果 _CDQ_乙[_CDQ_序[_CDQ_q]] < _CDQ_乙[_CDQ_序[_CDQ_p]]
+                追加(_CDQ_临, _CDQ_序[_CDQ_q])
+                _CDQ_q = _CDQ_q + 1
+            否则
+                追加(_CDQ_临, _CDQ_序[_CDQ_p])
+                _CDQ_p = _CDQ_p + 1
+        否则
+            追加(_CDQ_临, _CDQ_序[_CDQ_p])
+            _CDQ_p = _CDQ_p + 1
+    当 _CDQ_q < _CDQ_右
+        追加(_CDQ_临, _CDQ_序[_CDQ_q])
+        _CDQ_q = _CDQ_q + 1
+    _CDQ_t = 0
+    当 _CDQ_t < 长度(_CDQ_临)
+        _CDQ_序[_CDQ_左 + _CDQ_t] = _CDQ_临[_CDQ_t]
+        _CDQ_t = _CDQ_t + 1
+
+函数 _CDQ_分层()
+    _CDQ_宽 = 1
+    当 _CDQ_宽 < _CDQ_点个数
+        _CDQ_起 = 0
+        当 _CDQ_起 < _CDQ_点个数
+            _CDQ_左 = _CDQ_起
+            _CDQ_中 = 最小值(_CDQ_起 + _CDQ_宽, _CDQ_点个数)
+            _CDQ_右 = 最小值(_CDQ_中 + _CDQ_宽, _CDQ_点个数)
+            如果 _CDQ_中 < _CDQ_右
+                _CDQ_计数()
+                _CDQ_按并()
+            _CDQ_起 = _CDQ_起 + 2 * _CDQ_宽
+        _CDQ_宽 = _CDQ_宽 * 2
+
+函数 CDQ_三维偏序(点表)
+    _CDQ_校验(点表)
+    _CDQ_原点数 = _CDQ_点个数
+    _CDQ_初排()
+    _CDQ_去重()
+    _CDQ_序 = []
+    _CDQ_r_i = 0
+    当 _CDQ_r_i < _CDQ_点个数
+        追加(_CDQ_序, _CDQ_r_i)
+        _CDQ_r_i = _CDQ_r_i + 1
+    _CDQ_压缩()
+    _CDQ_计 = []
+    _CDQ_r_i = 0
+    当 _CDQ_r_i < _CDQ_点个数
+        追加(_CDQ_计, _CDQ_重[_CDQ_r_i])
+        _CDQ_r_i = _CDQ_r_i + 1
+    _CDQ_分层()
+    _CDQ_果 = []
+    _CDQ_r_i = 0
+    当 _CDQ_r_i < _CDQ_原点数
+        追加(_CDQ_果, _CDQ_计[_CDQ_归[_CDQ_r_i]])
+        _CDQ_r_i = _CDQ_r_i + 1
+    返回 _CDQ_果

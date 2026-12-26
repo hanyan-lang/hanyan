@@ -1,0 +1,89 @@
+# 原生版/测试/SHA384.han —— SHA384 验收（期望由 CPython hashlib/hmac 现算，不来自被测实现）
+
+函数 查文本(名, 实, 期)
+    如果 实 等于 期
+        返回 0
+    报错("断言失败：" + 名 + " 期望 " + 期 + " 实际 " + 实)
+
+函数 造长(n)
+    文 = []
+    i = 0
+    当 i < n
+        追加(文, "a")
+        i = i + 1
+    返回 连接(文, "")
+
+查文本("SHA384.空.长", 转文本(长度(SHA384(""))), "96")
+查文本("SHA384.空.值", SHA384(""), "38b060a751ac96384cd9327eb1b1e36a21fdb71114be07434c0cc7bf63f6e1da274edebfe76f65fbd51ad2f14898b95b")
+查文本("SHA384.abc.长", 转文本(长度(SHA384("abc"))), "96")
+查文本("SHA384.abc.值", SHA384("abc"), "cb00753f45a35e8bb5a03d699ac65007272c32ab0eded1631a8b605a43ff5bed8086072ba1e7cc2358baeca134c825a7")
+查文本("SHA384.汉.长", 转文本(长度(SHA384("汉言"))), "96")
+查文本("SHA384.汉.值", SHA384("汉言"), "05bb8bcbd5f86468101a276272730919ae3b180f28a45dfa6cf99efcdb550f17bf4e1afd1ef0ccd5a48182b7240829c8")
+查文本("SHA384.混合.长", 转文本(长度(SHA384("汉言hanyan 2026"))), "96")
+查文本("SHA384.混合.值", SHA384("汉言hanyan 2026"), "6e100e79f0aa31cbd326edb5ec6c282388bee11f9ef5e56155a604fe8ffab52ab0992d24d63de285bfd4a2a3e9dc5e6b")
+查文本("SHA384.a111.长", 转文本(长度(SHA384("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"))), "96")
+查文本("SHA384.a111.值", SHA384("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "3c37955051cb5c3026f94d551d5b5e2ac38d572ae4e07172085fed81f8466b8f90dc23a8ffcdea0b8d8e58e8fdacc80a")
+查文本("SHA384.a112.长", 转文本(长度(SHA384("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"))), "96")
+查文本("SHA384.a112.值", SHA384("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "187d4e07cb306103c69967bf544d0dfbe9042577599c73c330abc0cb64c61236d5ed565ee19119d8c31779a38f791fcd")
+查文本("SHA384.a127.长", 转文本(长度(SHA384("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"))), "96")
+查文本("SHA384.a127.值", SHA384("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "9bd06b1763c2cf7aef40e795dc65bc96d59c41b537f3ad72ebdefd485476b5717c1aeb37c327fe9c1831b12b9efd08ae")
+查文本("SHA384.a128.长", 转文本(长度(SHA384("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"))), "96")
+查文本("SHA384.a128.值", SHA384("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "edb12730a366098b3b2beac75a3bef1b0969b15c48e2163c23d96994f8d1bef760c7e27f3c464d3829f56c0d53808b0b")
+查文本("SHA384.a129.长", 转文本(长度(SHA384("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"))), "96")
+查文本("SHA384.a129.值", SHA384("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "39b6f5a7b0e781dbc419f72e49b30eaac10f2c98c4403bc610da31067fd1b48f324138c8615d2b496d08d73d5e865326")
+查文本("SHA384.a1000.长", 转文本(长度(SHA384("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"))), "96")
+查文本("SHA384.a1000.值", SHA384("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "f54480689c6b0b11d0303285d9a81b21a93bca6ba5a1b4472765dca4da45ee328082d469c650cd3b61b16d3266ab8ced")
+查文本("SHA384.消息50.长", 转文本(长度(SHA384("消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息"))), "96")
+查文本("SHA384.消息50.值", SHA384("消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息"), "7558e2fd9fda0d7e6cdc74ebb153d1bae9b71a0d33d20bfc12947e6c1985485788916a10353b2670ab0fd3a9ff209f58")
+查文本("SHA384.键键.值", HMAC_SHA384("键", "汉言消息"), "b30a870b6a01c91aa0ea503af8a92a5e9e755f3708408f736d6325ed06dae8cf9b3bde305ed5546435c8eb5bf51f1118")
+查文本("SHA384.键a1.值", HMAC_SHA384("a", "汉言消息"), "7ab77dca19b6491c615285c2df14d33e70ae1b06bbf78da9b8f048326ae3946df043d55abd57e70ece3ef79d54bbecff")
+查文本("SHA384.键a127.值", HMAC_SHA384("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "汉言消息"), "865e2427031bf054d53730d36f5af99e0631c042dd0d29d2e795505de000b6fd26b1c3409bdc64de76162123c30412d9")
+查文本("SHA384.键a128.值", HMAC_SHA384("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "汉言消息"), "dfb402593dcfd7248c5c2a892703c9fde016b7188840137891cf91c3d431e6b2d821f12d9443f314cdf70f32efc91071")
+查文本("SHA384.键a129.值", HMAC_SHA384("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "汉言消息"), "77832b6a0ff8661739ba91ab198fc4cd5d53c71ea6082077cb48d2f8fc3d830f438a0c5bb509d0bbfe7fc7d10f6b9417")
+查文本("SHA384.键a256.值", HMAC_SHA384("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "汉言消息"), "4d0599092160e946786b900937a167a81c7613b5fa7f473b16e2a40f0a49a3c127caad68286e94ed9c8378fee5e558f5")
+查文本("SHA384.消消息.值", HMAC_SHA384("键", "消息"), "093f9cac65d390bc363a4a49fd94c0f71c0ba67334c7efb43b3ce06115b3a91136b8ed736a5a3545739e740f5077c85f")
+查文本("SHA384.消abc.值", HMAC_SHA384("键", "abc"), "310a14b94f4b4f6e54b7622eecdc44f22d1dc571980ba41e38ca2097c61f74b9aebefe26299261cd7eb5346bfb0d2e2b")
+查文本("SHA384.消空.值", HMAC_SHA384("键", ""), "e67fbf999c983314e215fd3ca2c1a4861ff037d07b71afa3394d45539c8a43aa999a2de9ac28a2a2b5ef81019a897b81")
+查文本("SHA384.消长9.值", HMAC_SHA384("键", "abcdefghi"), "5de3f0b6f69e374082d83f1422bcd4a897f6b87cbf873761966457f1959c2da38f5eb0593edba7983fcdf554f83ecd2e")
+
+# 用 造长 复用长文本，验证「同内容不同构造方式」结果一致
+查文本("SHA384.造长.值", SHA384(造长(1000)), "f54480689c6b0b11d0303285d9a81b21a93bca6ba5a1b4472765dca4da45ee328082d469c650cd3b61b16d3266ab8ced")
+
+# 参数校验（解释器与原生文案都要一致）
+记号 = 0
+尝试
+    SHA384(1)
+捕获 错
+    如果 包含(错.信息, "SHA384 需要文本")
+        记号 = 1
+查文本("err1", 转文本(记号), "1")
+记号 = 0
+尝试
+    SHA384([1, 2])
+捕获 错
+    如果 包含(错.信息, "SHA384 需要文本")
+        记号 = 2
+查文本("err2", 转文本(记号), "2")
+记号 = 0
+尝试
+    SHA384(真)
+捕获 错
+    如果 包含(错.信息, "SHA384 需要文本")
+        记号 = 3
+查文本("err3", 转文本(记号), "3")
+记号 = 0
+尝试
+    HMAC_SHA384(1, "消息")
+捕获 错
+    如果 包含(错.信息, "HMAC_SHA384 的 键 需要文本")
+        记号 = 4
+查文本("err4", 转文本(记号), "4")
+记号 = 0
+尝试
+    HMAC_SHA384("键", 2)
+捕获 错
+    如果 包含(错.信息, "HMAC_SHA384 的 消息 需要文本")
+        记号 = 5
+查文本("err5", 转文本(记号), "5")
+
+说("全部通过：33 条断言 + 5 组报错")

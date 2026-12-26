@@ -1,0 +1,142 @@
+# 库/印度GSTIN.han —— 印度商品与服务税登记号（GSTIN，T485）
+# 口径（固定）：
+#   1) 15 位：2 位州码 + 10 位 PAN + 1 位实体码 + 1 位固定 Z + 1 位校验字符。
+#   2) 校验（GSTN 公布算法，base-36 模 36）：前 14 位各转成 0..35 的值（数字 0-9、字母 A-Z），
+#      自左起第 1、3、5…位乘 1，第 2、4、6…位乘 2；每个乘积按 36 进制拆成高位与个位再相加；
+#      全部相加后对 36 取余，r，校验值 = (36 − r) mod 36，再按 base-36 表折回字符。
+#   3) 可核范例：27AAPFU0939F1ZV → 累计和 221，221 mod 36 = 5，校验值 31 = V（合法）；
+#      29AAGCB7383J1Z4 → 176，176 mod 36 = 32，校验值 4（合法）。
+#   4) 本库只做算式校验：不查 GSTN 登记状态，不校验州码是否是真实州/辖区，也不判 PAN 是否有效。
+# 本文件是库，不带 主()。
+
+_gst表 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+
+函数 _gst隔(_gst_c)
+    如果 _gst_c 等于 " "
+        返回 真
+    如果 _gst_c 等于 "-"
+        返回 真
+    返回 假
+
+函数 _gst收壳(_gst_w)
+    _gst_t = ""
+    _gst_i = 0
+    当 _gst_i < 长度(_gst_w)
+        _gst_c = 子串(_gst_w, _gst_i, 1)
+        如果 _gst隔(_gst_c) 等于 假
+            _gst_t = _gst_t + _gst_c
+        _gst_i = _gst_i + 1
+    返回 _gst_t
+
+函数 _gst大(_gst_w)
+    _gst_t = ""
+    _gst_i = 0
+    当 _gst_i < 长度(_gst_w)
+        _gst_n = 码点(_gst_w, _gst_i)
+        如果 _gst_n >= 97 且 _gst_n <= 122
+            _gst_t = _gst_t + 字符(_gst_n - 32)
+        否则
+            _gst_t = _gst_t + 子串(_gst_w, _gst_i, 1)
+        _gst_i = _gst_i + 1
+    返回 _gst_t
+
+函数 _gst是数(_gst_c)
+    _gst_n = 码点(_gst_c, 0)
+    如果 _gst_n >= 48 且 _gst_n <= 57
+        返回 真
+    返回 假
+
+函数 _gst是字(_gst_c)
+    _gst_n = 码点(_gst_c, 0)
+    如果 _gst_n >= 65 且 _gst_n <= 90
+        返回 真
+    返回 假
+
+函数 _gst是表(_gst_c)
+    _gst_n = 码点(_gst_c, 0)
+    如果 _gst_n >= 48 且 _gst_n <= 57
+        返回 真
+    如果 _gst_n >= 65 且 _gst_n <= 90
+        返回 真
+    返回 假
+
+函数 _gst值(_gst_c)
+    _gst_n = 码点(_gst_c, 0)
+    如果 _gst_n >= 48 且 _gst_n <= 57
+        返回 _gst_n - 48
+    返回 _gst_n - 55
+
+函数 GSTIN_规范(_gst_w)
+    如果 类型(_gst_w) 不等于 "文本"
+        报错("GSTIN_规范 的 号码 需要文本，实际是 " + 类型(_gst_w))
+    返回 _gst大(_gst收壳(_gst_w))
+
+函数 _gst验(_gst_w, _gst名, _gst位)
+    如果 类型(_gst_w) 不等于 "文本"
+        报错(_gst名 + " 的 号码 需要文本，实际是 " + 类型(_gst_w))
+    _gst_s = _gst大(_gst收壳(_gst_w))
+    如果 长度(_gst_s) 不等于 _gst位
+        报错(_gst名 + " 的 号码 需要 " + 转文本(_gst位) + " 位，实际是 " + 转文本(长度(_gst_s)) + " 位")
+    返回 _gst_s
+
+# 结构：前 2 位数字、2–6 位字母、7–10 位数字、11 位字母、12 位字母或数字、13 位 Z、14 位字母或数字
+函数 GSTIN_结构(_gst_w)
+    _gst_s = _gst验(_gst_w, "GSTIN_结构", 15)
+    _gst_i = 0
+    当 _gst_i < 2
+        如果 _gst是数(子串(_gst_s, _gst_i, 1)) 等于 假
+            报错("GSTIN_结构 的第 " + 转文本(_gst_i + 1) + " 位 需要数字，实际是 “" + 子串(_gst_s, _gst_i, 1) + "”")
+        _gst_i = _gst_i + 1
+    _gst_i = 2
+    当 _gst_i < 7
+        如果 _gst是字(子串(_gst_s, _gst_i, 1)) 等于 假
+            报错("GSTIN_结构 的第 " + 转文本(_gst_i + 1) + " 位 需要字母，实际是 “" + 子串(_gst_s, _gst_i, 1) + "”")
+        _gst_i = _gst_i + 1
+    _gst_i = 7
+    当 _gst_i < 11
+        如果 _gst是数(子串(_gst_s, _gst_i, 1)) 等于 假
+            报错("GSTIN_结构 的第 " + 转文本(_gst_i + 1) + " 位 需要数字，实际是 “" + 子串(_gst_s, _gst_i, 1) + "”")
+        _gst_i = _gst_i + 1
+    如果 _gst是字(子串(_gst_s, 11, 1)) 等于 假
+        报错("GSTIN_结构 的第 12 位 需要字母，实际是 “" + 子串(_gst_s, 11, 1) + "”")
+    如果 _gst是表(子串(_gst_s, 12, 1)) 等于 假
+        报错("GSTIN_结构 的第 13 位 需要字母或数字，实际是 “" + 子串(_gst_s, 12, 1) + "”")
+    如果 子串(_gst_s, 13, 1) 不等于 "Z"
+        报错("GSTIN_结构 的第 14 位 需要 Z，实际是 “" + 子串(_gst_s, 13, 1) + "”")
+    如果 _gst是表(子串(_gst_s, 14, 1)) 等于 假
+        报错("GSTIN_结构 的第 15 位 需要字母或数字，实际是 “" + 子串(_gst_s, 14, 1) + "”")
+    返回 _gst_s
+
+函数 GSTIN_校验字符(_gst_w)
+    _gst_s = _gst验(_gst_w, "GSTIN_校验字符", 14)
+    _gst_i = 0
+    当 _gst_i < 14
+        如果 _gst是表(子串(_gst_s, _gst_i, 1)) 等于 假
+            报错("GSTIN_校验字符 的第 " + 转文本(_gst_i + 1) + " 位 需要字母或数字，实际是 “" + 子串(_gst_s, _gst_i, 1) + "”")
+        _gst_i = _gst_i + 1
+    _gst和 = 0
+    _gst_i = 0
+    当 _gst_i < 14
+        _gst_v = _gst值(子串(_gst_s, _gst_i, 1))
+        如果 _gst_i % 2 等于 1
+            _gst_v = _gst_v * 2
+        _gst和 = _gst和 + 整除(_gst_v, 36) + (_gst_v % 36)
+        _gst_i = _gst_i + 1
+    返回 子串(_gst表, (36 - (_gst和 % 36)) % 36, 1)
+
+函数 GSTIN_校验(_gst_w)
+    _gst_s = GSTIN_结构(_gst_w)
+    如果 GSTIN_校验字符(子串(_gst_s, 0, 14)) 不等于 子串(_gst_s, 14, 1)
+        返回 假
+    返回 真
+
+函数 GSTIN_有效(_gst_w)
+    尝试
+        _gst_r = GSTIN_校验(_gst_w)
+        返回 _gst_r
+    捕获 _gst错
+        返回 假
+
+函数 GSTIN_拆分(_gst_w)
+    _gst_s = GSTIN_结构(_gst_w)
+    返回 [子串(_gst_s, 0, 2), 子串(_gst_s, 2, 10), 子串(_gst_s, 12, 1), 子串(_gst_s, 13, 1), 子串(_gst_s, 14, 1)]

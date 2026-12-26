@@ -1,0 +1,47 @@
+# 原生版/测试/CRC24族.han —— CRC-24 家族 8 个变体验收（T477）
+# 参数与 check 值取自 CRC RevEng 参数化 CRC 目录（all.htm 里 width=24 的全部条目）。
+# “abc / 空串 / 汉言”的期望值由 CPython 独立实现现算（反射支按“反射初值 + 反射多项式 + LSB 逐位”口径）。
+# 返回值恒在 0..16777215。
+
+断言(CRC24_BLE("123456789") 等于 12737110, "CRC-24/BLE check 0xC25A56")
+断言(CRC24_FLEXRAY_A("123456789") 等于 7961021, "CRC-24/FLEXRAY-A check 0x7979BD")
+断言(CRC24_FLEXRAY_B("123456789") 等于 2040760, "CRC-24/FLEXRAY-B check 0x1F23B8")
+断言(CRC24_INTERLAKEN("123456789") 等于 11858918, "CRC-24/INTERLAKEN check 0xB4F3E6")
+断言(CRC24_LTE_A("123456789") 等于 13494019, "CRC-24/LTE-A check 0xCDE703")
+断言(CRC24_LTE_B("123456789") 等于 2355026, "CRC-24/LTE-B check 0x23EF52")
+断言(CRC24_OPENPGP("123456789") 等于 2215682, "CRC-24/OPENPGP check 0x21CF02")
+断言(CRC24_OS_9("123456789") 等于 2101157, "CRC-24/OS-9 check 0x200FA5")
+
+# 空串：只剩初值与末异或
+断言(CRC24_BLE("") 等于 11184810, "BLE 初值 0x555555 反射后即 0xAAAAAA")
+断言(CRC24_FLEXRAY_A("") 等于 16702650, "初值 0xFEDCBA")
+断言(CRC24_FLEXRAY_B("") 等于 11259375, "初值 0xABCDEF")
+断言(CRC24_INTERLAKEN("") 等于 0, "初值与末异或都是全 1，互相抵消")
+断言(CRC24_LTE_A("") 等于 0, "初值 0、末异或 0")
+断言(CRC24_LTE_B("") 等于 0, "同上")
+断言(CRC24_OPENPGP("") 等于 11994318, "初值 0xB704CE")
+断言(CRC24_OS_9("") 等于 0, "初值与末异或都是全 1")
+
+# 多字节与中文
+断言(CRC24_BLE("abc") 等于 8550142, "BLE abc")
+断言(CRC24_FLEXRAY_A("abc") 等于 13770408, "FLEXRAY-A abc")
+断言(CRC24_FLEXRAY_B("abc") 等于 4993750, "FLEXRAY-B abc")
+断言(CRC24_INTERLAKEN("abc") 等于 7666694, "INTERLAKEN abc")
+断言(CRC24_LTE_A("abc") 等于 10482521, "LTE-A abc")
+断言(CRC24_LTE_B("abc") 等于 10115638, "LTE-B abc")
+断言(CRC24_OPENPGP("abc") 等于 12196987, "OPENPGP abc")
+断言(CRC24_OS_9("abc") 等于 15051306, "OS-9 abc")
+断言(CRC24_BLE("汉言") 等于 10329473, "中文按 UTF-8 字节计")
+
+# 同多项式配对必须靠初值/末异或区分（0x864CFB：LTE-A/OPENPGP；0x800063：LTE-B/OS-9；
+# 0x5D6DCB：FLEXRAY-A/B；0x328B63 与 0x00065B 各自单独）
+断言(CRC24_LTE_A("123456789") 不等于 CRC24_OPENPGP("123456789"), "LTE-A 与 OPENPGP 不同支")
+断言(CRC24_LTE_B("123456789") 不等于 CRC24_OS_9("123456789"), "LTE-B 与 OS-9 不同支")
+断言(CRC24_FLEXRAY_A("123456789") 不等于 CRC24_FLEXRAY_B("123456789"), "FLEXRAY 两通道不同支")
+断言(CRC24_BLE("123456789") 不等于 CRC24_FLEXRAY_A("123456789"), "反射支与非反射支不同")
+断言(CRC24_OS_9("123456789") 小于 16777216, "24 位寄存器上界")
+
+尝试
+    CRC24_OPENPGP(123)
+捕获 错
+    断言(错.信息 等于 "CRC24_OPENPGP 需要文本，实际是 整数", "非文本入参")

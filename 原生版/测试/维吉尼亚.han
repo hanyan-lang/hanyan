@@ -1,0 +1,54 @@
+# 原生版/测试/维吉尼亚.han —— T430 验收（库 维吉尼亚）
+# 只处理 ASCII 字母，大小写保持，非字母原样且不消耗密钥位置；密钥循环使用。
+# 期望值由独立 CPython 实现现算（含教科书标准向量 ATTACKATDAWN / LEMON → LXFOPVEFRNHR）。
+
+引用 "../../库/维吉尼亚.han"
+
+说 "== 断言：教科书向量 =="
+断言(维吉尼亚_加密("ATTACKATDAWN", "LEMON") 等于 "LXFOPVEFRNHR", "维基标准向量")
+断言(维吉尼亚_解密("LXFOPVEFRNHR", "lemon") 等于 "ATTACKATDAWN", "标准向量解密")
+断言(维吉尼亚_加密("attackatdawn", "lemon") 等于 "lxfopvefrnhr", "全小写")
+断言(维吉尼亚_解密(维吉尼亚_加密("attackatdawn", "lemon"), "LEMON") 等于 "attackatdawn", "往返")
+
+说 "== 断言：大小写与非字母 =="
+断言(维吉尼亚_加密("Attack at dawn! 你好，世界。", "LEMON") 等于 "Lxfopv ef rnhr! 你好，世界。", "大小写保持 + 标点与汉字原样")
+断言(维吉尼亚_解密("Lxfopv ef rnhr! 你好，世界。", "lemon") 等于 "Attack at dawn! 你好，世界。", "反向还原")
+断言(维吉尼亚_加密("1234567890", "KEY") 等于 "1234567890", "全非字母不消耗密钥")
+断言(维吉尼亚_加密("", "LEMON") 等于 "", "空文本")
+断言(维吉尼亚_加密("Hello, World!", "A") 等于 "Hello, World!", "密钥 A 位移 0")
+
+说 "== 断言：密钥流 =="
+断言(维吉尼亚_密钥值("LEMON") 等于 [11, 4, 12, 14, 13], "LEMON 的值")
+断言(维吉尼亚_密钥值("abc") 等于 [0, 1, 2], "小写密钥按字母值")
+断言(维吉尼亚_密钥值("Z") 等于 [25], "Z=25")
+
+说 "== 断言：密钥循环 =="
+断言(维吉尼亚_加密("AAAAAA", "AB") 等于 "ABABAB", "两位密钥循环")
+断言(维吉尼亚_加密("NNNNNNNNNNNN", "LEMON") 等于 "YRZBAYRZBAYR", "位移按密钥周期重复")
+断言(维吉尼亚_解密(维吉尼亚_加密("The quick brown fox jumps over 13 lazy dogs.", "VIGENERE"), "vigenere") 等于 "The quick brown fox jumps over 13 lazy dogs.", "长句往返")
+
+说 "== 报错 =="
+尝试
+    维吉尼亚_加密("ABC", "")
+捕获 错
+    说 错.信息
+尝试
+    维吉尼亚_加密("ABC", "K3Y")
+捕获 错
+    说 错.信息
+尝试
+    维吉尼亚_加密("ABC", "密钥")
+捕获 错
+    说 错.信息
+尝试
+    维吉尼亚_加密(123, "KEY")
+捕获 错
+    说 错.信息
+尝试
+    维吉尼亚_解密("ABC", 5)
+捕获 错
+    说 错.信息
+尝试
+    维吉尼亚_密钥值("A B")
+捕获 错
+    说 错.信息

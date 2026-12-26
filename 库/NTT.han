@@ -1,0 +1,108 @@
+# 库/NTT.han —— T344 数论变换（NTT），模 998244353、原根 3
+# 公开：NTT_模值()、NTT_乘法(甲, 乙)、NTT_平方(甲)
+# 迭代 Cooley-Tukey：先做二进制位反转置换，再按长度 2,4,8… 做蝶形；逆变换每步用 w^-1，末尾乘 n^-1。
+# 系数一律 [0, 998244353) 的整数；乘法结果按普通整数卷积取模，长度 = 两输入长度之和减一。
+
+函数 NTT_模值()
+    返回 998244353
+
+函数 _NTT_模()
+    返回 998244353
+
+函数 _NTT_验(_ntt_列, _ntt_名)
+    如果 类型(_ntt_列) 不等于 "列表"
+        报错(_ntt_名 + " 需要列表，实际是 " + 类型(_ntt_列))
+    如果 长度(_ntt_列) 等于 0
+        报错(_ntt_名 + " 不能为空列表")
+    如果 长度(_ntt_列) > 256
+        报错(_ntt_名 + " 的长度 不能超过 256，实际是 " + 转文本(长度(_ntt_列)))
+    _ntt_vi = 0
+    当 _ntt_vi < 长度(_ntt_列)
+        如果 类型(_ntt_列[_ntt_vi]) 不等于 "整数"
+            报错(_ntt_名 + " 的第 " + 转文本(_ntt_vi + 1) + " 项 需要整数，实际是 " + 类型(_ntt_列[_ntt_vi]))
+        如果 _ntt_列[_ntt_vi] < 0 或 _ntt_列[_ntt_vi] >= 998244353
+            报错(_ntt_名 + " 的第 " + 转文本(_ntt_vi + 1) + " 项 必须在 0 到 998244352 之间，实际是 " + 转文本(_ntt_列[_ntt_vi]))
+        _ntt_vi = _ntt_vi + 1
+    返回 _ntt_列
+
+函数 _NTT_变换(_ntt_a, _ntt_逆)
+    _ntt_n = 长度(_ntt_a)
+    _ntt_j = 0
+    _ntt_i = 1
+    当 _ntt_i < _ntt_n
+        _ntt_bit = 整除(_ntt_n, 2)
+        当 _ntt_j >= _ntt_bit 且 _ntt_bit > 0
+            _ntt_j = _ntt_j - _ntt_bit
+            _ntt_bit = 整除(_ntt_bit, 2)
+        _ntt_j = _ntt_j + _ntt_bit
+        如果 _ntt_i < _ntt_j
+            _ntt_t = _ntt_a[_ntt_i]
+            _ntt_a[_ntt_i] = _ntt_a[_ntt_j]
+            _ntt_a[_ntt_j] = _ntt_t
+        _ntt_i = _ntt_i + 1
+    _ntt_len = 2
+    当 _ntt_len <= _ntt_n
+        _ntt_w = 模幂(3, 整除(998244352, _ntt_len), 998244353)
+        如果 _ntt_逆
+            _ntt_w = 模幂(_ntt_w, 998244351, 998244353)
+        _ntt_i = 0
+        当 _ntt_i < _ntt_n
+            _ntt_wv = 1
+            _ntt_h = 整除(_ntt_len, 2)
+            _ntt_k = 0
+            当 _ntt_k < _ntt_h
+                _ntt_u = _ntt_a[_ntt_i + _ntt_k]
+                _ntt_v = (_ntt_a[_ntt_i + _ntt_k + _ntt_h] * _ntt_wv) % 998244353
+                _ntt_a[_ntt_i + _ntt_k] = (_ntt_u + _ntt_v) % 998244353
+                _ntt_a[_ntt_i + _ntt_k + _ntt_h] = (_ntt_u - _ntt_v + 998244353) % 998244353
+                _ntt_wv = (_ntt_wv * _ntt_w) % 998244353
+                _ntt_k = _ntt_k + 1
+            _ntt_i = _ntt_i + _ntt_len
+        _ntt_len = _ntt_len * 2
+    如果 _ntt_逆
+        _ntt_inv = 模幂(_ntt_n, 998244351, 998244353)
+        _ntt_i = 0
+        当 _ntt_i < _ntt_n
+            _ntt_a[_ntt_i] = (_ntt_a[_ntt_i] * _ntt_inv) % 998244353
+            _ntt_i = _ntt_i + 1
+    返回 _ntt_a
+
+函数 NTT_乘法(甲, 乙)
+    _NTT_验(甲, "NTT_乘法 的 甲")
+    _NTT_验(乙, "NTT_乘法 的 乙")
+    _ntt_m = 长度(甲) + 长度(乙) - 1
+    _ntt_n = 1
+    当 _ntt_n < _ntt_m
+        _ntt_n = _ntt_n * 2
+    _ntt_x = []
+    _ntt_i = 0
+    当 _ntt_i < _ntt_n
+        如果 _ntt_i < 长度(甲)
+            追加(_ntt_x, 甲[_ntt_i])
+        否则
+            追加(_ntt_x, 0)
+        _ntt_i = _ntt_i + 1
+    _ntt_y = []
+    _ntt_i = 0
+    当 _ntt_i < _ntt_n
+        如果 _ntt_i < 长度(乙)
+            追加(_ntt_y, 乙[_ntt_i])
+        否则
+            追加(_ntt_y, 0)
+        _ntt_i = _ntt_i + 1
+    _NTT_变换(_ntt_x, 假)
+    _NTT_变换(_ntt_y, 假)
+    _ntt_i = 0
+    当 _ntt_i < _ntt_n
+        _ntt_x[_ntt_i] = (_ntt_x[_ntt_i] * _ntt_y[_ntt_i]) % 998244353
+        _ntt_i = _ntt_i + 1
+    _NTT_变换(_ntt_x, 真)
+    _ntt_r = []
+    _ntt_i = 0
+    当 _ntt_i < _ntt_m
+        追加(_ntt_r, _ntt_x[_ntt_i])
+        _ntt_i = _ntt_i + 1
+    返回 _ntt_r
+
+函数 NTT_平方(甲)
+    返回 NTT_乘法(甲, 甲)

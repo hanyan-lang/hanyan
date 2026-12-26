@@ -1,0 +1,191 @@
+# 库/支配树.han —— T353 有向图的直接支配点（immediate dominator）与支配树
+#
+# 前缀 _dom*（本文件专用）；公开 支配_直接 / 支配_树边。
+# 顶点 0 基；边表每项 [甲, 乙] 表示有向边 甲 → 乙，允许重边与自环。
+# 支配_直接(点数, 边表, 起点) → 长度 = 点数 的列表：可达点的直接支配点编号，
+#   起点记作它自己，从起点不可达的点记作 0 - 1。
+# 支配_树边(点数, 边表, 起点) → 支配树边表 [[父, 子], …]（子按编号升序），不含不可达点。
+#
+# 做法：经典支配点数据流。dom[起点] = {起点}，其余可达点先取「全部可达点」，
+# 反复令 dom[v] = {v} ∪ (∩ dom[p]，p 取可达前驱) 直到不动点（集合只减不增，必收敛）。
+# 严格支配点成链，故直接支配点 = 严格支配点里 dom 集合最大的那个。
+# 全程显式队列，无递归；点 ≤ 200、边 ≤ 2000，O(轮数 × 点 × 边)，轮数 ≤ 点数。
+_支配_点限 = 200
+_支配_边限 = 2000
+
+函数 _dom_整(值, 名)
+    如果 类型(值) 不等于 "整数"
+        报错(名 + " 需要整数，实际是 " + 类型(值))
+    返回 值
+
+函数 _dom_含(表, 值)
+    _domc_i = 0
+    当 _domc_i < 长度(表)
+        如果 表[_domc_i] 等于 值
+            返回 真
+        _domc_i = _domc_i + 1
+    返回 假
+
+函数 _dom_同(甲, 乙)
+    如果 长度(甲) 不等于 长度(乙)
+        返回 假
+    _domt_i = 0
+    当 _domt_i < 长度(甲)
+        如果 甲[_domt_i] 不等于 乙[_domt_i]
+            返回 假
+        _domt_i = _domt_i + 1
+    返回 真
+
+函数 _dom_验(点数, 边表)
+    _domv_n = _dom_整(点数, "支配树 的 点数")
+    如果 _domv_n < 1 或 _domv_n > _支配_点限
+        报错("支配树 的 点数 必须在 1 到 200 之间，实际是 " + 转文本(_domv_n))
+    如果 类型(边表) 不等于 "列表"
+        报错("支配树 的 边表 必须是列表")
+    如果 长度(边表) > _支配_边限
+        报错("支配树 的 边数 不能超过 2000")
+    _domv_i = 0
+    当 _domv_i < 长度(边表)
+        _domv_e = 边表[_domv_i]
+        如果 类型(_domv_e) 不等于 "列表"
+            报错("支配树 的 边表 每一项必须是列表")
+        如果 长度(_domv_e) 不等于 2
+            报错("支配树 的 边 必须是 [甲, 乙]")
+        _domv_u = _dom_整(_domv_e[0], "支配树 的 端点甲")
+        _domv_v = _dom_整(_domv_e[1], "支配树 的 端点乙")
+        如果 _domv_u < 0 或 _domv_u >= _domv_n
+            报错("支配树 的 端点甲 超出 0..点数-1")
+        如果 _domv_v < 0 或 _domv_v >= _domv_n
+            报错("支配树 的 端点乙 超出 0..点数-1")
+        _domv_i = _domv_i + 1
+    返回 _domv_n
+
+函数 _dom_解(点数, 边表, 起点)
+    _domr_n = _dom_验(点数, 边表)
+    _domr_s = _dom_整(起点, "支配树 的 起点")
+    如果 _domr_s < 0 或 _domr_s >= _domr_n
+        报错("支配树 的 起点 超出 0..点数-1")
+    _domr_邻 = []
+    _domr_前 = []
+    _domr_i = 0
+    当 _domr_i < _domr_n
+        追加(_domr_邻, [])
+        追加(_domr_前, [])
+        _domr_i = _domr_i + 1
+    _domr_i = 0
+    当 _domr_i < 长度(边表)
+        _domr_a = 边表[_domr_i][0]
+        _domr_b = 边表[_domr_i][1]
+        追加(_domr_邻[_domr_a], _domr_b)
+        追加(_domr_前[_domr_b], _domr_a)
+        _domr_i = _domr_i + 1
+
+    _domr_达 = []
+    _domr_集 = []
+    _domr_i = 0
+    当 _domr_i < _domr_n
+        追加(_domr_达, 假)
+        追加(_domr_集, [])
+        _domr_i = _domr_i + 1
+    _domr_达[_domr_s] = 真
+    _domr_队 = [_domr_s]
+    _domr_p = 0
+    当 _domr_p < 长度(_domr_队)
+        _domr_v = _domr_队[_domr_p]
+        _domr_p = _domr_p + 1
+        _domr_j = 0
+        当 _domr_j < 长度(_domr_邻[_domr_v])
+            _domr_w = _domr_邻[_domr_v][_domr_j]
+            如果 _domr_达[_domr_w] 等于 假
+                _domr_达[_domr_w] = 真
+                追加(_domr_队, _domr_w)
+            _domr_j = _domr_j + 1
+
+    _domr_全 = 列表取片(_domr_队, 0, 长度(_domr_队))
+    _domr_i = 0
+    当 _domr_i < _domr_n
+        如果 _domr_达[_domr_i]
+            如果 _domr_i 等于 _domr_s
+                _domr_集[_domr_i] = [_domr_s]
+            否则
+                _domr_集[_domr_i] = 列表取片(_domr_全, 0, 长度(_domr_全))
+        _domr_i = _domr_i + 1
+
+    _domr_变 = 真
+    _domr_轮 = 0
+    当 _domr_变
+        _domr_变 = 假
+        _domr_轮 = _domr_轮 + 1
+        _domr_i = 0
+        当 _domr_i < _domr_n
+            如果 _domr_达[_domr_i] 且 _domr_i 不等于 _domr_s
+                _domr_交 = []
+                _domr_首 = 真
+                _domr_j = 0
+                当 _domr_j < 长度(_domr_前[_domr_i])
+                    _domr_u = _domr_前[_domr_i][_domr_j]
+                    如果 _domr_达[_domr_u]
+                        如果 _domr_首
+                            _domr_交 = 列表取片(_domr_集[_domr_u], 0, 长度(_domr_集[_domr_u]))
+                            _domr_首 = 假
+                        否则
+                            _domr_新 = []
+                            _domr_k = 0
+                            当 _domr_k < 长度(_domr_交)
+                                如果 _dom_含(_domr_集[_domr_u], _domr_交[_domr_k])
+                                    追加(_domr_新, _domr_交[_domr_k])
+                                _domr_k = _domr_k + 1
+                            _domr_交 = _domr_新
+                    _domr_j = _domr_j + 1
+                _domr_新集 = [_domr_i]
+                _domr_k = 0
+                当 _domr_k < 长度(_domr_交)
+                    如果 _domr_交[_domr_k] 不等于 _domr_i
+                        追加(_domr_新集, _domr_交[_domr_k])
+                    _domr_k = _domr_k + 1
+                排序(_domr_新集)
+                如果 _dom_同(_domr_新集, _domr_集[_domr_i]) 等于 假
+                    _domr_变 = 真
+                    _domr_集[_domr_i] = _domr_新集
+            _domr_i = _domr_i + 1
+        如果 _domr_轮 > _domr_n + 1
+            报错("支配树：支配点集合迭代未收敛（点数 " + 转文本(_domr_n) + "）")
+
+    _domr_直 = []
+    _domr_i = 0
+    当 _domr_i < _domr_n
+        追加(_domr_直, 0 - 1)
+        _domr_i = _domr_i + 1
+    _domr_直[_domr_s] = _domr_s
+    _domr_i = 0
+    当 _domr_i < _domr_n
+        如果 _domr_达[_domr_i] 且 _domr_i 不等于 _domr_s
+            _domr_最 = 0 - 1
+            _domr_大 = 0 - 1
+            _domr_j = 0
+            当 _domr_j < 长度(_domr_集[_domr_i])
+                _domr_d = _domr_集[_domr_i][_domr_j]
+                如果 _domr_d 不等于 _domr_i
+                    _domr_大d = 长度(_domr_集[_domr_d])
+                    如果 _domr_大d > _domr_大
+                        _domr_大 = _domr_大d
+                        _domr_最 = _domr_d
+                _domr_j = _domr_j + 1
+            _domr_直[_domr_i] = _domr_最
+        _domr_i = _domr_i + 1
+    返回 _domr_直
+
+函数 支配_直接(点数, 边表, 起点)
+    返回 _dom_解(点数, 边表, 起点)
+
+函数 支配_树边(点数, 边表, 起点)
+    _domt_直 = _dom_解(点数, 边表, 起点)
+    _domt_边 = []
+    _domt_负 = 0 - 1
+    _domt_i = 0
+    当 _domt_i < 长度(_domt_直)
+        _domt_p = _domt_直[_domt_i]
+        如果 _domt_p 不等于 _domt_负 且 _domt_p 不等于 _domt_i
+            追加(_domt_边, [_domt_p, _domt_i])
+        _domt_i = _domt_i + 1
+    返回 _domt_边

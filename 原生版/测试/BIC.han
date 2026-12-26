@@ -1,0 +1,33 @@
+# 原生版/测试/BIC.han —— BIC / SWIFT 格式校验验收（T535）
+# 真实 BIC 取自公开 SWIFT 目录（Deutsche Bank / BNP Paribas / JPMorgan / HSBC / Barclays）。
+
+引用 "../../库/BIC.han"
+
+断言(BIC_有效("DEUTDEFF") 等于 真, "8 位 DEUTDEFF")
+断言(BIC_有效("DEUTDEFF500") 等于 真, "11 位 DEUTDEFF500")
+断言(BIC_有效("BNPAFRPP") 等于 真, "BNPAFRPP")
+断言(BIC_有效("CHASUS33") 等于 真, "CHASUS33")
+断言(BIC_有效("HSBCHKHHHKH") 等于 真, "HSBCHKHHHKH")
+断言(BIC_有效("BARCGB22") 等于 真, "位置码含数字 BARCGB22")
+断言(BIC_有效("DEUTD3FF") 等于 假, "国家码含数字判假")
+断言(BIC_有效("DEUTDEFF50") 等于 假, "10 位判假")
+断言(BIC_有效("") 等于 假, "空串判假")
+断言(BIC_规范(" deut-deff 500 ") 等于 "DEUTDEFF500", "去空格连字符并转大写")
+断言(连接(BIC_拆分("HSBCHKHHHKH"), "|") 等于 "HSBC|HK|HH|HKH", "拆分 11 位")
+断言(连接(BIC_拆分("BNPAFRPP"), "|") 等于 "BNPA|FR|PP|", "拆分 8 位，分行码为空")
+断言(BIC_国家码("CHASUS33") 等于 "US", "国家码")
+断言(BIC_补分行("BNPAFRPP") 等于 "BNPAFRPPXXX", "8 位补 XXX")
+断言(BIC_补分行("DEUTDEFF500") 等于 "DEUTDEFF500", "11 位原样")
+尝试
+    BIC_拆分("DEUTDE")
+捕获 错
+    断言(错.信息 等于 "BIC_拆分 的 文本 需要 8 位或 11 位，实际是 6 位", "长度报错")
+尝试
+    BIC_拆分("DEUTDE!!")
+捕获 错
+    断言(错.信息 等于 "BIC_拆分 的 文本 含非法字符，只允许字母与数字", "字符集报错")
+尝试
+    BIC_有效(12)
+捕获 错
+    断言(错.信息 等于 "BIC_有效 的 文本 需要文本，实际是 整数", "实参类型报错")
+说 "BIC 验收通过"

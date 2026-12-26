@@ -1,0 +1,100 @@
+# 原生版/测试/HKDF_SHA512_224.han —— HKDF-SHA512/224 验收（期望由 CPython hmac 按 RFC 5869 构造现算，不来自被测实现）
+
+函数 查文本(名, 实, 期)
+    如果 实 等于 期
+        返回 0
+    报错("断言失败：" + 名 + " 期望 " + 期 + " 实际 " + 实)
+
+函数 造长(n, 字)
+    文 = []
+    i = 0
+    当 i < n
+        追加(文, 字)
+        i = i + 1
+    返回 连接(文, "")
+
+查文本("HKDF.ikm.salt", HKDF_SHA512_224("材料", "盐值", "上下文", 28), "2f452b2261b177a969bd79b92b3deb4506f30e67de4ef1df6a070424")
+查文本("HKDF.ikm.空盐", HKDF_SHA512_224("材料", "", "上下文", 28), "da4b0014f30511931f8c809c69c45e208976bfa8fb0d384bc0a31fe7")
+查文本("HKDF.ikm.汉盐", HKDF_SHA512_224("材料", "汉言盐", "上下文", 28), "10a321197c40ffbf4f36e0fab80b7439c7a56cdc320eb1028cfe15e5")
+查文本("HKDF.ikm.长130", HKDF_SHA512_224("材料", "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss", "上下文", 28), "1f5c2dc56506263f3bc53708f4b7def33d71b19856dab3dde03d5bb0")
+查文本("HKDF.空.salt", HKDF_SHA512_224("", "盐值", "上下文", 28), "0bca083bb833f9bcd0f26f2b6904b6708d1e220354c09b6616000ac1")
+查文本("HKDF.空.空盐", HKDF_SHA512_224("", "", "上下文", 28), "a6eedcd0e57773edd2b2c395fcd35692fdba639ee4b3a61acc2f9180")
+查文本("HKDF.空.汉盐", HKDF_SHA512_224("", "汉言盐", "上下文", 28), "ac1d186ec61a8eb82b78a2f106153c99e9727d264c6af52ca228ed51")
+查文本("HKDF.空.长130", HKDF_SHA512_224("", "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss", "上下文", 28), "73141872628c2113b7475b01c4662e4ecb630a96107e0247afd6cdbd")
+查文本("HKDF.汉.salt", HKDF_SHA512_224("汉言材料", "盐值", "上下文", 28), "c8217bd182a32410d38f059872986648fedb21fe37e60d940e50f69f")
+查文本("HKDF.汉.空盐", HKDF_SHA512_224("汉言材料", "", "上下文", 28), "9cb675390d4c5f317d32d12f43e6606b3e728283c99e05ed8e5ad792")
+查文本("HKDF.汉.汉盐", HKDF_SHA512_224("汉言材料", "汉言盐", "上下文", 28), "ebf9cac0d6e4aa1cee184577e75e3e068c5043d127c4d1f56e5bd75f")
+查文本("HKDF.汉.长130", HKDF_SHA512_224("汉言材料", "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss", "上下文", 28), "d88d15ea8975e9d93b75c16e1f9acf91e2d654d4a94b291d6f843069")
+查文本("HKDF.长65.salt", HKDF_SHA512_224("kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk", "盐值", "上下文", 28), "c0b84f5211593968b4cedaa5795c65d0696a8afbe037bfcbfafac3de")
+查文本("HKDF.长65.空盐", HKDF_SHA512_224("kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk", "", "上下文", 28), "730da4ba9dd758a3fc9f278c16da3a1db307d95d5a7d97ce52143006")
+查文本("HKDF.长65.汉盐", HKDF_SHA512_224("kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk", "汉言盐", "上下文", 28), "0d564fc2f37ff654fbe6e22c842199e81dabbab76add6dc73cb1bfcc")
+查文本("HKDF.长65.长130", HKDF_SHA512_224("kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk", "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss", "上下文", 28), "f1d6b8e53137c38d9adb9dfb0f0e1fadc3d65f03cd45b1710f0a9eac")
+查文本("HKDF.长200.salt", HKDF_SHA512_224("mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm", "盐值", "上下文", 28), "98661fcb9adb6dcdf5321af3ae381f5d0c0ad16b90b90a40a8476808")
+查文本("HKDF.长200.空盐", HKDF_SHA512_224("mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm", "", "上下文", 28), "eda5a8923c06712bfcd12502b22bc5e3cf49cc559f19211728f3ac85")
+查文本("HKDF.长200.汉盐", HKDF_SHA512_224("mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm", "汉言盐", "上下文", 28), "0a81d01ff8f50f9e2b1944e795e8d83b8490cf626efd409d6e1d1ff2")
+查文本("HKDF.长200.长130", HKDF_SHA512_224("mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm", "ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss", "上下文", 28), "75c147aebd6fa7986ecaa741d2c5dcbad51c587d06270f7b2e61a94b")
+查文本("HKDF.信息.info", HKDF_SHA512_224("材料", "盐值", "上下文", 57), "2f452b2261b177a969bd79b92b3deb4506f30e67de4ef1df6a070424edff6fc8c3a9a83e9e2a19d11121bfc34763417f3bfebc64183729ead8")
+查文本("HKDF.信息.空信息", HKDF_SHA512_224("材料", "盐值", "", 57), "b4d41104fbfaac53e707304e72fdaf4b69444db184b6c2768023aa72d5f0892956a9d97e45be201d1fda7a5d47fc5b863490795575f1ddd324")
+查文本("HKDF.信息.10", HKDF_SHA512_224("材料", "盐值", "身份身份身份身份身份身份身份身份身份身份", 57), "4976d116306d0e4b146435d0c6bb3bf4b39f1ad269ff57ab5ecb867b2e37d8bfd65c319cfcec317f98291b78c1e73fbf1bc2b0e75032b55d92")
+查文本("HKDF.长1", HKDF_SHA512_224("口令材料", "盐", "标签", 1), "f1")
+查文本("HKDF.长2", HKDF_SHA512_224("口令材料", "盐", "标签", 2), "f1a3")
+查文本("HKDF.长27", HKDF_SHA512_224("口令材料", "盐", "标签", 27), "f1a332758845007535124079a4c8d21feda44fa21ac5537d644c23")
+查文本("HKDF.长28", HKDF_SHA512_224("口令材料", "盐", "标签", 28), "f1a332758845007535124079a4c8d21feda44fa21ac5537d644c23ec")
+查文本("HKDF.长29", HKDF_SHA512_224("口令材料", "盐", "标签", 29), "f1a332758845007535124079a4c8d21feda44fa21ac5537d644c23ec5e")
+查文本("HKDF.长56", HKDF_SHA512_224("口令材料", "盐", "标签", 56), "f1a332758845007535124079a4c8d21feda44fa21ac5537d644c23ec5ef70b14c077ec0e4295323a33d2785c446a0f4906aa9038cf8bd1c0")
+查文本("HKDF.长89", HKDF_SHA512_224("口令材料", "盐", "标签", 89), "f1a332758845007535124079a4c8d21feda44fa21ac5537d644c23ec5ef70b14c077ec0e4295323a33d2785c446a0f4906aa9038cf8bd1c01c9483d728cdf8264a1e39b1b20baaa6ba208f8aa4768a3e1e02d2eaecda449c3c")
+查文本("HKDF.长168", HKDF_SHA512_224("口令材料", "盐", "标签", 168), "f1a332758845007535124079a4c8d21feda44fa21ac5537d644c23ec5ef70b14c077ec0e4295323a33d2785c446a0f4906aa9038cf8bd1c01c9483d728cdf8264a1e39b1b20baaa6ba208f8aa4768a3e1e02d2eaecda449c3c30a02578f8ae716b8b0a3409f6351ea704d10ad6de740ff1e32ef0f314c1a7c43decdb1d058bbc22c529d280af1349f2fb86f6d52f9d68b415b71b3f405c787d6586537e63d23f61204d96b0938c10")
+
+# 十六进制长度 = 2*输出字节数；幂等
+查文本("HKDF_SHA512_224.十六进制长", 转文本(长度(HKDF_SHA512_224("p", "s", "i", 28 * 2 + 1))), 转文本((28 * 2 + 1) * 2))
+查文本("HKDF_SHA512_224.幂等", HKDF_SHA512_224("口令", "盐值", "标签", 73), "26afb916c75e2fb63bd5449e0f7adf2de2f5db97cc9acec14438e01ba8873ad0b9d89ae0a08d63474f4bd5d51702663f86fa2b28a731888734b7b5c9e8abdc2f201469c1f3a2f814bc")
+
+# 参数校验（与解释器文案一致）
+记号 = 0
+尝试
+    HKDF_SHA512_224(1, "盐", "信息", 28)
+捕获 错
+    如果 包含(错.信息, "HKDF_SHA512_224 的 材料 需要文本")
+        记号 = 1
+查文本("err1", 转文本(记号), "1")
+记号 = 0
+尝试
+    HKDF_SHA512_224("材料", 2, "信息", 28)
+捕获 错
+    如果 包含(错.信息, "HKDF_SHA512_224 的 盐 需要文本")
+        记号 = 2
+查文本("err2", 转文本(记号), "2")
+记号 = 0
+尝试
+    HKDF_SHA512_224("材料", "盐", 3, 28)
+捕获 错
+    如果 包含(错.信息, "HKDF_SHA512_224 的信息 需要文本")
+        记号 = 3
+查文本("err3", 转文本(记号), "3")
+记号 = 0
+尝试
+    HKDF_SHA512_224("材料", "盐", "信息", "二十八")
+捕获 错
+    如果 包含(错.信息, "输出字节数 需要整数")
+        记号 = 4
+查文本("err4", 转文本(记号), "4")
+记号 = 0
+尝试
+    HKDF_SHA512_224("材料", "盐", "信息", 0)
+捕获 错
+    如果 包含(错.信息, "输出字节数 必须 大于 0")
+        记号 = 5
+查文本("err5", 转文本(记号), "5")
+记号 = 0
+尝试
+    HKDF_SHA512_224("材料", "盐", "信息", 7141)
+捕获 错
+    如果 包含(错.信息, "输出字节数 不能超过 7140")
+        记号 = 6
+查文本("err6", 转文本(记号), "6")
+
+# 外部权威实现锚点：OpenSSL 3.0.2 `openssl kdf -kdfopt digest:SHA512-224 ... HKDF`
+查文本("openssl.OP", HKDF_SHA512_224("password", "salt", "ctx", 28), "ec2248149bd8a47466ac1bc5eb21f7d77f98b83665211d1a6add6a9c")
+查文本("openssl.OP2", HKDF_SHA512_224("汉言", "盐", "上下文", 28), "8f35a51bc8b55f1a404f5d5f0c7a9b1d158bb0b3929f211d9f8f6817")
+
+说("全部通过：33 条断言 + 6 组报错")

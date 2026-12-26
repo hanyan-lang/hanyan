@@ -1,0 +1,145 @@
+# 杜教筛（T366）：大 n 的 Σ_{i=1..n} μ(i) 与 Σ_{i=1..n} φ(i)，O(n^(3/4)) / O(n^(2/3))
+#
+# 原理：用卷积恒等式把大 n 的和式拆到小值上——
+#   μ * 1 = ε  ⇒  Σ_{i=1..n} μ(i) = 1 − Σ_{l=2..n} (r−l+1) · Σ_{i=1..⌊n/l⌋} μ(i)
+#   φ * 1 = id ⇒  Σ_{i=1..n} φ(i) = n(n+1)/2 − Σ_{l=2..n} (r−l+1) · Σ_{i=1..⌊n/l⌋} φ(i)
+# 其中右侧按 ⌊n/l⌋ 相同的区间整块合并（与 库/数论分块.han 同一口径）。小值用线性筛前缀表兜底，大值走记忆表。
+#
+# 约定：
+#   1. 表 = 杜教筛_建(筛上限)，是一个 5 元列表 [筛上限, μ前缀, φ前缀, μ记忆, φ记忆]；前缀 0 起、前缀[k] = Σ_{i=1..k}。
+#   2. 查询 n 满足 1 ≤ n ≤ 2e9：φ 侧出现 n(n+1)/2，再大会溢出 64 位。
+#   3. 筛上限 1..200000：前缀表占 2×(上限+1) 个整数；上限越大，大值查询越省。
+#   4. 本文件不递归：先按「所有会被查到的 ⌊n/l⌋」建集合，再从小到大一次算完，避开汉言递归上限 200 与全局变量互踩。
+#   5. 函数内变量一律 _duj_ 前缀（汉言函数体写的是全局变量）。
+#   6. 本文件是库，不带 主()。
+
+函数 杜教筛_建(_duj_a上)
+    断言(类型(_duj_a上) 等于 "整数", "杜教筛_建 的 筛上限 需要整数，实际是 " + 类型(_duj_a上))
+    断言(_duj_a上 >= 1, "杜教筛_建 的 筛上限 必须 ≥ 1，实际是 " + 转文本(_duj_a上))
+    断言(_duj_a上 <= 200000, "杜教筛_建 的 筛上限 不能超过 200000，实际是 " + 转文本(_duj_a上))
+    _duj_a标 = []
+    _duj_a_i = 0
+    当 _duj_a_i <= _duj_a上
+        追加(_duj_a标, 1)
+        _duj_a_i = _duj_a_i + 1
+    _duj_a标[0] = 0
+    如果 _duj_a上 >= 1
+        _duj_a标[1] = 0
+    _duj_a_p = 2
+    当 _duj_a_p * _duj_a_p <= _duj_a上
+        如果 _duj_a标[_duj_a_p] 等于 1
+            _duj_a倍 = _duj_a_p * _duj_a_p
+            当 _duj_a倍 <= _duj_a上
+                _duj_a标[_duj_a倍] = 0
+                _duj_a倍 = _duj_a倍 + _duj_a_p
+        _duj_a_p = _duj_a_p + 1
+    _duj_a素 = []
+    _duj_a_p = 2
+    当 _duj_a_p <= _duj_a上
+        如果 _duj_a标[_duj_a_p] 等于 1
+            追加(_duj_a素, _duj_a_p)
+        _duj_a_p = _duj_a_p + 1
+    _duj_a_mu = []
+    _duj_a_ph = []
+    _duj_a_i = 0
+    当 _duj_a_i <= _duj_a上
+        追加(_duj_a_mu, 1)
+        追加(_duj_a_ph, _duj_a_i)
+        _duj_a_i = _duj_a_i + 1
+    _duj_a_mu[0] = 0
+    _duj_a_ph[0] = 0
+    遍历 _duj_a_质 在 _duj_a素
+        _duj_a_j = _duj_a_质
+        当 _duj_a_j <= _duj_a上
+            _duj_a_mu[_duj_a_j] = 0 - _duj_a_mu[_duj_a_j]
+            _duj_a_ph[_duj_a_j] = _duj_a_ph[_duj_a_j] - 整除(_duj_a_ph[_duj_a_j], _duj_a_质)
+            _duj_a_j = _duj_a_j + _duj_a_质
+        _duj_a_j = _duj_a_质 * _duj_a_质
+        当 _duj_a_j <= _duj_a上
+            _duj_a_mu[_duj_a_j] = 0
+            _duj_a_j = _duj_a_j + _duj_a_质 * _duj_a_质
+    _duj_a_mu前 = []
+    _duj_a_ph前 = []
+    _duj_a_sm = 0
+    _duj_a_sp = 0
+    _duj_a_i = 0
+    当 _duj_a_i <= _duj_a上
+        _duj_a_sm = _duj_a_sm + _duj_a_mu[_duj_a_i]
+        _duj_a_sp = _duj_a_sp + _duj_a_ph[_duj_a_i]
+        追加(_duj_a_mu前, _duj_a_sm)
+        追加(_duj_a_ph前, _duj_a_sp)
+        _duj_a_i = _duj_a_i + 1
+    返回 [_duj_a上, _duj_a_mu前, _duj_a_ph前, {}, {}]
+
+函数 _duj_查表(_duj_b表, _duj_b值, _duj_b是谁)
+    # 小值直接查前缀；大值查记忆表（调用前保证已算过）
+    如果 _duj_b值 <= _duj_b表[0]
+        如果 _duj_b是谁 等于 "莫"
+            返回 _duj_b表[1][_duj_b值]
+        返回 _duj_b表[2][_duj_b值]
+    如果 _duj_b是谁 等于 "莫"
+        返回 _duj_b表[3][_duj_b值]
+    返回 _duj_b表[4][_duj_b值]
+
+函数 _duj_建集(_duj_c表, _duj_cn)
+    # 收集所有会被查到的 ⌊n/l⌋；同时把它们按升序算好（依赖都更小，一次扫完）
+    _duj_c集 = {}
+    _duj_c集[_duj_cn] = 1
+    _duj_c队 = [_duj_cn]
+    _duj_c位 = 0
+    当 _duj_c位 < 长度(_duj_c队)
+        _duj_c值 = _duj_c队[_duj_c位]
+        _duj_c左 = 2
+        当 _duj_c左 <= _duj_c值
+            _duj_c商 = 整除(_duj_c值, _duj_c左)
+            如果 非 包含(_duj_c集, _duj_c商)
+                _duj_c集[_duj_c商] = 1
+                追加(_duj_c队, _duj_c商)
+            _duj_c左 = 整除(_duj_c值, _duj_c商) + 1
+        _duj_c位 = _duj_c位 + 1
+    排序(_duj_c队)
+    _duj_c限 = _duj_c表[0]
+    遍历 _duj_c小 在 _duj_c队
+        如果 _duj_c小 <= _duj_c限
+            继续
+        # μ 侧：Sμ(n) = 1 − Σ (r−l+1)·Sμ(⌊n/l⌋)
+        _duj_c累 = 1
+        _duj_c左 = 2
+        当 _duj_c左 <= _duj_c小
+            _duj_c商 = 整除(_duj_c小, _duj_c左)
+            _duj_c右 = 整除(_duj_c小, _duj_c商)
+            _duj_c累 = _duj_c累 - (_duj_c右 - _duj_c左 + 1) * _duj_查表(_duj_c表, _duj_c商, "莫")
+            _duj_c左 = _duj_c右 + 1
+        _duj_c表[3][_duj_c小] = _duj_c累
+        # φ 侧：Sφ(n) = n(n+1)/2 − Σ (r−l+1)·Sφ(⌊n/l⌋)
+        _duj_c和 = 整除(_duj_c小 * (_duj_c小 + 1), 2)
+        _duj_c左 = 2
+        当 _duj_c左 <= _duj_c小
+            _duj_c商 = 整除(_duj_c小, _duj_c左)
+            _duj_c右 = 整除(_duj_c小, _duj_c商)
+            _duj_c和 = _duj_c和 - (_duj_c右 - _duj_c左 + 1) * _duj_查表(_duj_c表, _duj_c商, "欧")
+            _duj_c左 = _duj_c右 + 1
+        _duj_c表[4][_duj_c小] = _duj_c和
+    返回 空
+
+函数 杜教筛_莫比乌斯和(_duj_d表, _duj_dn)
+    断言(类型(_duj_dn) 等于 "整数", "杜教筛_莫比乌斯和 的 n 需要整数，实际是 " + 类型(_duj_dn))
+    断言(_duj_dn >= 1, "杜教筛_莫比乌斯和 的 n 必须 ≥ 1，实际是 " + 转文本(_duj_dn))
+    断言(_duj_dn <= 2000000000, "杜教筛_莫比乌斯和 的 n 不能超过 2e9，实际是 " + 转文本(_duj_dn))
+    如果 _duj_dn <= _duj_d表[0]
+        返回 _duj_d表[1][_duj_dn]
+    如果 包含(_duj_d表[3], _duj_dn)
+        返回 _duj_d表[3][_duj_dn]
+    _duj_建集(_duj_d表, _duj_dn)
+    返回 _duj_d表[3][_duj_dn]
+
+函数 杜教筛_欧拉和(_duj_e表, _duj_en)
+    断言(类型(_duj_en) 等于 "整数", "杜教筛_欧拉和 的 n 需要整数，实际是 " + 类型(_duj_en))
+    断言(_duj_en >= 1, "杜教筛_欧拉和 的 n 必须 ≥ 1，实际是 " + 转文本(_duj_en))
+    断言(_duj_en <= 2000000000, "杜教筛_欧拉和 的 n 不能超过 2e9，实际是 " + 转文本(_duj_en))
+    如果 _duj_en <= _duj_e表[0]
+        返回 _duj_e表[2][_duj_en]
+    如果 包含(_duj_e表[4], _duj_en)
+        返回 _duj_e表[4][_duj_en]
+    _duj_建集(_duj_e表, _duj_en)
+    返回 _duj_e表[4][_duj_en]

@@ -1,0 +1,13 @@
+0||NULL|0|0
+1|.text|PROGBITS|64|26
+2|.data|PROGBITS|90|0
+3|.bss|NOBITS|90|0
+4|.text.startup|PROGBITS|96|10
+5|.comment|PROGBITS|106|46
+6|.note.GNU-stack|PROGBITS|152|0
+7|.note.gnu.property|NOTE|152|32
+8|.eh_frame|PROGBITS|184|88
+9|.rela.eh_frame|RELA|472|72
+10|.symtab|SYMTAB|272|168
+11|.strtab|STRTAB|440|27
+12|.shstrtab|STRTAB|544|117

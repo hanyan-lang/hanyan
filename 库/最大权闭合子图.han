@@ -1,0 +1,166 @@
+# 库/最大权闭合子图.han —— T286 最大权闭合子图（最大流最小割归约）
+#
+# 前缀 _mwc*（本文件专用），对外接口 最大权闭合子图_*。
+# 口径：点 i 有整数权 w[i]（可正可负）；依赖边 [i, j] 表示「选 i 就必须选 j」；
+#       闭包 = 对每条依赖边两端都选或都不选（选 i ⇒ 选 j）；目标是权值和最大（空集权值 0）。
+# 归约（经典）：正权点 S→i 容量 w，负权点 i→T 容量 -w，依赖边 i→j 容量 INF = 正权和 + 1；
+#       答案 = 正权和 - 最小割；最小割的 S 侧即「包含意义下最小」的最优闭包（唯一，与增广顺序无关）。
+# 实现：邻接矩阵 + Edmonds–Karp（BFS 增广），残量网络上从 S 可达的点就是闭包。
+# 边界：点数 1..40；权绝对值 ≤10^9；依赖边 ≤ 400，不得自环、不得重复。
+
+_mwc_点限 = 40
+_mwc_边限 = 400
+_mwc_权限 = 1000000000
+
+函数 _mwc_验整(值, 名)
+    如果 类型(值) 不等于 "整数"
+        报错(名 + " 需要整数，实际是 " + 类型(值))
+    返回 值
+
+函数 _mwc_校验(权, 边表)
+    如果 类型(权) 不等于 "列表"
+        报错("最大权闭合子图 的 权 必须是列表，实际是 " + 类型(权))
+    _mwcw_n = 长度(权)
+    如果 _mwcw_n < 1
+        报错("最大权闭合子图 的 权 不能为空")
+    如果 _mwcw_n > _mwc_点限
+        报错("最大权闭合子图 的点数 不能超过 40")
+    _mwcw_i = 0
+    当 _mwcw_i < _mwcw_n
+        _mwcw_w = _mwc_验整(权[_mwcw_i], "最大权闭合子图 的 权第 " + 转文本(_mwcw_i + 1) + " 项")
+        如果 _mwcw_w < 0 - _mwc_权限
+            报错("最大权闭合子图 的 权 绝对值 不能超过 1000000000")
+        如果 _mwcw_w > _mwc_权限
+            报错("最大权闭合子图 的 权 绝对值 不能超过 1000000000")
+        _mwcw_i = _mwcw_i + 1
+    如果 类型(边表) 不等于 "列表"
+        报错("最大权闭合子图 的 边表 必须是列表，实际是 " + 类型(边表))
+    如果 长度(边表) > _mwc_边限
+        报错("最大权闭合子图 的 边数 不能超过 400")
+    _mwcw_i = 0
+    当 _mwcw_i < 长度(边表)
+        _mwcw_e = 边表[_mwcw_i]
+        如果 类型(_mwcw_e) 不等于 "列表"
+            报错("最大权闭合子图 的 边表 每一项必须是列表")
+        如果 长度(_mwcw_e) 不等于 2
+            报错("最大权闭合子图 的 边 必须是 [起点, 终点]")
+        _mwcw_u = _mwc_验整(_mwcw_e[0], "最大权闭合子图 的 起点")
+        _mwcw_v = _mwc_验整(_mwcw_e[1], "最大权闭合子图 的 终点")
+        如果 _mwcw_u < 0 或 _mwcw_u >= _mwcw_n
+            报错("最大权闭合子图 的 起点 超出 0..点数-1")
+        如果 _mwcw_v < 0 或 _mwcw_v >= _mwcw_n
+            报错("最大权闭合子图 的 终点 超出 0..点数-1")
+        如果 _mwcw_u 等于 _mwcw_v
+            报错("最大权闭合子图 的 边 不能是自环：" + 转文本(_mwcw_u))
+        _mwcw_j = 0
+        当 _mwcw_j < _mwcw_i
+            _mwcw_f = 边表[_mwcw_j]
+            如果 _mwcw_f[0] 等于 _mwcw_u
+                如果 _mwcw_f[1] 等于 _mwcw_v
+                    报错("最大权闭合子图 的 边 重复：[" + 转文本(_mwcw_u) + ", " + 转文本(_mwcw_v) + "]")
+            _mwcw_j = _mwcw_j + 1
+        _mwcw_i = _mwcw_i + 1
+    返回 _mwcw_n
+
+函数 _mwc_流(容, 源, 汇, 点数)
+    _mwcf_总 = 0
+    当 真
+        _mwcf_父 = []
+        _mwcf_i = 0
+        当 _mwcf_i < 点数
+            追加(_mwcf_父, 0 - 1)
+            _mwcf_i = _mwcf_i + 1
+        _mwcf_父[源] = 源
+        _mwcf_队 = [源]
+        _mwcf_头 = 0
+        当 _mwcf_头 < 长度(_mwcf_队)
+            _mwcf_u = _mwcf_队[_mwcf_头]
+            _mwcf_头 = _mwcf_头 + 1
+            _mwcf_v = 0
+            当 _mwcf_v < 点数
+                如果 _mwcf_父[_mwcf_v] 等于 0 - 1
+                    如果 容[_mwcf_u][_mwcf_v] > 0
+                        _mwcf_父[_mwcf_v] = _mwcf_u
+                        追加(_mwcf_队, _mwcf_v)
+                _mwcf_v = _mwcf_v + 1
+        如果 _mwcf_父[汇] 等于 0 - 1
+            跳出
+        _mwcf_量 = 1000000000000000000
+        _mwcf_v = 汇
+        当 _mwcf_v 不等于 源
+            _mwcf_u = _mwcf_父[_mwcf_v]
+            如果 容[_mwcf_u][_mwcf_v] < _mwcf_量
+                _mwcf_量 = 容[_mwcf_u][_mwcf_v]
+            _mwcf_v = _mwcf_u
+        _mwcf_v = 汇
+        当 _mwcf_v 不等于 源
+            _mwcf_u = _mwcf_父[_mwcf_v]
+            容[_mwcf_u][_mwcf_v] = 容[_mwcf_u][_mwcf_v] - _mwcf_量
+            容[_mwcf_v][_mwcf_u] = 容[_mwcf_v][_mwcf_u] + _mwcf_量
+            _mwcf_v = _mwcf_u
+        _mwcf_总 = _mwcf_总 + _mwcf_量
+    返回 _mwcf_总
+
+函数 最大权闭合子图_求解(权, 边表)
+    _mwcs_n = _mwc_校验(权, 边表)
+    _mwcs_正和 = 0
+    _mwcs_i = 0
+    当 _mwcs_i < _mwcs_n
+        如果 权[_mwcs_i] > 0
+            _mwcs_正和 = _mwcs_正和 + 权[_mwcs_i]
+        _mwcs_i = _mwcs_i + 1
+    _mwcs_无界 = _mwcs_正和 + 1
+    _mwcs_点数 = _mwcs_n + 2
+    _mwcs_源 = _mwcs_n
+    _mwcs_汇 = _mwcs_n + 1
+    _mwcs_容 = []
+    _mwcs_i = 0
+    当 _mwcs_i < _mwcs_点数
+        _mwcs_行 = []
+        _mwcs_j = 0
+        当 _mwcs_j < _mwcs_点数
+            追加(_mwcs_行, 0)
+            _mwcs_j = _mwcs_j + 1
+        追加(_mwcs_容, _mwcs_行)
+        _mwcs_i = _mwcs_i + 1
+    _mwcs_i = 0
+    当 _mwcs_i < _mwcs_n
+        如果 权[_mwcs_i] > 0
+            _mwcs_容[_mwcs_源][_mwcs_i] = 权[_mwcs_i]
+        如果 权[_mwcs_i] < 0
+            _mwcs_容[_mwcs_i][_mwcs_汇] = 0 - 权[_mwcs_i]
+        _mwcs_i = _mwcs_i + 1
+    _mwcs_i = 0
+    当 _mwcs_i < 长度(边表)
+        _mwcs_e = 边表[_mwcs_i]
+        _mwcs_容[_mwcs_e[0]][_mwcs_e[1]] = _mwcs_无界
+        _mwcs_i = _mwcs_i + 1
+    _mwcs_割 = _mwc_流(_mwcs_容, _mwcs_源, _mwcs_汇, _mwcs_点数)
+    # 残量网络上从源可达的点 = 最小割的 S 侧（包含意义下最小）
+    _mwcs_到 = []
+    _mwcs_i = 0
+    当 _mwcs_i < _mwcs_点数
+        追加(_mwcs_到, 假)
+        _mwcs_i = _mwcs_i + 1
+    _mwcs_到[_mwcs_源] = 真
+    _mwcs_队 = [_mwcs_源]
+    _mwcs_头 = 0
+    当 _mwcs_头 < 长度(_mwcs_队)
+        _mwcs_u = _mwcs_队[_mwcs_头]
+        _mwcs_头 = _mwcs_头 + 1
+        _mwcs_v = 0
+        当 _mwcs_v < _mwcs_点数
+            如果 非 _mwcs_到[_mwcs_v]
+                如果 _mwcs_容[_mwcs_u][_mwcs_v] > 0
+                    _mwcs_到[_mwcs_v] = 真
+                    追加(_mwcs_队, _mwcs_v)
+            _mwcs_v = _mwcs_v + 1
+    _mwcs_选 = []
+    _mwcs_值 = 0
+    _mwcs_i = 0
+    当 _mwcs_i < _mwcs_n
+        如果 _mwcs_到[_mwcs_i]
+            追加(_mwcs_选, _mwcs_i)
+            _mwcs_值 = _mwcs_值 + 权[_mwcs_i]
+        _mwcs_i = _mwcs_i + 1
+    返回 {"权值": _mwcs_值, "选取": _mwcs_选, "个数": 长度(_mwcs_选), "割": _mwcs_割}

@@ -1,0 +1,36 @@
+# 原生版/测试/SM3PRF.han —— T498 验收（PBKDF2_HMAC_SM3 / HKDF_SM3 补缺）
+# 参考值由 CPython 3.12 的 hashlib/hmac 现算（hashlib.new('sm3') 走 OpenSSL 3 的 SM3，
+# pbkdf2_hmac('sm3',…) 与手写 HKDF 逐字节对照），不是抄文档。
+# 口径：SM3 分组 64 字节、摘要 32 字节（GB/T 32905-2016）；PBKDF2 见 RFC 8018 §5.2；
+#       HKDF 见 RFC 5869 §2.2/§2.3，上限 255*32 = 8160 字节。
+
+说 "== PBKDF2_SM3 =="
+断言(PBKDF2_SM3("password", "salt", 1, 32) 等于 "4612f922a1fdcefaf4312fc6f8f3322b489cbf24f2ea361b44c2bd8fa2c6dcb0", "迭代 1")
+断言(PBKDF2_SM3("password", "salt", 4096, 32) 等于 "b6e8f2074c87432b78f62e5ced980fdff89e86af2f693dab1638e2b3683045dd", "迭代 4096")
+断言(PBKDF2_SM3("口令", "盐", 100, 48) 等于 "e46d285f5436ca5a657ff2751bf4b05d4ba28c1367def042874402d4f9ea3d57061e9288f82343087f21a66381718a28", "UTF-8 口令与盐、跨两个块")
+断言(长度(PBKDF2_SM3("p", "s", 1, 64)) 等于 128, "输出 64 字节 = 128 位十六进制")
+
+说 "== HKDF_SM3 =="
+断言(HKDF_SM3("ikm", "salt", "info", 32) 等于 "315a3171a989f11d4b10d39d48360982fc7f586ccbc688699af779c6e05a3355", "常规参数")
+断言(HKDF_SM3("ikm", "", "", 32) 等于 "d04e5c74f9de6c93458779eae50a682ed73d718ce23cd9e82df9b98ed785a09f", "空盐按 32 个零字节")
+断言(长度(HKDF_SM3("ikm", "salt", "info", 100)) 等于 200, "输出 100 字节 = 200 位十六进制")
+断言(HKDF_SM3("ikm", "salt", "info", 32) 等于 子串(HKDF_SM3("ikm", "salt", "info", 100), 0, 64), "扩展前 32 字节与短输出一致")
+
+说 "== HMAC_SM3 回归对照 =="
+断言(HMAC_SM3("key", "abc") 等于 "28e63256e7c5a087b1f073265dc53092163f7b82729735d06f28f10af9d52393", "HMAC_SM3 与 PBKDF2 同源 PRF")
+断言(HMAC_SM3("", "") 等于 "0d23f72ba15e9c189a879aefc70996b06091de6e64d31b7a84004356dd915261", "空键空消息")
+
+说 "== 报错 =="
+尝试
+    PBKDF2_SM3("p", "s", 0, 32)
+捕获 错
+    说 错.信息
+尝试
+    HKDF_SM3("i", "s", "f", 8161)
+捕获 错
+    说 错.信息
+尝试
+    PBKDF2_SM3("p", "s", 1, 4097)
+捕获 错
+    说 错.信息
+说 "完成"

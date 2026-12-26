@@ -1,0 +1,46 @@
+# 哈希库验收（T24b）：CRC32 / SHA-256 / HMAC-SHA256
+# 期望值全部由 CPython 3 标准库现算（zlib.crc32 / hashlib.sha256 / hmac.new），
+# 没有一个是手写或抄文档的——抄错一个字节就会全红，这样才挡得住实现偏差。
+
+引用 "../../库/哈希.han"
+
+函数 核对(名称, 实际, 期望)
+    断言(实际 等于 期望, "{名称} 不一致：{实际} ≠ {期望}")
+
+# ---------- CRC32（IEEE 802.3，反射多项式 0xEDB88320） ----------
+说 "== CRC32 =="
+核对("空串 CRC32", CRC32(""), 0)
+核对("123456789 CRC32", CRC32("123456789"), 3421780262)
+核对("fox CRC32", CRC32("The quick brown fox jumps over the lazy dog"), 1095738169)
+核对("中文 CRC32", CRC32("中文abc"), 2248968072)
+核对("字节版与文本版一致", CRC32字节(字节("中文abc")), CRC32("中文abc"))
+
+# ---------- SHA-256（FIPS 180-4） ----------
+说 "== SHA-256 =="
+核对("空串", SHA256(""), "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855")
+核对("abc", SHA256("abc"), "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
+核对("448 位边界样本",
+    SHA256("abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq"),
+    "248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1")
+核对("中文 + ascii", SHA256("中文abc"),
+    "0f3f66d4223ba850a775f6fac666ed7265eba9c88c9867c03679a1c28125b89f")
+核对("字节版与文本版一致", SHA256字节(字节("abc")), SHA256("abc"))
+核对("摘要长度固定 64 位十六进制", 长度(SHA256("ab")), 64)
+
+# ---------- HMAC-SHA256（RFC 2104） ----------
+说 "== HMAC-SHA256 =="
+核对("secret/message", HMAC_SHA256("secret", "message"),
+    "8b5f48702995c1598c573db1e21866a9b825d4a794d169d7060a03605796360b")
+核对("key/fox", HMAC_SHA256("key", "The quick brown fox jumps over the lazy dog"),
+    "f7bc83f430538424b13298e6aa6fb143ef4d59a14946175997479dbc2d1a3cd8")
+核对("超 64 字节密钥先取摘要", HMAC_SHA256("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", "data"),
+    "6e6a4d7a5d40862eb39155de0a717622cd897bf7ddbd425e74cca65a058d3c2d")
+核对("空消息", HMAC_SHA256("key", ""),
+    "5d5d139563c95b5967b9bd9a8c9b233a9dedb45072794cd232dc1b74832607d0")
+
+# ---------- 边界：空表 ----------
+说 "== 边界 =="
+核对("空字节表 SHA-256", SHA256字节([]), "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855")
+核对("空字节表 CRC32", CRC32字节([]), 0)
+
+说 "哈希验收完成"

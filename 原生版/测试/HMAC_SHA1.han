@@ -1,0 +1,86 @@
+# 原生版/测试/HMAC_SHA1.han —— HMAC-SHA1（RFC 2104 / RFC 2202 / FIPS 180-4） 验收（期望由 CPython hashlib/hmac 现算，不来自被测实现）
+
+函数 查文本(名, 实, 期)
+    如果 实 等于 期
+        返回 0
+    报错("断言失败：" + 名 + " 期望 " + 期 + " 实际 " + 实)
+
+函数 造长(n)
+    文 = []
+    i = 0
+    当 i < n
+        追加(文, "a")
+        i = i + 1
+    返回 连接(文, "")
+
+查文本("HMAC_SHA1.键.消息", HMAC_SHA1("键", "汉言消息"), "c22fbeabb2b772d55ddc0e415741e932cabe9482")
+查文本("HMAC_SHA1.键.空", HMAC_SHA1("键", ""), "c8db8fb9dd7d8928fbb6e301f64fceb0411757c1")
+查文本("HMAC_SHA1.键.abc", HMAC_SHA1("键", "abc"), "baf41c4d579d130283881adbf5acae50b56e8013")
+查文本("HMAC_SHA1.键.长9", HMAC_SHA1("键", "abcdefghi"), "4fc09063346ffed921c86c0f00937cd59974fbab")
+查文本("HMAC_SHA1.键.汉", HMAC_SHA1("键", "汉言"), "224fe8c6eb55662ea016027b9e2c33b7676ea319")
+查文本("HMAC_SHA1.键.消息50", HMAC_SHA1("键", "消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息"), "cba338546921eea437b7a02db8dcad51a15dee54")
+查文本("HMAC_SHA1.空键.消息", HMAC_SHA1("", "汉言消息"), "9e944a2af9760a12fe6b5303dae2ea07c97492f2")
+查文本("HMAC_SHA1.空键.空", HMAC_SHA1("", ""), "fbdb1d1b18aa6c08324b7d64b71fb76370690e1d")
+查文本("HMAC_SHA1.空键.abc", HMAC_SHA1("", "abc"), "9b4a918f398d74d3e367970aba3cbe54e4d2b5d9")
+查文本("HMAC_SHA1.空键.长9", HMAC_SHA1("", "abcdefghi"), "dcf607e5dc70d48b2b11498a27593237387f774f")
+查文本("HMAC_SHA1.空键.汉", HMAC_SHA1("", "汉言"), "87e7350b6f943e849ba577dbf048adcf9b505545")
+查文本("HMAC_SHA1.空键.消息50", HMAC_SHA1("", "消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息"), "97954a7be6bd43a5cb7208fcd801d8e2764bb41a")
+查文本("HMAC_SHA1.a1.消息", HMAC_SHA1("a", "汉言消息"), "a2d99680c7ae394f97e50219108393e05c62eebd")
+查文本("HMAC_SHA1.a1.空", HMAC_SHA1("a", ""), "0d52c8826c64273943e97610abe886c862af2fb8")
+查文本("HMAC_SHA1.a1.abc", HMAC_SHA1("a", "abc"), "afe3bde85dae5e62fbd4ce65f2caa7f6e36c987b")
+查文本("HMAC_SHA1.a1.长9", HMAC_SHA1("a", "abcdefghi"), "2fb58fbe56112a949c6362077ab9f336da96f35c")
+查文本("HMAC_SHA1.a1.汉", HMAC_SHA1("a", "汉言"), "8dbf969e23d06791953717e1c415a62179080afc")
+查文本("HMAC_SHA1.a1.消息50", HMAC_SHA1("a", "消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息"), "b89359914e4e0a81fc65ab02f78a841ba8f80068")
+查文本("HMAC_SHA1.a63.消息", HMAC_SHA1("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "汉言消息"), "0f814ce0168c7de2243ca19153dc42656d45ca41")
+查文本("HMAC_SHA1.a63.空", HMAC_SHA1("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", ""), "cb9452b944a0df8c24888a3ad9f6d75c2570850a")
+查文本("HMAC_SHA1.a63.abc", HMAC_SHA1("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "abc"), "59aaae060241dd68e8df7ca5ee45ac5d9d772d13")
+查文本("HMAC_SHA1.a63.长9", HMAC_SHA1("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "abcdefghi"), "381c0088e2f34ca4f9d6e36a4ace7bda250b81a4")
+查文本("HMAC_SHA1.a63.汉", HMAC_SHA1("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "汉言"), "939694d8ef641cf35e31f0285d19654b7c29c0db")
+查文本("HMAC_SHA1.a63.消息50", HMAC_SHA1("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息"), "458062ef28fd6639c64b4fb431bc8d0634f844f6")
+查文本("HMAC_SHA1.a64.消息", HMAC_SHA1("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "汉言消息"), "4e605e1b53b241f4897c46676b665dab61d2a336")
+查文本("HMAC_SHA1.a64.空", HMAC_SHA1("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", ""), "2101b7f6e29345bd1b40a49a95b8419731be7c8c")
+查文本("HMAC_SHA1.a64.abc", HMAC_SHA1("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "abc"), "5e38c87c9cd9f6f82d5ce182869bf58605fb308c")
+查文本("HMAC_SHA1.a64.长9", HMAC_SHA1("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "abcdefghi"), "2b0c99794179f160005ecd1d111f3f25ade4736c")
+查文本("HMAC_SHA1.a64.汉", HMAC_SHA1("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "汉言"), "2d76c777cc46a08b709437058e22f5ea80045feb")
+查文本("HMAC_SHA1.a64.消息50", HMAC_SHA1("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息"), "dccfbd141acd7e9be8c72fd26b87cad0dbdec872")
+查文本("HMAC_SHA1.a65.消息", HMAC_SHA1("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "汉言消息"), "69c1d7b56aad8c7ff4854b24365c2b21fa0c9cbd")
+查文本("HMAC_SHA1.a65.空", HMAC_SHA1("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", ""), "7e296fd205abe3f23380e995733b08704053e948")
+查文本("HMAC_SHA1.a65.abc", HMAC_SHA1("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "abc"), "50be8baf8ee0bd1e81eecb6fed827e4d28b3f199")
+查文本("HMAC_SHA1.a65.长9", HMAC_SHA1("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "abcdefghi"), "2856e532ae099e5cc07d0e97b48eeb99cc2811d2")
+查文本("HMAC_SHA1.a65.汉", HMAC_SHA1("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "汉言"), "7dffdde8b24144c3142c963c3a36c4a959fde5d0")
+查文本("HMAC_SHA1.a65.消息50", HMAC_SHA1("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息"), "f5f5a553f50b1de181c9e3a951f6270365883a78")
+查文本("HMAC_SHA1.a128.消息", HMAC_SHA1("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "汉言消息"), "965a72655218074a26a4ac091c17dc280fb03e12")
+查文本("HMAC_SHA1.a128.空", HMAC_SHA1("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", ""), "bd61fcae56688a38e0bf97748b14ad28f990c7c3")
+查文本("HMAC_SHA1.a128.abc", HMAC_SHA1("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "abc"), "6cda1fc28fb2fc6fc713518c43428120f94d92c6")
+查文本("HMAC_SHA1.a128.长9", HMAC_SHA1("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "abcdefghi"), "96020f52f9b27bb86740bdc585977a30b10c932f")
+查文本("HMAC_SHA1.a128.汉", HMAC_SHA1("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "汉言"), "3e91c5abfd90d6f2c00da83aceedf8ae8b34581b")
+查文本("HMAC_SHA1.a128.消息50", HMAC_SHA1("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息"), "1441fa0d6fd33e53cfadf58b8bdf941dddc54c9f")
+查文本("RFC2202.2", HMAC_SHA1("Jefe", "what do ya want for nothing?"), "effcdf6ae5eb2fa2d27416d5f184df9c259a7c79")
+
+# 长文本复用，验证同内容不同构造路径一致
+查文本("HMAC_SHA1.造长", HMAC_SHA1(造长(64), 造长(100)), "7b76791c05134fdcda112f4be776eaa65519600b")
+查文本("HMAC_SHA1.长度", 转文本(长度(HMAC_SHA1("键", "消息"))), "40")
+
+# 参数校验（解释器与原生文案一致）
+记号 = 0
+尝试
+    HMAC_SHA1(1, "消息")
+捕获 错
+    如果 包含(错.信息, "HMAC_SHA1 的 键 需要文本")
+        记号 = 1
+查文本("err1", 转文本(记号), "1")
+记号 = 0
+尝试
+    HMAC_SHA1("键", 2)
+捕获 错
+    如果 包含(错.信息, "HMAC_SHA1 的 消息 需要文本")
+        记号 = 2
+查文本("err2", 转文本(记号), "2")
+记号 = 0
+尝试
+    HMAC_SHA1([1], "消息")
+捕获 错
+    如果 包含(错.信息, "HMAC_SHA1 的 键 需要文本")
+        记号 = 3
+查文本("err3", 转文本(记号), "3")
+说("全部通过：43 条断言 + 3 组报错")

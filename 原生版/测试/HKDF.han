@@ -1,0 +1,93 @@
+# 原生版/测试/HKDF.han —— T278 HKDF-SHA256 / HKDF-SHA512 验收（RFC 5869）
+# 期望由 CPython hmac + hashlib 独立实现 HKDF 现算，不来自被测实现。
+
+函数 查(名, 实, 期)
+    如果 实 等于 期
+        返回 0
+    报错("断言失败：" + 名 + " 期望 " + 期 + " 实际 " + 实)
+
+# 一、HKDF-SHA256（RFC 5869，hlen=32）
+查("HKDF256(basic)", HKDF_SHA256("input key material", "", "", 42), "d8f0bede4b652933c32a92eccf7723f7eeb4701744c81325dc3f0fa9fda24499a1154bdb939da1d56072")
+查("HKDF256(salt)", HKDF_SHA256("input key material", "salt value", "", 42), "07de1c43d78dd571793886fa2363880bf65d60367881d6fb9f67ea4cb6c5adbe306fe629d67e7a61657f")
+查("HKDF256(info)", HKDF_SHA256("input key material", "", "context info", 42), "9b092a8d4e7a287a8d6f5ae2dbcb71a5a3df617249a56f541e85fc9f28cd59f71fc1975b07fe93300ce5")
+查("HKDF256(both)", HKDF_SHA256("密码材料", "盐值", "上下文", 32), "88eb9372e529a53f27a34cbfcc7a010aeab1293355f2333d5e8327d2442dd69d")
+查("HKDF256(emptyikm)", HKDF_SHA256("", "salt", "info", 16), "7aac7b8120501c2c8e1ee50e6cde1353")
+查("HKDF256(len1)", HKDF_SHA256("材料", "盐", "信息", 1), "3f")
+查("HKDF256(len32)", HKDF_SHA256("材料", "盐", "信息", 32), "3f3ee73bb6fa766194b4051844fbd18803d5280b38db8f699e965ce2015ced64")
+查("HKDF256(len33)", HKDF_SHA256("材料", "盐", "信息", 33), "3f3ee73bb6fa766194b4051844fbd18803d5280b38db8f699e965ce2015ced6471")
+查("HKDF256(len64)", HKDF_SHA256("材料", "盐", "信息", 64), "3f3ee73bb6fa766194b4051844fbd18803d5280b38db8f699e965ce2015ced6471a733bcd0dc69b0cbd5b441b14078129dc8cddc8ce8f74b84a09175faf95e43")
+查("HKDF256(len100)", HKDF_SHA256("材料", "盐", "信息", 100), "3f3ee73bb6fa766194b4051844fbd18803d5280b38db8f699e965ce2015ced6471a733bcd0dc69b0cbd5b441b14078129dc8cddc8ce8f74b84a09175faf95e433921ca4ca979daf603cb8d72d6a2931c93e1fbeac34f3727b2ffbedec05004d517ca5cd3")
+查("HKDF256(len256)", HKDF_SHA256("材料", "盐", "信息", 256), "3f3ee73bb6fa766194b4051844fbd18803d5280b38db8f699e965ce2015ced6471a733bcd0dc69b0cbd5b441b14078129dc8cddc8ce8f74b84a09175faf95e433921ca4ca979daf603cb8d72d6a2931c93e1fbeac34f3727b2ffbedec05004d517ca5cd3f639031e0ad24afa57443132feaa3681cf618ed1f2504d423e9f1d5dd74f2246af113db3be93962ab1a10b6286575cc00d6929dab8104ea7206d9f6591cce5077e489d32c359c5bb93694bf52811ab88c2c946003e97f427cab6fb76199819dee80e61e27de91ff94aaea7368a791a580d598ac6491b7ec906d589a53868f2244d2a16d2d4ffb7c00418a688c658e883d013128a1848b18d06c759ff")
+
+# 二、HKDF-SHA512（hlen=64）
+查("HKDF512(basic)", HKDF_SHA512("input key material", "", "", 42), "fb1b86549e941b81821a89ac6ba7c4f93465077b3f2af94352ebf1d041efcd3c5694469c1ae31bb10db4")
+查("HKDF512(salt)", HKDF_SHA512("input key material", "salt value", "", 42), "3bc0b87e5b78c7d546b508fb6dc94334ac6f2512900c70f1b921840b39a8a64d576c9aba94f83026559f")
+查("HKDF512(info)", HKDF_SHA512("input key material", "", "context info", 42), "85ff959bef1eef5040a8641bdb715398f464b22c59e9b7cb5f0ccdc29e90eaff7355dffa7ee527c15d9c")
+查("HKDF512(both)", HKDF_SHA512("密码材料", "盐值", "上下文", 32), "b3dced0efbbd8609c7df4cffa517ce5bb19a715141726636add2f85512e6c2ce")
+查("HKDF512(emptyikm)", HKDF_SHA512("", "salt", "info", 16), "618a2ba19b9f039bd9e8e902d3967158")
+查("HKDF512(len1)", HKDF_SHA512("材料", "盐", "信息", 1), "b9")
+查("HKDF512(len32)", HKDF_SHA512("材料", "盐", "信息", 32), "b9afe7bb8fc8a9c34e48d136eede5820dbc96c4540bfb043a3c63d808d845c25")
+查("HKDF512(len33)", HKDF_SHA512("材料", "盐", "信息", 33), "b9afe7bb8fc8a9c34e48d136eede5820dbc96c4540bfb043a3c63d808d845c2585")
+查("HKDF512(len64)", HKDF_SHA512("材料", "盐", "信息", 64), "b9afe7bb8fc8a9c34e48d136eede5820dbc96c4540bfb043a3c63d808d845c25856ba4f06016e9db94ab1c61d6437acb67ecf0d7e40c9c101eb870e4ab9a6ac8")
+查("HKDF512(len100)", HKDF_SHA512("材料", "盐", "信息", 100), "b9afe7bb8fc8a9c34e48d136eede5820dbc96c4540bfb043a3c63d808d845c25856ba4f06016e9db94ab1c61d6437acb67ecf0d7e40c9c101eb870e4ab9a6ac86352f512c7aa67174b43f96938596e47e79d9c0c2e60b287e7ab020d1df1e763ebbd1a27")
+查("HKDF512(len256)", HKDF_SHA512("材料", "盐", "信息", 256), "b9afe7bb8fc8a9c34e48d136eede5820dbc96c4540bfb043a3c63d808d845c25856ba4f06016e9db94ab1c61d6437acb67ecf0d7e40c9c101eb870e4ab9a6ac86352f512c7aa67174b43f96938596e47e79d9c0c2e60b287e7ab020d1df1e763ebbd1a272d9cdd5f277c87486feb8032978733000191d75acce54773fa2614922c09d2a4c87d87f44dba7362301c93b67af0138f0f6cfd5010ccc7ecdf0cd598545f82564624dce206a8842a54a3f52df72c06b1958b2565d77543692aa91bed79c6979db96c3bdf63b3ab3741c358c8bd9776930faad381e9187e0609891813671ed49fdb949c7232589e3c45691d2845b7485c21c3f42f2b909438dfc884a0")
+
+查("HKDFSHA256(maxlen-head)", 子串(HKDF_SHA256("max", "", "", 8160), 0, 32), "0f4339dd51fe72702430da889f713434")
+查("HKDFSHA256(maxlen-tail)", 子串(HKDF_SHA256("max", "", "", 8160), 16288, 32), "de65193e521a17d9216828f16b3a4d20")
+查("HKDFSHA512(maxlen-head)", 子串(HKDF_SHA512("max", "", "", 16320), 0, 32), "1cc193cd0b6401dc72cea8c98490540e")
+查("HKDFSHA512(maxlen-tail)", 子串(HKDF_SHA512("max", "", "", 16320), 32608, 32), "f707b88a3fe0ce0a4057c35015c7c876")
+
+# 三、参数校验
+记号 = 0
+尝试
+    HKDF_SHA256(1, "", "", 32)
+捕获 错
+    如果 包含(错.信息, "材料 需要文本")
+        记号 = 1
+查("err1", 转文本(记号), "1")
+记号 = 0
+尝试
+    HKDF_SHA256("m", 2, "", 32)
+捕获 错
+    如果 包含(错.信息, "盐 需要文本")
+        记号 = 2
+查("err2", 转文本(记号), "2")
+记号 = 0
+尝试
+    HKDF_SHA256("m", "", 3, 32)
+捕获 错
+    如果 包含(错.信息, "信息 需要文本")
+        记号 = 3
+查("err3", 转文本(记号), "3")
+记号 = 0
+尝试
+    HKDF_SHA256("m", "", "", "x")
+捕获 错
+    如果 包含(错.信息, "输出字节数 需要整数")
+        记号 = 4
+查("err4", 转文本(记号), "4")
+记号 = 0
+尝试
+    HKDF_SHA256("m", "", "", 0)
+捕获 错
+    如果 包含(错.信息, "输出字节数 必须 大于 0")
+        记号 = 5
+查("err5", 转文本(记号), "5")
+记号 = 0
+尝试
+    HKDF_SHA256("m", "", "", 8161)
+捕获 错
+    如果 包含(错.信息, "输出字节数 不能超过 8160")
+        记号 = 6
+查("err6", 转文本(记号), "6")
+记号 = 0
+尝试
+    HKDF_SHA512("m", "", "", 16321)
+捕获 错
+    如果 包含(错.信息, "输出字节数 不能超过 16320")
+        记号 = 7
+查("err7", 转文本(记号), "7")
+查("openssl.256", HKDF_SHA256("password", "salt", "ctx", 42), "ed695174862d24dbd479e8a26650314d61238f5c1a363debbcbba8906e2f8093be248f8d05e2fd03df8e")
+查("openssl.512", HKDF_SHA512("password", "salt", "ctx", 64), "e7ca04cca3739b5ecc4094b457a1f3a2a5434b46117da2ebd5fad19ba4375c32ee006fb37ae9e4378ceaf2d5d2ba9fa65e0cda97763dad94038427aa12b09c45")
+
+说("全部通过：35 条 HKDF 断言 + 7 组报错")

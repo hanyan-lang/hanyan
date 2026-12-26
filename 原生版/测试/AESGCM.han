@@ -1,0 +1,101 @@
+# 原生版/测试/AESGCM.han —— T375 验收（内置 AESGCM_加密 / AESGCM_解密，NIST SP 800-38D 的 GCM）
+# ① 官方向量 TC2 / TC3 / TC4 / TC5（NIST 公布值，本文件期望另由 Node.js 22 的 OpenSSL GCM 后端复核一致）
+# ② 通用 J0 路径：60 字节向量、20 字节向量、13 字节向量（非 96 位，走 J0 = GHASH(向量)）
+# ③ 密钥 192 / 256、空明文（只返回 16 字节标签）、1 字节明文、104 字节长明文（多分组 CTR）
+# ④ 解密还原：密文+标签 → 原明文（空明文还原为空文本）
+# ⑤ 认证失败：密文追加一字节、密钥错、附加数据错、向量错，四种都必须报「认证失败」
+# ⑥ 报错路径：密钥 20 字节、向量空、密文与标签 15 字节、向量奇数位、附加数据非十六进制
+
+引用 "../../库/测试.han"
+
+函数 核对(名称, 实际, 期望)
+    断言(实际 等于 期望, "{名称} 不一致：{实际} ≠ {期望}")
+
+_测K128 = "feffe9928665731c6d6a8f9467308308"
+_测KA = "2b7e151628aed2a6abf7158809cf4f3c"
+_测K192 = "feffe9928665731c6d6a8f9467308308feffe9928665731c"
+_测K256 = "feffe9928665731c6d6a8f9467308308feffe9928665731c6d6a8f9467308308"
+_测IV = "000102030405060708090a0b0c"
+_测P1 = "d9313225f88406e5a55909c5aff5269a86a7a9531534f7da2e4c303d8a318a721c3c0c95956809532fcf0e2449a6b525b16aedf5aa0de657ba637b391aafd255"
+_测P2 = "d9313225f88406e5a55909c5aff5269a86a7a9531534f7da2e4c303d8a318a721c3c0c95956809532fcf0e2449a6b525b16aedf5aa0de657ba637b39"
+_测附加 = "feedfacedeadbeeffeedfacedeadbeefabaddad2"
+_测TC2密 = "0388dace60b6a392f328c2b971b2fe78ab6e47d42cec13bdf53a67b21257bddf"
+_测TC3密 = "42831ec2217774244b7221b784d0d49ce3aa212f2c02a4e035c17e2329aca12e21d514b25466931c7d8f6a5aac84aa051ba30b396a0aac973d58e091473f59854d5c2af327cd64a62cf35abd2ba6fab4"
+_测TC4密 = "42831ec2217774244b7221b784d0d49ce3aa212f2c02a4e035c17e2329aca12e21d514b25466931c7d8f6a5aac84aa051ba30b396a0aac973d58e0915bc94fbc3221a5db94fae95ae7121a47"
+_测TC5密 = "61353b4c2806934a777ff51fa22a4755699b2a714fcdc6f83766e5f97b6c742373806900e49f24b22b097544d4896b424989b5e1ebac0f07c23f45983612d2e79e3b0785561be14aaca2fccb"
+_测IV60密 = "1cc11b385f294fcbd7d984c88393d2f46133ff2c4e741f9507f95129b6fc341f2415ac18a85f9c497718cc8cd4e1a6bc2978cef40821d707681ff323194419c2598759b17000874d984fc108"
+_测K192密 = "3980ca0b3c00e841eb06fac4872a2757859e1ceaa6efd984628593b40ca1e19c7d773d00c144c525ac619d18c84a3f4718e2448b2fe324d9ccda27102519498e80f1478f37ba55bd6d27618c"
+_测K256密 = "522dc1f099567d07f47f37a32a84427d643a8cdcbfe5c0c97598a2bd2555d1aa8cb08e48590dbb3da7b08b1056828838c5f61e6393ba7a0abcc9f66276fc6ece0f4e1768cddf8853bb2d551b"
+_测EMPTY密 = "4a12b7441bebce3423c0e13441348448"
+_测ONE密 = "2290e70522b5b5b2653c95bdcb27da5e38"
+_测IV20密 = "bfcf6164d51f6c94d40f1b8ccd1e999b63c2f5d137eed73aca811c090840f614c984c1eb4e1be05a3583aa342a17eaf787c3d02c8ce158641665e835fac2da176f5bc4a6956c52b8ff508b7c"
+_测LONG密 = "769cbe0c8b869261cb43f5a62e1734b02ae84473292d071e3746f34da69eb9ada7b9d6a65e286bbe65ecba386bc2691e9cb9b761d7c625d149fa2d08b99b0844e25a1e05876c7d6ef7eb5b519bf14472aba3d2933e981de696fba6dfb53706a7cf2e5653be1a5e7f69b16f09d675f2f2cdfe153f3cf621c4"
+_测长明 = "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789"
+_测长附加 = "cafecafecafecafecafecafecafe"
+
+说 "== 官方向量（加密）=="
+核对("TC2", AESGCM_加密("00000000000000000000000000000000", "00000000000000000000000000000000", "000000000000000000000000", ""), _测TC2密)
+核对("TC3", AESGCM_加密(_测K128, _测P1, "cafebabefacedbaddecaf888", ""), _测TC3密)
+核对("TC4", AESGCM_加密(_测K128, _测P2, "cafebabefacedbaddecaf888", _测附加), _测TC4密)
+核对("TC5", AESGCM_加密(_测K128, _测P2, "cafebabefacedbad", _测附加), _测TC5密)
+核对("IV60", AESGCM_加密(_测K128, "d9313225f88406e5a55909c5aff5269a86a7a9531534f7da2e4c303d8a318a721c3c0c95956809532fcf0e2449a6b525b16aedf5aa0de657ba637b39", "9313225df88406e555909c5aff5269aa6a7a9538534f7da2e4c303d2a318a728c3c0c95156809539fcf0e2449a6b525b16aedf5aa0de657ba637b39a", "feedfacedeadbeeffeedfacedeadbeefabaddad2"), _测IV60密)
+核对("K192", AESGCM_加密(_测K192, "d9313225f88406e5a55909c5aff5269a86a7a9531534f7da2e4c303d8a318a721c3c0c95956809532fcf0e2449a6b525b16aedf5aa0de657ba637b39", "cafebabefacedbaddecaf888", "feedfacedeadbeeffeedfacedeadbeefabaddad2"), _测K192密)
+核对("K256", AESGCM_加密(_测K256, "d9313225f88406e5a55909c5aff5269a86a7a9531534f7da2e4c303d8a318a721c3c0c95956809532fcf0e2449a6b525b16aedf5aa0de657ba637b39", "cafebabefacedbaddecaf888", "feedfacedeadbeeffeedfacedeadbeefabaddad2"), _测K256密)
+核对("EMPTY", AESGCM_加密(_测KA, "", "000102030405060708090a0b0c", "feedfacedeadbeeffeedfacedeadbeefabaddad2"), _测EMPTY密)
+核对("ONE", AESGCM_加密(_测KA, "ff", "000102030405060708090a0b0c", ""), _测ONE密)
+核对("IV20", AESGCM_加密(_测KA, "d9313225f88406e5a55909c5aff5269a86a7a9531534f7da2e4c303d8a318a721c3c0c95956809532fcf0e2449a6b525b16aedf5aa0de657ba637b39", "aabbccddeeff00112233445566778899aabbccdd", "feedfacedeadbeeffeedfacedeadbeefabaddad2"), _测IV20密)
+核对("LONG", AESGCM_加密(_测KA, "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789", "000102030405060708090a0b0c", "cafecafecafecafecafecafecafe"), _测LONG密)
+
+说 "== 解密还原 =="
+核对("TC3还原", AESGCM_解密(_测K128, _测TC3密, "cafebabefacedbaddecaf888", ""), _测P1)
+核对("TC4还原", AESGCM_解密(_测K128, _测TC4密, "cafebabefacedbaddecaf888", _测附加), _测P2)
+核对("IV60还原", AESGCM_解密(_测K128, _测IV60密, "9313225df88406e555909c5aff5269aa6a7a9538534f7da2e4c303d2a318a728c3c0c95156809539fcf0e2449a6b525b16aedf5aa0de657ba637b39a", "feedfacedeadbeeffeedfacedeadbeefabaddad2"), "d9313225f88406e5a55909c5aff5269a86a7a9531534f7da2e4c303d8a318a721c3c0c95956809532fcf0e2449a6b525b16aedf5aa0de657ba637b39")
+核对("K192还原", AESGCM_解密(_测K192, _测K192密, "cafebabefacedbaddecaf888", "feedfacedeadbeeffeedfacedeadbeefabaddad2"), "d9313225f88406e5a55909c5aff5269a86a7a9531534f7da2e4c303d8a318a721c3c0c95956809532fcf0e2449a6b525b16aedf5aa0de657ba637b39")
+核对("K256还原", AESGCM_解密(_测K256, _测K256密, "cafebabefacedbaddecaf888", "feedfacedeadbeeffeedfacedeadbeefabaddad2"), "d9313225f88406e5a55909c5aff5269a86a7a9531534f7da2e4c303d8a318a721c3c0c95956809532fcf0e2449a6b525b16aedf5aa0de657ba637b39")
+核对("EMPTY还原", AESGCM_解密(_测KA, _测EMPTY密, "000102030405060708090a0b0c", "feedfacedeadbeeffeedfacedeadbeefabaddad2"), "")
+核对("ONE还原", AESGCM_解密(_测KA, _测ONE密, "000102030405060708090a0b0c", ""), "ff")
+核对("IV20还原", AESGCM_解密(_测KA, _测IV20密, "aabbccddeeff00112233445566778899aabbccdd", "feedfacedeadbeeffeedfacedeadbeefabaddad2"), "d9313225f88406e5a55909c5aff5269a86a7a9531534f7da2e4c303d8a318a721c3c0c95956809532fcf0e2449a6b525b16aedf5aa0de657ba637b39")
+核对("LONG还原", AESGCM_解密(_测KA, _测LONG密, "000102030405060708090a0b0c", "cafecafecafecafecafecafecafe"), "abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef0123456789")
+核对("长度关系", 长度(_测TC4密), 长度(_测P2) + 32)
+
+说 "== 认证失败（必须报错，不能返回明文）=="
+_测坏 = _测TC4密 + "00"
+尝试
+    AESGCM_解密(_测K128, _测坏, "cafebabefacedbaddecaf888", _测附加)
+捕获 错
+    断言(包含(错.信息, "认证失败"), "改密文应报认证失败：" + 错.信息)
+尝试
+    AESGCM_解密(_测K192, _测TC4密, "cafebabefacedbaddecaf888", _测附加)
+捕获 错
+    断言(包含(错.信息, "认证失败"), "错密钥应报认证失败：" + 错.信息)
+尝试
+    AESGCM_解密(_测K128, _测TC4密, "cafebabefacedbaddecaf888", "")
+捕获 错
+    断言(包含(错.信息, "认证失败"), "错附加数据应报认证失败：" + 错.信息)
+尝试
+    AESGCM_解密(_测K128, _测TC5密, "cafebabefacedbaddecaf888", _测附加)
+捕获 错
+    断言(包含(错.信息, "认证失败"), "错向量应报认证失败：" + 错.信息)
+
+说 "== 报错路径 =="
+尝试
+    AESGCM_加密("000102030405060708090a0b0c0d0e0f10111213", "00", _测IV, "")
+捕获 错
+    说 错.信息
+尝试
+    AESGCM_加密(_测K128, "00", "", "")
+捕获 错
+    说 错.信息
+尝试
+    AESGCM_解密(_测K128, "00112233445566778899aabbccddee", _测IV, "")
+捕获 错
+    说 错.信息
+尝试
+    AESGCM_加密(_测K128, "00", "0001020", "")
+捕获 错
+    说 错.信息
+尝试
+    AESGCM_加密(_测K128, "00", _测IV, "0g")
+捕获 错
+    说 错.信息
+说 "AESGCM 全部通过"

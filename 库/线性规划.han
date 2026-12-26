@@ -1,0 +1,173 @@
+# 库/线性规划.han —— T354 线性规划（单纯形法，标准型最大化）
+#
+# 前缀 _lin*（本文件专用）；公开 线性规划_最大。
+# 线性规划_最大(变量数, 约束表, 目标) → [最优值, 解]：
+#   约束表每项 [a0, …, a(n-1), b] 表示 Σ ai xi ≤ b；目标 [c0, …, c(n-1)] 表示最大化 Σ ci xi；
+#   隐含 xi ≥ 0。b 必须 ≥ 0（否则请先把该条约束乘以 -1），这是标准型的前提。
+# 做法：加 m 个松弛变量造 (m+1) × (n+m+1) 单纯形表；进基取「检验数为负里下标最小者」，
+#   出基取「比值最小、并列取基变量下标最小者」（Bland 规则，防循环）；无负检验数即最优，
+#   进基列没有任何正系数即无界。
+# 全程迭代；变量 ≤ 10、约束 ≤ 8，系数绝对值 ≤ 1000；浮点双精度，结果按 1e-9 夹紧到 0。
+_lin_变限 = 10
+_lin_约限 = 8
+_lin_系限 = 1000
+_lin_零 = 0.000000001
+
+函数 _lin_数(值, 名)
+    _linn_t = 类型(值)
+    如果 _linn_t 等于 "整数"
+        返回 值 * 1.0
+    如果 _linn_t 等于 "小数"
+        返回 值
+    报错(名 + " 需要数值，实际是 " + _linn_t)
+
+函数 _lin_验(变量数, 约束表, 目标)
+    _linv_n = 变量数
+    如果 类型(_linv_n) 不等于 "整数"
+        报错("线性规划 的 变量数 需要整数，实际是 " + 类型(_linv_n))
+    如果 _linv_n < 1 或 _linv_n > _lin_变限
+        报错("线性规划 的 变量数 必须在 1 到 10 之间，实际是 " + 转文本(_linv_n))
+    如果 类型(约束表) 不等于 "列表"
+        报错("线性规划 的 约束表 必须是列表")
+    如果 长度(约束表) < 1
+        报错("线性规划 的 约束表 至少要 1 条约束")
+    如果 长度(约束表) > _lin_约限
+        报错("线性规划 的 约束 不能超过 8 条")
+    _linv_i = 0
+    当 _linv_i < 长度(约束表)
+        _linv_r = 约束表[_linv_i]
+        如果 类型(_linv_r) 不等于 "列表"
+            报错("线性规划 的 约束表 每一项必须是列表")
+        如果 长度(_linv_r) 不等于 _linv_n + 1
+            报错("线性规划 的 第 " + 转文本(_linv_i) + " 条约束 必须是 " + 转文本(_linv_n + 1) + " 个数（系数加右端）")
+        _linv_j = 0
+        当 _linv_j < _linv_n + 1
+            _linv_c = _lin_数(_linv_r[_linv_j], "线性规划 的 约束系数")
+            如果 绝对值(_linv_c) > _lin_系限
+                报错("线性规划 的 约束系数 绝对值 不能超过 1000")
+            _linv_j = _linv_j + 1
+        如果 _linv_c < 0
+            报错("线性规划 的 右端 必须 ≥ 0（第 " + 转文本(_linv_i) + " 条是 " + 转文本(_linv_c) + "）")
+        _linv_i = _linv_i + 1
+    如果 类型(目标) 不等于 "列表"
+        报错("线性规划 的 目标 必须是列表")
+    如果 长度(目标) 不等于 _linv_n
+        报错("线性规划 的 目标 必须 有 " + 转文本(_linv_n) + " 个系数")
+    _linv_j = 0
+    当 _linv_j < _linv_n
+        _linv_g = _lin_数(目标[_linv_j], "线性规划 的 目标系数")
+        如果 绝对值(_linv_g) > _lin_系限
+            报错("线性规划 的 目标系数 绝对值 不能超过 1000")
+        _linv_j = _linv_j + 1
+    返回 _linv_n
+
+函数 _lin_解(变量数, 约束表, 目标)
+    _linq_n = _lin_验(变量数, 约束表, 目标)
+    _linq_m = 长度(约束表)
+    _linq_w = _linq_n + _linq_m + 1
+    _linq_T = []
+    _linq_基 = []
+    _linq_i = 0
+    当 _linq_i < _linq_m
+        _linq_行 = []
+        _linq_j = 0
+        当 _linq_j < _linq_n
+            追加(_linq_行, _lin_数(约束表[_linq_i][_linq_j], "线性规划 的 约束系数"))
+            _linq_j = _linq_j + 1
+        _linq_j = 0
+        当 _linq_j < _linq_m
+            如果 _linq_j 等于 _linq_i
+                追加(_linq_行, 1.0)
+            否则
+                追加(_linq_行, 0.0)
+            _linq_j = _linq_j + 1
+        追加(_linq_行, _lin_数(约束表[_linq_i][_linq_n], "线性规划 的 右端"))
+        追加(_linq_T, _linq_行)
+        追加(_linq_基, _linq_n + _linq_i)
+        _linq_i = _linq_i + 1
+    _linq_行 = []
+    _linq_j = 0
+    当 _linq_j < _linq_n
+        追加(_linq_行, 0.0 - _lin_数(目标[_linq_j], "线性规划 的 目标系数"))
+        _linq_j = _linq_j + 1
+    _linq_j = 0
+    当 _linq_j < _linq_m
+        追加(_linq_行, 0.0)
+        _linq_j = _linq_j + 1
+    追加(_linq_行, 0.0)
+    追加(_linq_T, _linq_行)
+
+    _linq_负 = 0 - 1
+    _linq_轮 = 0
+    _linq_上限 = 200
+    _linq_停 = 假
+    当 _linq_轮 < _linq_上限 且 _linq_停 等于 假
+        _linq_进 = _linq_负
+        _linq_j = 0
+        当 _linq_j < _linq_w - 1
+            如果 _linq_T[_linq_m][_linq_j] < 0.0 - _lin_零
+                _linq_进 = _linq_j
+                _linq_j = _linq_w
+            否则
+                _linq_j = _linq_j + 1
+        如果 _linq_进 等于 _linq_负
+            _linq_停 = 真
+        否则
+            _linq_出 = _linq_负
+            _linq_比 = 0.0
+            _linq_i = 0
+            当 _linq_i < _linq_m
+                _linq_a = _linq_T[_linq_i][_linq_进]
+                如果 _linq_a > _lin_零
+                    _linq_r = _linq_T[_linq_i][_linq_w - 1] / _linq_a
+                    如果 _linq_出 等于 _linq_负
+                        _linq_出 = _linq_i
+                        _linq_比 = _linq_r
+                    否则如果 _linq_r < _linq_比 - _lin_零
+                        _linq_出 = _linq_i
+                        _linq_比 = _linq_r
+                    否则如果 绝对值(_linq_r - _linq_比) <= _lin_零 且 _linq_基[_linq_i] < _linq_基[_linq_出]
+                        _linq_出 = _linq_i
+                        _linq_比 = _linq_r
+                _linq_i = _linq_i + 1
+            如果 _linq_出 等于 _linq_负
+                报错("线性规划：目标函数无界（第 " + 转文本(_linq_进) + " 列没有正系数）")
+            _linq_p = _linq_T[_linq_出][_linq_进]
+            _linq_j = 0
+            当 _linq_j < _linq_w
+                _linq_T[_linq_出][_linq_j] = _linq_T[_linq_出][_linq_j] / _linq_p
+                _linq_j = _linq_j + 1
+            _linq_基[_linq_出] = _linq_进
+            _linq_i = 0
+            当 _linq_i <= _linq_m
+                如果 _linq_i 不等于 _linq_出
+                    _linq_f = _linq_T[_linq_i][_linq_进]
+                    如果 绝对值(_linq_f) > _lin_零
+                        _linq_j = 0
+                        当 _linq_j < _linq_w
+                            _linq_T[_linq_i][_linq_j] = _linq_T[_linq_i][_linq_j] - _linq_f * _linq_T[_linq_出][_linq_j]
+                            _linq_j = _linq_j + 1
+                _linq_i = _linq_i + 1
+            _linq_轮 = _linq_轮 + 1
+    如果 _linq_停 等于 假
+        报错("线性规划：单纯形迭代超过 200 轮（变量 " + 转文本(_linq_n) + "、约束 " + 转文本(_linq_m) + "）")
+
+    _linq_x = []
+    _linq_j = 0
+    当 _linq_j < _linq_n
+        追加(_linq_x, 0.0)
+        _linq_j = _linq_j + 1
+    _linq_i = 0
+    当 _linq_i < _linq_m
+        如果 _linq_基[_linq_i] < _linq_n
+            _linq_x[_linq_基[_linq_i]] = _linq_T[_linq_i][_linq_w - 1]
+        _linq_i = _linq_i + 1
+    _linq_j = 0
+    当 _linq_j < _linq_n
+        如果 绝对值(_linq_x[_linq_j]) < _lin_零
+            _linq_x[_linq_j] = 0.0
+        _linq_j = _linq_j + 1
+    返回 [_linq_T[_linq_m][_linq_w - 1], _linq_x]
+
+函数 线性规划_最大(变量数, 约束表, 目标)
+    返回 _lin_解(变量数, 约束表, 目标)

@@ -1,0 +1,89 @@
+# 原生版/测试/SHA512_256.han —— T274 SHA-512/256 与 HMAC-SHA512/256 验收
+# 期望由 CPython hashlib.new("sha512_256") / hmac(digestmod="sha512_256") 现算，不来自被测实现。
+# 覆盖空串、块边界（55/56/111/112/127/128/129 字节）、长文本、各类键长（含 >128 字节需先哈希）。
+
+函数 查(名, 实, 期)
+    如果 实 等于 期
+        返回 0
+    报错("断言失败：" + 名 + " 期望 " + 期 + " 实际 " + 实)
+
+# 一、SHA-512/256 摘要
+查("SHA512_256(empty)", SHA512_256(""), "c672b8d1ef56ed28ab87c3622c5114069bdd3ad7b8f9737498d0c01ecef0967a")
+查("SHA512_256(abc)", SHA512_256("abc"), "53048e2681941ef99b2e29b76b4c7dabe4c2d0c634fc6d46e0e2f13107e7af23")
+查("SHA512_256(han)", SHA512_256("汉言中文编程语言"), "243666c991ce531fe01b793e9fbdfd91aea34533c6521cfc5ad2c0b5e874fea3")
+查("SHA512_256(a)", SHA512_256("a"), "455e518824bc0601f9fb858ff5c37d417d67c2f8e0df2babe4808858aea830f8")
+查("SHA512_256(digits)", SHA512_256("1234567890"), "89845297b53545520e05ec446aa8c7dc6a9df1171d54d182aec7ca346e44df0d")
+查("SHA512_256(len55)", SHA512_256("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "f6513468f05e7cec7d52fc337ef79dfa7c82520268d3aeba4002ead9a5642916")
+查("SHA512_256(len56)", SHA512_256("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "baa8bd7fb02a11878c6a1d5400f06ec5d96cd6f566da032f8dcbb602beea4ca5")
+查("SHA512_256(len57)", SHA512_256("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "d22901f2b248f0cdfa686760a65693ff7850c9bfeabd44c0af22a7f02c2e18dc")
+查("SHA512_256(len63)", SHA512_256("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "3c4458337119e69459650d3851234acd0300b39640803807b139ffc1da44c8ba")
+查("SHA512_256(len64)", SHA512_256("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "2c3fa8f196f2aac65f15166666ecc77bd9fe195bae83ef06bb75c7857c163db9")
+查("SHA512_256(len111)", SHA512_256("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "0239e429f98d0ed61ee8e2a7c30afe98c1c3a80ce5dff62a107e9c538f7632ce")
+查("SHA512_256(len112)", SHA512_256("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "9216b5303edb66504570bee90e48ea5beaa5e9fe9f760bbd3e0460559fc005f6")
+查("SHA512_256(len127)", SHA512_256("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "2fe3b2a6ee7e12f6fe4ba82166541ad9b4ed882c493581cbe300d68f3757b778")
+查("SHA512_256(len128)", SHA512_256("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "b88f97e274f9c1d49f181c8cbd01a9c74930ad055a46ac4499a1d601f1c80bf2")
+查("SHA512_256(len129)", SHA512_256("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "fb9035c9009ed4a60e37510339ebdb1c771339f30aa581d5dea3690a524c23f1")
+查("SHA512_256(len200)", SHA512_256("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "19b1e37317d7fd3d7651f397005e31f154ef4912d1345743d2d5889aaca28996")
+
+# 二、HMAC-SHA512/256（分组 128 字节）
+查("HMAC(emptykey,empty)", HMAC_SHA512_256("", ""), "b79c9951df595274582dc094a1ba46c33e4a36878b2d83cb8553f0fe467dcdcf")
+查("HMAC(emptykey,abc)", HMAC_SHA512_256("", "abc"), "784cac6aafefd5517029bae0cd223d58111dc37f390d982fae2a0548b5aa67ea")
+查("HMAC(emptykey,msg)", HMAC_SHA512_256("", "消息"), "f1379fab96e04d9867eb725eb940a90ea8cd751810ac522db55ec86777ea1069")
+查("HMAC(key,empty)", HMAC_SHA512_256("key", ""), "f6a69e8f50b53a2ad52875eb41f8a4255e3f9aca453ff7d3357ae18e5464b108")
+查("HMAC(key,abc)", HMAC_SHA512_256("key", "abc"), "f367b7ca80ab2cf85c23e58b73a8fd525a6fa2c66ff105804a2d4cf4df06e129")
+查("HMAC(key,msg)", HMAC_SHA512_256("key", "消息"), "355e4bc68e8c77afae439b0a01d620db9a7edd5a1c155f3abb6467b54095089a")
+查("HMAC(k1,empty)", HMAC_SHA512_256("k", ""), "50a6a153b1040ef55e141cc6c81573a78ce07e8472d8d3450ff630cd7fdb8ef5")
+查("HMAC(k1,abc)", HMAC_SHA512_256("k", "abc"), "c11cef8c5a9950f792b70def496a1349d24cdf03616ca383bd9cdd0055e2b1fd")
+查("HMAC(k1,msg)", HMAC_SHA512_256("k", "消息"), "6729bf318b81f31d836b78ae50ba6aa135048647289ecfeadd9b3d2ecebbb540")
+查("HMAC(hankey,empty)", HMAC_SHA512_256("汉言键", ""), "320bcd15546635f3a68ab5ba3d04df7e5b05b7292b1c592cc4190965fae1af63")
+查("HMAC(hankey,abc)", HMAC_SHA512_256("汉言键", "abc"), "2121480dbc78f87bd1b6071e89455a136d5cf78648b970a39c756883f4f1ee80")
+查("HMAC(hankey,msg)", HMAC_SHA512_256("汉言键", "消息"), "4af4ea32ee387ce6ba3887bc6957423083426952426eca75b6c2ebc23cf029b5")
+查("HMAC(keylen127)", HMAC_SHA512_256("KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK", "message"), "1b4a3a6992f845a9fd000eecbaa5d3d1e567331a4bda34aee790c0c47f9d9ce5")
+查("HMAC(keylen128)", HMAC_SHA512_256("KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK", "message"), "f25f3455a8f7ab7f271ca54f0fab7482adfa36bcf37b32abdf8b36202f0781dd")
+查("HMAC(keylen129)", HMAC_SHA512_256("KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK", "message"), "a530b4a51f2935593e894fc16b9246e5d954886da78a81d50b3ebf87b9cb8393")
+查("HMAC(keylen200)", HMAC_SHA512_256("KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK", "message"), "63e2f9bc4cff5267262cc59428e05756f6b8215ea826c9d371fa5580cd992dd0")
+查("HMAC(keylen300)", HMAC_SHA512_256("KKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKKK", "message"), "b02e26666e1e5efb7f6298b05651d8d7e1d5d373ef4daec81a02e6d4e7645878")
+查("HMAC(msglen127)", HMAC_SHA512_256("key", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"), "66edbf4189da1a35c96e4f9a5c1550182b6327a39874aac07913415eeff68332")
+查("HMAC(msglen128)", HMAC_SHA512_256("key", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"), "01adbae6d10f5ceb3961987cf3bda63672277c82c01b18f5a6a96dd4b575ab90")
+查("HMAC(msglen129)", HMAC_SHA512_256("key", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"), "3bd6065337740e237ed9525222803c933c61072eb4b9e3e0437972620519e331")
+查("HMAC(msglen255)", HMAC_SHA512_256("key", "mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"), "22960f568cf75f72e5a3580ed1e524c4447e240ab09c1306bd3996b21e10d39f")
+
+# 三、报错口径（6 组）
+尝试
+    SHA512_256(1)
+捕获 错
+    如果 包含(错.信息, "SHA512_256 需要文本")
+        记号 = 1
+查("err-sha-type", 转文本(记号), "1")
+尝试
+    SHA512_256(空)
+捕获 错
+    如果 包含(错.信息, "SHA512_256 需要文本")
+        记号 = 2
+查("err-sha-null", 转文本(记号), "2")
+尝试
+    HMAC_SHA512_256(1, "m")
+捕获 错
+    如果 包含(错.信息, "HMAC_SHA512_256 的 键 需要文本")
+        记号 = 3
+查("err-hmac-keytype", 转文本(记号), "3")
+尝试
+    HMAC_SHA512_256("k", 2)
+捕获 错
+    如果 包含(错.信息, "HMAC_SHA512_256 的 消息 需要文本")
+        记号 = 4
+查("err-hmac-msgtype", 转文本(记号), "4")
+尝试
+    HMAC_SHA512_256(空, "m")
+捕获 错
+    如果 包含(错.信息, "HMAC_SHA512_256 的 键 需要文本")
+        记号 = 5
+查("err-hmac-nullkey", 转文本(记号), "5")
+尝试
+    HMAC_SHA512_256("k", 空)
+捕获 错
+    如果 包含(错.信息, "HMAC_SHA512_256 的 消息 需要文本")
+        记号 = 6
+查("err-hmac-nullmsg", 转文本(记号), "6")
+
+说("全部通过：37 条摘要/ HMAC 断言 + 6 组报错")

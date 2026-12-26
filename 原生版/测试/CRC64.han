@@ -1,0 +1,44 @@
+# 原生版/测试/CRC64.han —— CRC-64（ECMA-182 与 CRC-64/XZ）验收（T446）
+# 期望值来源：CRC RevEng 参数化 CRC 目录（reveng.sourceforge.io）给出的两个 check 值
+#   CRC-64/ECMA-182 poly=0x42f0e1eba9ea3693 init=0 refin=false xorout=0      check=0x6c40df5f0b497347
+#   CRC-64/XZ      poly=0x42f0e1eba9ea3693 init=all-ones refin=true xorout=all-ones check=0x995dc9bbdf1939fa
+# 其余输入的期望值用 CPython 的位式实现与 256 项表式实现两路现算后再对照（两路一致才采信）。
+# 64 位无符号结果按有符号 64 位整数的位型给出：≥ 2^63 的值以负数呈现（可用 位与 拆分高低半）。
+
+断言(CRC64("") 等于 0, "CRC-64/ECMA-182 空串为 0")
+断言(CRC64_XZ("") 等于 0, "CRC-64/XZ 空串为 0（初值全 1 与末异或全 1 抵消）")
+断言(CRC64("123456789") 等于 7800480153909949255, "check 值 0x6C40DF5F0B497347")
+断言(CRC64_XZ("123456789") 等于 -7395533204333446662, "check 值 0x995DC9BBDF1939FA（负数形式）")
+断言(CRC64("a") 等于 6093108618008534114, "单字符 a")
+断言(CRC64_XZ("a") 等于 3675645893302102789, "单字符 a（XZ）")
+断言(CRC64("abc") 等于 7372421403230734421, "abc")
+断言(CRC64_XZ("abc") 等于 3231342946509354535, "abc（XZ）")
+断言(CRC64("你好") 等于 2936644897610472853, "UTF-8 两字")
+断言(CRC64_XZ("你好") 等于 -9135885013070277905, "UTF-8 两字（XZ）")
+断言(CRC64("汉言") 等于 949492029909990531, "汉言")
+断言(CRC64_XZ("汉言") 等于 670096065996552151, "汉言（XZ）")
+断言(CRC64("🎉") 等于 3560089685906129764, "4 字节表情")
+断言(CRC64_XZ("🎉") 等于 -3444565169882560366, "4 字节表情（XZ）")
+断言(CRC64("The quick brown fox") 等于 -204614226023438463, "英文句子（结果超过 2^63-1，给负）")
+断言(CRC64_XZ("The quick brown fox") 等于 -6893490166040023992, "英文句子（XZ）")
+断言(CRC64("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa") 等于 5663216232403517866, "64 个 a")
+断言(CRC64_XZ("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa") 等于 1569106043445031880, "64 个 a（XZ）")
+
+断言(CRC64("abc") 不等于 CRC64("abd"), "改一个字符结果就变")
+断言(CRC64_XZ("abc") 不等于 CRC64("abc"), "两个变体结果不同")
+断言(CRC64("汉言") 不等于 CRC64("言汉"), "交换字符顺序结果不同")
+断言(CRC64_XZ("123456789") 小于 0, "≥ 2^63 的位型以有符号 64 位负数呈现")
+断言(CRC64("汉言") 大于 0, "小于 2^63 的位型保持正数")
+
+尝试
+    CRC64(5)
+捕获 错
+    说 错.信息
+尝试
+    CRC64_XZ(真)
+捕获 错
+    说 错.信息
+尝试
+    CRC64(1.5)
+捕获 错
+    说 错.信息

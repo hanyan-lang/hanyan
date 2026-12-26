@@ -1,0 +1,52 @@
+# 原生版/测试/SM3.han —— T347 验收（自动生成，勿手改）
+# 期望由 Node.js v22 的 OpenSSL 3.0.2 sm3（GB/T 32905-2016 同源实现）现算，HMAC 按 RFC 2104
+
+说 "== SM3 =="
+_sm3_0 = SM3("")
+断言(_sm3_0 等于 "1ab21d8355cfa17f8e61194831e81a8f22bec8c728fefb747ed035eb5082aa2b", "SM3 空串")
+_sm3_1 = SM3("abc")
+断言(_sm3_1 等于 "66c7f0f462eeedd9d1f2d46bdc10e4e24167c4875cf2f7a2297da02b8f4ba8e0", "SM3 abc")
+_sm3_2 = SM3("abcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcdabcd")
+断言(_sm3_2 等于 "debe9ff92275b8a138604889c18e5a4d6fdb70e5387e5765293dcba39c0c5732", "SM3 abcd×16")
+_sm3_3 = SM3("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
+断言(_sm3_3 等于 "288337eef51eec62e7544d7270424c8dbe656254c99852870a73b2453a6a7fb1", "SM3 a55")
+_sm3_4 = SM3("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
+断言(_sm3_4 等于 "ba00ebedaab54065a5fd4f9f56326016203166bcee3eed44ea868d59d67aa3c8", "SM3 a56")
+_sm3_5 = SM3("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
+断言(_sm3_5 等于 "587308543551881ebd70d27ad358ff5dcdf24ac54822e2f7b7c3edce0985d21b", "SM3 a63")
+_sm3_6 = SM3("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
+断言(_sm3_6 等于 "616ec433c359e7c2b19f360e2b8f2a1b6e9ed76b8dc1a7d207b31a5341c611e9", "SM3 a64")
+_sm3_7 = SM3("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
+断言(_sm3_7 等于 "3d1d94afa238ec3e2bbc20ad504702b24c16f2889c94973f2f8da3526c44e4bc", "SM3 a65")
+_sm3_8 = SM3("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa")
+断言(_sm3_8 等于 "f4bedca973227d45c5b822551d2e762d4cfb0e9af70b241452545727b5fb046f", "SM3 a1000")
+_sm3_9 = SM3("汉言中文测试汉言中文测试汉言中文测试汉言中文测试汉言中文测试汉言中文测试汉言中文测试汉言中文测试汉言中文测试汉言中文测试汉言")
+断言(_sm3_9 等于 "6d0b3c5dea3f309a13728c3c8c87d8b352c93bac61efc63b6a083a3028d61502", "SM3 中文200")
+说 "== HMAC-SM3 =="
+_sm3h_0 = HMAC_SM3("", "")
+断言(_sm3h_0 等于 "0d23f72ba15e9c189a879aefc70996b06091de6e64d31b7a84004356dd915261", "空键空消息")
+_sm3h_1 = HMAC_SM3("key", "The quick brown fox jumps over the lazy dog")
+断言(_sm3h_1 等于 "bd4a34077888162b210645b8ebf74b9af357303789357a27c7fc457244ebd398", "key fox")
+_sm3h_2 = HMAC_SM3("kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk", "msg")
+断言(_sm3h_2 等于 "05610a5dbc470ef0d6fa21203b1deb17c3fdadaa4b8cc6816db0241f7f74fb67", "k64")
+_sm3h_3 = HMAC_SM3("kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk", "msg")
+断言(_sm3h_3 等于 "9e53af747ceb66278ea69d392c69e983e9c09a6d99e80d5764b0bdb206e61d3e", "k65")
+_sm3h_4 = HMAC_SM3("汉言键", "中文消息")
+断言(_sm3h_4 等于 "8e5c26d55fc235c6e55544f3180f2216bfab9d76611955e532e27dd06a955293", "中文")
+_sm3h_5 = HMAC_SM3("key", "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")
+断言(_sm3h_5 等于 "231e4044d0c62a0ae2665ea09f90575e1794fb1653ba9ba6ae481ff3dacbed83", "长消息")
+
+说 "== 报错 =="
+_错1 = ""
+尝试
+    SM3(1)
+捕获 错
+    _错1 = 错.信息
+断言(包含(_错1, "SM3 需要文本"), "SM3 类型错误文案")
+_错2 = ""
+尝试
+    HMAC_SM3("k", 1)
+捕获 错
+    _错2 = 错.信息
+断言(包含(_错2, "需要文本"), "HMAC_SM3 类型错误文案")
+说 "SM3 组通过"

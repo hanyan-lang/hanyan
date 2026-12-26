@@ -1,0 +1,92 @@
+# 库/罗马尼亚CNP.han —— 罗马尼亚个人数字代码（CNP，T491）
+# 口径（固定）：
+#   1) 13 位数字：1 位性别/世纪码 + YYMMDD（6 位）+ 2 位县码 + 3 位序号 + 1 位校验位。
+#   2) 首位含义（本库只据此给出性别，不判世纪）：1/3/5 男、2/4/6 女、7/8 常住居民（同 1/2 性别规则）、9 外国人。
+#   3) 校验：前 12 位依次乘权 2 7 9 1 4 6 3 5 8 2 7 9，求和 s；c = s mod 11；
+#      c 得 10 时按 1 记；c 必须等于第 13 位。
+#   4) 可核范例：1800101221144 → 和 136、c = 4（合法）；1800101220021 → 和 109、c 记 1（合法，锁 10→1 边界）；
+#      1800101221145 → c = 4 ≠ 5（不合法）。
+#   5) 本库只做算式校验：不判日期真实性、不查县码表、不判序号段含义。
+# 本文件是库，不带 主()。
+
+函数 _rocnp隔(_rocnp_c)
+    如果 _rocnp_c 等于 " "
+        返回 真
+    如果 _rocnp_c 等于 "-"
+        返回 真
+    如果 _rocnp_c 等于 "."
+        返回 真
+    返回 假
+
+函数 _rocnp收壳(_rocnp_w)
+    _rocnp_t = ""
+    _rocnp_i = 0
+    当 _rocnp_i < 长度(_rocnp_w)
+        _rocnp_c = 子串(_rocnp_w, _rocnp_i, 1)
+        如果 _rocnp隔(_rocnp_c) 等于 假
+            _rocnp_t = _rocnp_t + _rocnp_c
+        _rocnp_i = _rocnp_i + 1
+    返回 _rocnp_t
+
+函数 _rocnp是数(_rocnp_c)
+    _rocnp_n = 码点(_rocnp_c, 0)
+    如果 _rocnp_n >= 48 且 _rocnp_n <= 57
+        返回 真
+    返回 假
+
+函数 CNP_RO_规范(_rocnp_w)
+    如果 类型(_rocnp_w) 不等于 "文本"
+        报错("CNP_RO_规范 的 号码 需要文本，实际是 " + 类型(_rocnp_w))
+    返回 _rocnp收壳(_rocnp_w)
+
+函数 _rocnp验(_rocnp_w, _rocnp名, _rocnp位)
+    如果 类型(_rocnp_w) 不等于 "文本"
+        报错(_rocnp名 + " 的 号码 需要文本，实际是 " + 类型(_rocnp_w))
+    _rocnp_s = _rocnp收壳(_rocnp_w)
+    如果 长度(_rocnp_s) 不等于 _rocnp位
+        报错(_rocnp名 + " 的 号码 需要 " + 转文本(_rocnp位) + " 位，实际是 " + 转文本(长度(_rocnp_s)) + " 位")
+    _rocnp_i = 0
+    当 _rocnp_i < _rocnp位
+        如果 _rocnp是数(子串(_rocnp_s, _rocnp_i, 1)) 等于 假
+            报错(_rocnp名 + " 的第 " + 转文本(_rocnp_i + 1) + " 位 需要数字，实际是 “" + 子串(_rocnp_s, _rocnp_i, 1) + "”")
+        _rocnp_i = _rocnp_i + 1
+    返回 _rocnp_s
+
+函数 CNP_RO_加权和(_rocnp_w)
+    _rocnp_s = _rocnp验(_rocnp_w, "CNP_RO_加权和", 12)
+    _rocnp权 = [2, 7, 9, 1, 4, 6, 3, 5, 8, 2, 7, 9]
+    _rocnp和 = 0
+    _rocnp_i = 0
+    当 _rocnp_i < 12
+        _rocnp和 = _rocnp和 + 转整数(子串(_rocnp_s, _rocnp_i, 1)) * _rocnp权[_rocnp_i]
+        _rocnp_i = _rocnp_i + 1
+    返回 _rocnp和
+
+函数 CNP_RO_校验位(_rocnp_w)
+    _rocnp_c = CNP_RO_加权和(_rocnp_w) % 11
+    如果 _rocnp_c 等于 10
+        返回 1
+    返回 _rocnp_c
+
+函数 CNP_RO_校验(_rocnp_w)
+    _rocnp_s = _rocnp验(_rocnp_w, "CNP_RO_校验", 13)
+    _rocnp_c = CNP_RO_校验位(子串(_rocnp_s, 0, 12))
+    如果 转文本(_rocnp_c) 不等于 子串(_rocnp_s, 12, 1)
+        返回 假
+    返回 真
+
+函数 CNP_RO_性别(_rocnp_w)
+    _rocnp_s = _rocnp验(_rocnp_w, "CNP_RO_性别", 13)
+    _rocnp首 = 转整数(子串(_rocnp_s, 0, 1))
+    如果 _rocnp首 等于 9
+        返回 "未定"
+    如果 _rocnp首 % 2 等于 1
+        返回 "男"
+    返回 "女"
+
+函数 CNP_RO_有效(_rocnp_w)
+    尝试
+        _rocnp_r = CNP_RO_校验(_rocnp_w)
+        返回 _rocnp_r
+    捕获 _rocnp错
+        返回 假

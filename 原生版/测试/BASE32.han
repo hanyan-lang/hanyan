@@ -1,0 +1,66 @@
+# 原生版/测试/BASE32.han —— T391 验收（内置 BASE32 / BASE32解码 / BASE32HEX / BASE32HEX解码）
+# 期望值由 CPython base64.b32encode / b32hexencode / b32decode（casefold）现算，RFC 4648 §10 向量。
+
+说 "== RFC 4648 §10 向量 =="
+断言(BASE32("f") 等于 "MY======", "f")
+断言(BASE32("fo") 等于 "MZXQ====", "fo")
+断言(BASE32("foo") 等于 "MZXW6===", "foo")
+断言(BASE32("foob") 等于 "MZXW6YQ=", "foob")
+断言(BASE32("fooba") 等于 "MZXW6YTB", "fooba")
+断言(BASE32("foobar") 等于 "MZXW6YTBOI======", "foobar")
+断言(BASE32HEX("foobar") 等于 "CPNMUOJ1E8======", "hex foobar")
+
+说 "== 往返 =="
+断言(BASE32解码("MZXW6YTBOI======") 等于 "foobar", "大写解码")
+断言(BASE32解码("mzxw6ytboi======") 等于 "foobar", "小写解码")
+断言(BASE32HEX解码("cpnmuoj1e8======") 等于 "foobar", "hex 小写解码")
+断言(BASE32解码(BASE32("汉言中文测试")) 等于 "汉言中文测试", "UTF-8 往返")
+断言(BASE32HEX解码(BASE32HEX("🙂ok")) 等于 "🙂ok", "代理对往返")
+断言(BASE32("") 等于 "", "空文本")
+断言(BASE32解码("") 等于 "", "空解码")
+断言(BASE32("abcd") 等于 "MFRGGZA=", "4 字节补 1 位")
+断言(BASE32("abcde") 等于 "MFRGGZDF", "5 字节无补位")
+断言(BASE32HEX("0123456789") 等于 "60OJ4CPK6KR3EE1P", "hex 十位")
+断言(BASE32("  ") 等于 "EAQA====", "空格两字节")
+
+说 "== 报错 =="
+尝试
+    BASE32解码("MZXW6")
+捕获 错
+    说 错.信息
+尝试
+    BASE32解码("MZXW6YT@")
+捕获 错
+    说 错.信息
+尝试
+    BASE32解码("MZ=W6YTB")
+捕获 错
+    说 错.信息
+尝试
+    BASE32解码("MZXW6==A")
+捕获 错
+    说 错.信息
+尝试
+    BASE32解码("MZXW6Y==")
+捕获 错
+    说 错.信息
+尝试
+    BASE32解码("MZX=====")
+捕获 错
+    说 错.信息
+尝试
+    BASE32解码("MZ======")
+捕获 错
+    说 错.信息
+尝试
+    BASE32解码("74======")
+捕获 错
+    说 错.信息
+尝试
+    BASE32HEX解码("AA======")
+捕获 错
+    说 错.信息
+尝试
+    BASE32(12)
+捕获 错
+    说 错.信息

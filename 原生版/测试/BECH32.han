@@ -1,0 +1,76 @@
+# 原生版/测试/BECH32.han —— T499 验收（Bech32 / Bech32m 编码层）
+# 官方向量取自 BIP-173 / BIP-350 的 Test vectors 附录；编码侧期望值由这组向量本身反推
+# （官方 "abcdef1qpzry9x8..." 与 "split1...2y9e3w"/"...lc445v" 都能用解码出的五位原样重新编码出来）。
+# 只测编码层：不做 segwit 见证版本/程序长度（那是地址层，见库文件头的“不做”清单）。
+
+引用 "../../库/BECH32.han"
+
+说 "== BIP-173 合法向量（BECH32）=="
+断言(B32_解码("a12uel5l")["前缀"] 等于 "a", "短串前缀 a")
+断言(长度(B32_解码("a12uel5l")["五位"]) 等于 0, "空数据段")
+断言(B32_解码("a12uel5l")["变体"] 等于 "BECH32", "变体为 BECH32")
+断言(长度(B32_解码("abcdef1qpzry9x8gf2tvdw0s3jn54khce6mua7lmqqqxw")["五位"]) 等于 32, "字符集全表 32 个五位组")
+断言(B32_编码("abcdef", B32_解码("abcdef1qpzry9x8gf2tvdw0s3jn54khce6mua7lmqqqxw")["五位"], "BECH32") 等于 "abcdef1qpzry9x8gf2tvdw0s3jn54khce6mua7lmqqqxw", "解码再编码还原官方串")
+断言(B32_解码("split1checkupstagehandshakeupstreamerranterredcaperred2y9e3w")["前缀"] 等于 "split", "长前缀 split")
+断言(长度(B32_解码("split1checkupstagehandshakeupstreamerranterredcaperred2y9e3w")["五位"]) 等于 48, "48 个五位组")
+断言(B32_编码("split", B32_解码("split1checkupstagehandshakeupstreamerranterredcaperred2y9e3w")["五位"], "BECH32") 等于 "split1checkupstagehandshakeupstreamerranterredcaperred2y9e3w", "BECH32 校验和还原")
+断言(B32_编码("split", B32_解码("split1checkupstagehandshakeupstreamerranterredcaperred2y9e3w")["五位"], "BECH32M") 等于 "split1checkupstagehandshakeupstreamerranterredcaperredlc445v", "同一数据换 BECH32M 校验和")
+断言(B32_解码("?1ezyfcl")["前缀"] 等于 "?", "标点前缀也合法")
+断言(长度(B32_解码("an83characterlonghumanreadablepartthatcontainsthenumber1andtheexcludedcharactersbio1tt5tgs")["前缀"]) 等于 83, "83 字前缀（BIP-173 允许的极限）")
+
+说 "== BIP-350 合法向量（BECH32M）=="
+断言(B32_解码("a1lqfn3a")["变体"] 等于 "BECH32M", "变体为 BECH32M")
+断言(B32_解码("?1v759aa")["变体"] 等于 "BECH32M", "标点前缀 + BECH32M")
+断言(B32_解码("abcdef1l7aum6echk45nj3s0wdvt2fg8x9yrzpqzd3ryx")["五位"][0] 等于 31, "五位组从 31 递减")
+断言(B32_解码("abcdef1l7aum6echk45nj3s0wdvt2fg8x9yrzpqzd3ryx")["五位"][31] 等于 0, "五位组末项 0")
+
+说 "== 非法串判假 =="
+断言(B32_有效("bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t5") 等于 假, "校验位改一位")
+断言(B32_有效("tb1qrp33g0q5c5txsp9arysrx4k6zdkfs4nce4xj0gdcccefvpysxf3q0sL5k7") 等于 假, "大小写混用")
+断言(B32_有效("pzry9x0s0muk") 等于 假, "缺分隔符")
+断言(B32_有效("1pzry9x0s0muk") 等于 假, "前缀为空")
+断言(B32_有效("A1G7SGD8") 等于 假, "用大写前缀算的校验和")
+断言(B32_有效("li1dgmt3") 等于 假, "校验字符不足 6 个")
+断言(B32_有效("a12uel5m") 等于 假, "末位不是合法校验和")
+
+说 "== 8 位与 5 位转换 =="
+断言(B32_字节转五位([0, 1, 2]) 等于 [0, 0, 0, 16, 4], "24 位拆成 5 个五位组")
+断言(B32_五位转字节([0, 0, 0, 16, 4]) 等于 [0, 1, 2], "反向还原")
+断言(B32_文本编码("bc", "hello", "BECH32") 等于 "bc1dpjkcmr089s73f", "hello 的 bech32")
+断言(B32_文本解码("bc1dpjkcmr089s73f") 等于 "hello", "解码回文本")
+断言(B32_文本编码("bc", "汉字", "BECH32") 等于 "bc1u6ccneddjuey58vs", "UTF-8 多字节")
+断言(B32_文本解码("bc1u6ccneddjuey58vs") 等于 "汉字", "多字节解码回原文")
+断言(B32_有效("BC1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KV8F3T4") 等于 真, "全大写合法")
+断言(B32_解码("BC1QW508D6QEJXTDG4Y5R3ZARVARY0C5XW7KV8F3T4")["前缀"] 等于 "bc", "解码统一按小写返回前缀")
+断言(类型(B32_有效("bc1dpjkcmr089s73f")) 等于 "布尔", "有效返回布尔")
+
+说 "== 报错 =="
+尝试
+    B32_编码("a", [32], "BECH32")
+捕获 错
+    说 错.信息
+尝试
+    B32_编码("", [], "BECH32")
+捕获 错
+    说 错.信息
+尝试
+    B32_编码("a", [], "base58")
+捕获 错
+    说 错.信息
+尝试
+    B32_五位转字节([1, 2, 3])
+捕获 错
+    说 错.信息
+尝试
+    B32_五位转字节([0, 2])
+捕获 错
+    说 错.信息
+尝试
+    B32_解码("tb1qrp33g0q5c5txsp9arysrx4k6zdkfs4nce4xj0gdcccefvpysxf3q0sL5k7")
+捕获 错
+    说 错.信息
+尝试
+    B32_解码(12)
+捕获 错
+    说 错.信息
+说 "完成"

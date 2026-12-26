@@ -1,0 +1,93 @@
+# 原生版/测试/CRC32族.han —— CRC-32 家族补齐验收（T458）
+# 依据 CRC RevEng 参数化 CRC 目录（reveng.sourceforge.io/crc-catalogue/17plus.htm），
+# 参数依次为 (多项式, 初值, 是否反射, 末异或值)，括号里是 "123456789" 的标准校验值：
+#   CRC32_MPEG2 = CRC-32/MPEG-2  0x04C11DB7 0xFFFFFFFF 不反射 0x00000000（0x0376E6E7 = 58124007）
+#   CRC32_BZIP2 = CRC-32/BZIP2   0x04C11DB7 0xFFFFFFFF 不反射 0xFFFFFFFF（0xFC891918 = 4236843288）
+#   CRC32_POSIX = CRC-32/POSIX   0x04C11DB7 0x00000000 不反射 0xFFFFFFFF（0x765E7680 = 1985902208）
+#   CRC32_XFER  = CRC-32/XFER    0x000000AF 0x00000000 不反射 0x00000000（0xBD0BE338 = 3171672888）
+#   JAMCRC     = CRC-32/JAMCRC   0x04C11DB7 0xFFFFFFFF 反射    0x00000000（0x340BC6D9 = 873187033）
+# 注意 XFER 的 poly 是 0xAF；若误用 0x04C11DB7 会得到 0x89A1897F（= 2311113087），与目录不符。
+# 输入按 UTF-8 字节计，返回值恒在 0..4294967295。其余期望值用 CPython 位式实现现算。
+
+# —— CRC-32/MPEG-2 ——
+断言(CRC32_MPEG2("") 等于 4294967295, "空串只剩初值全 1")
+断言(CRC32_MPEG2("a") 等于 3865863316, "a")
+断言(CRC32_MPEG2("abc") 等于 2608022668, "abc")
+断言(CRC32_MPEG2("foobar") 等于 2906636862, "foobar")
+断言(CRC32_MPEG2("hello") 等于 3872299714, "hello")
+断言(CRC32_MPEG2("123456789") 等于 58124007, "公开校验值 0x0376E6E7")
+断言(CRC32_MPEG2("ABCDEFGHIJ") 等于 2013070654, "ABCDEFGHIJ")
+断言(CRC32_MPEG2("汉言") 等于 3557800306, "汉言（UTF-8 6 字节）")
+断言(CRC32_MPEG2(文本重复次("a", 64)) 等于 528318851, "64 个 a")
+
+# —— CRC-32/BZIP2（末尾异或全 1，所以空串为 0）——
+断言(CRC32_BZIP2("") 等于 0, "初值全 1 再异或全 1 得 0")
+断言(CRC32_BZIP2("a") 等于 429103979, "a")
+断言(CRC32_BZIP2("abc") 等于 1686944627, "abc")
+断言(CRC32_BZIP2("foobar") 等于 1388330433, "foobar")
+断言(CRC32_BZIP2("hello") 等于 422667581, "hello")
+断言(CRC32_BZIP2("123456789") 等于 4236843288, "公开校验值 0xFC891918")
+断言(CRC32_BZIP2("ABCDEFGHIJ") 等于 2281896641, "ABCDEFGHIJ")
+断言(CRC32_BZIP2("汉言") 等于 737166989, "汉言")
+断言(CRC32_BZIP2(文本重复次("a", 64)) 等于 3766648444, "64 个 a")
+
+# —— CRC-32/POSIX（POSIX cksum 的 CRC；初值 0、末尾异或全 1，故空串为全 1）——
+断言(CRC32_POSIX("") 等于 4294967295, "空串 = 0 ^ 0xFFFFFFFF")
+断言(CRC32_POSIX("a") 等于 1469785311, "a")
+断言(CRC32_POSIX("abc") 等于 3555247731, "abc")
+断言(CRC32_POSIX("foobar") 等于 1757053363, "foobar")
+断言(CRC32_POSIX("hello") 等于 1579277985, "hello")
+断言(CRC32_POSIX("123456789") 等于 1985902208, "公开校验值 0x765E7680")
+断言(CRC32_POSIX("ABCDEFGHIJ") 等于 434853113, "ABCDEFGHIJ")
+断言(CRC32_POSIX("汉言") 等于 294320895, "汉言")
+断言(CRC32_POSIX(文本重复次("a", 64)) 等于 1941647405, "64 个 a")
+
+# —— CRC-32/XFER（poly 0xAF，抗突发错误用的短多项式）——
+断言(CRC32_XFER("") 等于 0, "初值 0、不异或，空串为 0")
+断言(CRC32_XFER("a") 等于 16015, "a（值很小，poly 0xAF 的特征）")
+断言(CRC32_XFER("abc") 等于 1051738577, "abc")
+断言(CRC32_XFER("foobar") 等于 844946949, "foobar")
+断言(CRC32_XFER("hello") 等于 180779401, "hello")
+断言(CRC32_XFER("123456789") 等于 3171672888, "公开校验值 0xBD0BE338")
+断言(CRC32_XFER("ABCDEFGHIJ") 等于 2085245687, "ABCDEFGHIJ")
+断言(CRC32_XFER("汉言") 等于 27087051, "汉言")
+断言(CRC32_XFER(文本重复次("a", 64)) 等于 2204196306, "64 个 a")
+
+# —— CRC-32/JAMCRC（与 CRC32 同多项式同初值，但不做末尾异或）——
+断言(JAMCRC("") 等于 4294967295, "空串 = 初值全 1")
+断言(JAMCRC("a") 等于 390611388, "a")
+断言(JAMCRC("abc") 等于 3403398717, "abc")
+断言(JAMCRC("foobar") 等于 1628037226, "foobar")
+断言(JAMCRC("hello") 等于 3387906425, "hello")
+断言(JAMCRC("123456789") 等于 873187033, "公开校验值 0x340BC6D9")
+断言(JAMCRC("ABCDEFGHIJ") 等于 3454112506, "ABCDEFGHIJ")
+断言(JAMCRC("汉言") 等于 524372495, "汉言")
+断言(JAMCRC(文本重复次("a", 64)) 等于 1984666282, "64 个 a")
+
+# —— 与已有的 CRC32（ISO-HDLC）互为补：JAMCRC 等于 CRC32 的末尾异或值取反关系 ——
+断言(CRC32("123456789") 等于 3421780262, "CRC-32/ISO-HDLC 公开校验值 0xCBF43926")
+断言(位异(JAMCRC("123456789"), CRC32("123456789")) 等于 4294967295, "JAMCRC 与 CRC32 只差末尾异或全 1")
+断言(CRC32_BZIP2("abc") 不等于 CRC32_MPEG2("abc"), "BZIP2 与 MPEG-2 对 abc 不同")
+断言(CRC32_POSIX("abc") 不等于 JAMCRC("abc"), "POSIX 与 JAMCRC 对 abc 不同")
+
+# —— 报错：参数类型不对 ——
+尝试
+    CRC32_MPEG2(5)
+捕获 错
+    说 错.信息
+尝试
+    CRC32_BZIP2(真)
+捕获 错
+    说 错.信息
+尝试
+    CRC32_POSIX(1.5)
+捕获 错
+    说 错.信息
+尝试
+    CRC32_XFER([1, 2])
+捕获 错
+    说 错.信息
+尝试
+    JAMCRC(空)
+捕获 错
+    说 错.信息

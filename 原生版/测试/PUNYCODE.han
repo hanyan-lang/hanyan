@@ -1,0 +1,54 @@
+# 原生版/测试/PUNYCODE.han —— T399 验收（内置 PUNYCODE / PUNYCODE解码，RFC 3492 §6–§7）
+# 期望值取自 RFC 3492 §7.1 样例（与 CPython 内置 punycode codec 逐字节对拍）。
+# 解码接受大写字母（RFC §3.3：字母大小写都要认）。
+
+说 "== 断言 =="
+断言(PUNYCODE("他们为什么不说中文") 等于 "ihqwcrb4cv8a8dqg056pqjye", "RFC 7.1(B) 简体")
+断言(PUNYCODE("他們爲什麽不說中文") 等于 "ihqwctvzc91f659drss3x8bo0yb", "RFC 7.1(C) 繁体")
+断言(PUNYCODE("ليهمابتكلموشعربي؟") 等于 "egbpdaj6bu4bxfgehfvwxn", "RFC 7.1(A) 阿拉伯语")
+断言(PUNYCODE("3年B組金八先生") 等于 "3B-ww4c5e180e575a65lsy2b", "RFC 7.1(L) 混合基本码点")
+断言(PUNYCODE("MajiでKoiする5秒前") 等于 "MajiKoi5-783gue6qz075azm5e", "RFC 7.1(P)")
+断言(PUNYCODE("abc") 等于 "abc-", "纯基本码点带分隔符")
+断言(PUNYCODE("") 等于 "", "空串")
+断言(PUNYCODE("谢谢你") 等于 "6qq149la", "三字中文")
+断言(PUNYCODE("Hello-世界") 等于 "Hello--ur7iy09x", "基本码点含 '-'")
+断言(PUNYCODE("ÿ") 等于 "wda", "单码点 U+00FF 按非基本码点编码")
+断言(PUNYCODE解码("ihqwcrb4cv8a8dqg056pqjye") 等于 "他们为什么不说中文", "解码 B")
+断言(PUNYCODE解码("ihqwctvzc91f659drss3x8bo0yb") 等于 "他們爲什麽不說中文", "解码 C")
+断言(PUNYCODE解码("egbpdaj6bu4bxfgehfvwxn") 等于 "ليهمابتكلموشعربي؟", "解码 A")
+断言(PUNYCODE解码("3B-ww4c5e180e575a65lsy2b") 等于 "3年B組金八先生", "解码 L")
+断言(PUNYCODE解码("abc-") 等于 "abc", "解码纯基本码点")
+断言(PUNYCODE解码("") 等于 "", "解码空串")
+断言(PUNYCODE解码("IHQWCRB4CV8A8DQG056PQJYE") 等于 "他们为什么不说中文", "解码大写字母")
+断言(PUNYCODE解码(PUNYCODE("汉言中文语言")) 等于 "汉言中文语言", "往返 6 字")
+断言(PUNYCODE解码(PUNYCODE("Hello-世界-abc")) 等于 "Hello-世界-abc", "往返含连字符")
+
+说 "== 报错 =="
+尝试
+    PUNYCODE解码("8")
+捕获 错
+    说 错.信息
+尝试
+    PUNYCODE解码("abc-@")
+捕获 错
+    说 错.信息
+尝试
+    PUNYCODE解码("a谢")
+捕获 错
+    说 错.信息
+尝试
+    PUNYCODE解码("99999999a")
+捕获 错
+    说 错.信息
+尝试
+    PUNYCODE解码("9y9b")
+捕获 错
+    说 错.信息
+尝试
+    PUNYCODE解码("4w64n")
+捕获 错
+    说 错.信息
+尝试
+    PUNYCODE解码(1)
+捕获 错
+    说 错.信息

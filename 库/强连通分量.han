@@ -1,0 +1,110 @@
+# 库/强连通分量.han —— T218 有向图强连通分量（Kosaraju 两遍迭代 DFS）
+#
+# 前缀 _scc*（本文件专用）。
+# 边表：每项 [起, 止]（0 基）。强连通_编号(点数, 边表) 返回 [分量数, 每点分量编号]。
+# 分量编号按「第二遍在反图上按完成序逆序出发」的先后给 0、1、2…（自定口径，确定性）。
+# 两遍都用显式栈，不受递归上限 200 约束。
+# 边界：一维有向图；点 ≤ 5000、边 ≤ 20000；只给编号，不返回分量成员表。
+_scc_点限 = 5000
+_scc_边限 = 20000
+
+函数 _sccv_整(值, 名)
+    如果 类型(值) 不等于 "整数"
+        报错(名 + " 需要整数，实际是 " + 类型(值))
+    返回 值
+
+函数 _sccv_验(点数, 边表)
+    _sccv_n = _sccv_整(点数, "强连通分量 的 点数")
+    如果 _sccv_n < 0
+        报错("强连通分量 的 点数 不能为负数")
+    如果 _sccv_n > _scc_点限
+        报错("强连通分量 的 点数 不能超过 5000")
+    如果 类型(边表) 不等于 "列表"
+        报错("强连通分量 的 边表 必须是列表")
+    如果 长度(边表) > _scc_边限
+        报错("强连通分量 的 边数 不能超过 20000")
+    _sccv_i = 0
+    当 _sccv_i < 长度(边表)
+        _sccv_e = 边表[_sccv_i]
+        如果 类型(_sccv_e) 不等于 "列表"
+            报错("强连通分量 的 边表 每一项必须是列表")
+        如果 长度(_sccv_e) 不等于 2
+            报错("强连通分量 的 边 必须是 [起, 止]")
+        _sccv_u = _sccv_整(_sccv_e[0], "强连通分量 的 起点")
+        _sccv_v = _sccv_整(_sccv_e[1], "强连通分量 的 终点")
+        如果 _sccv_u < 0 或 _sccv_u >= _sccv_n
+            报错("强连通分量 的 起点 超出 0..点数-1")
+        如果 _sccv_v < 0 或 _sccv_v >= _sccv_n
+            报错("强连通分量 的 终点 超出 0..点数-1")
+        _sccv_i = _sccv_i + 1
+    返回 _sccv_n
+
+函数 强连通_编号(点数, 边表)
+    _sccm_n = _sccv_验(点数, 边表)
+    _sccm_邻 = []
+    _sccm_反 = []
+    _sccm_i = 0
+    当 _sccm_i < _sccm_n
+        追加(_sccm_邻, [])
+        追加(_sccm_反, [])
+        _sccm_i = _sccm_i + 1
+    _sccm_k = 0
+    当 _sccm_k < 长度(边表)
+        _sccm_e = 边表[_sccm_k]
+        追加(_sccm_邻[_sccm_e[0]], _sccm_e[1])
+        追加(_sccm_反[_sccm_e[1]], _sccm_e[0])
+        _sccm_k = _sccm_k + 1
+
+    # 第一遍：正图 DFS，记录完成序
+    _sccm_访 = []
+    _sccm_i = 0
+    当 _sccm_i < _sccm_n
+        追加(_sccm_访, 假)
+        _sccm_i = _sccm_i + 1
+    _sccm_序 = []
+    _sccm_s = 0
+    当 _sccm_s < _sccm_n
+        如果 _sccm_访[_sccm_s] 等于 真
+            _sccm_s = _sccm_s + 1
+            继续
+        _sccm_访[_sccm_s] = 真
+        _sccm_栈 = [[_sccm_s, 0]]
+        当 长度(_sccm_栈) > 0
+            _sccm_顶 = _sccm_栈[长度(_sccm_栈) - 1]
+            _sccm_u = _sccm_顶[0]
+            如果 _sccm_顶[1] < 长度(_sccm_邻[_sccm_u])
+                _sccm_v = _sccm_邻[_sccm_u][_sccm_顶[1]]
+                _sccm_顶[1] = _sccm_顶[1] + 1
+                如果 _sccm_访[_sccm_v] 等于 假
+                    _sccm_访[_sccm_v] = 真
+                    追加(_sccm_栈, [_sccm_v, 0])
+            否则
+                追加(_sccm_序, _sccm_u)
+                弹出(_sccm_栈)
+        _sccm_s = _sccm_s + 1
+
+    # 第二遍：反图上按完成序逆序 DFS，每棵树一个分量
+    _sccm_号 = []
+    _sccm_i = 0
+    当 _sccm_i < _sccm_n
+        追加(_sccm_号, 0 - 1)
+        _sccm_i = _sccm_i + 1
+    _sccm_数 = 0
+    _sccm_p = _sccm_n - 1
+    当 _sccm_p >= 0
+        _sccm_根 = _sccm_序[_sccm_p]
+        如果 _sccm_号[_sccm_根] 等于 0 - 1
+            _sccm_号[_sccm_根] = _sccm_数
+            _sccm_数 = _sccm_数 + 1
+            _sccm_栈 = [_sccm_根]
+            当 长度(_sccm_栈) > 0
+                _sccm_u = 弹出(_sccm_栈)
+                _sccm_j = 0
+                当 _sccm_j < 长度(_sccm_反[_sccm_u])
+                    _sccm_v = _sccm_反[_sccm_u][_sccm_j]
+                    如果 _sccm_号[_sccm_v] 等于 0 - 1
+                        _sccm_号[_sccm_v] = _sccm_数 - 1
+                        追加(_sccm_栈, _sccm_v)
+                    _sccm_j = _sccm_j + 1
+        _sccm_p = _sccm_p - 1
+    返回 [_sccm_数, _sccm_号]

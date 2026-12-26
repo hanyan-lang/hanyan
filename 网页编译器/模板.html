@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>汉言 · 网页版智能编译器</title>
+<style>
+  :root {
+    --底: #0f1117;
+    --面: #161923;
+    --面2: #1d2130;
+    --线: #2a2f42;
+    --字: #e6e8f0;
+    --弱: #8b93a7;
+    --主: #6ea8fe;
+    --主深: #2f6fdc;
+    --绿: #4ade80;
+    --红: #f87171;
+    --黄: #fbbf24;
+    --等宽: "SFMono-Regular", "JetBrains Mono", Menlo, Consolas, "Noto Sans Mono CJK SC", monospace;
+    --汉字: system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--底); color: var(--字); font-family: var(--汉字);
+    display: flex; flex-direction: column; height: 100vh; overflow: hidden;
+  }
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 10px 16px; border-bottom: 1px solid var(--线); background: var(--面);
+  }
+  .品牌 { display: flex; align-items: center; gap: 10px; min-width: 0; }
+  .徽 {
+    width: 34px; height: 34px; border-radius: 9px; flex: none;
+    background: linear-gradient(140deg, var(--主), #9b8cff);
+    color: #0b1020; font-weight: 800; font-size: 19px;
+    display: grid; place-items: center;
+  }
+  h1 { font-size: 15px; margin: 0; letter-spacing: .5px; }
+  .品牌 p { margin: 2px 0 0; font-size: 11.5px; color: var(--弱); }
+  .操作 { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  button, select, input { font-family: inherit; font-size: 13px; color: var(--字); }
+  button {
+    background: var(--面2); border: 1px solid var(--线); border-radius: 8px;
+    padding: 7px 13px; cursor: pointer; transition: .15s;
+  }
+  button:hover { border-color: #3b4360; background: #232840; }
+  button.主 { background: var(--主深); border-color: var(--主深); font-weight: 600; }
+  button.主:hover { background: #3b7ce8; }
+  select {
+    background: var(--面2); border: 1px solid var(--线); border-radius: 8px;
+    padding: 7px 9px; max-width: 190px;
+  }
+  main { flex: 1; display: flex; min-height: 0; }
+  .编辑 { width: 50%; min-width: 280px; display: flex; flex-direction: column; border-right: 1px solid var(--线); }
+  .编辑头 {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 6px 12px; font-size: 12px; color: var(--弱); background: var(--面);
+    border-bottom: 1px solid var(--线);
+  }
+  .编辑体 { flex: 1; display: flex; min-height: 0; position: relative; }
+  #行号 {
+    margin: 0; padding: 10px 8px 10px 10px; text-align: right; color: #4b5468;
+    font-family: var(--等宽); font-size: 13px; line-height: 20px;
+    background: #12151f; border-right: 1px solid var(--线);
+    overflow: hidden; user-select: none; min-width: 44px;
+  }
+  #代码 {
+    flex: 1; width: 100%; border: 0; outline: none; resize: none;
+    background: var(--面); color: var(--字);
+    font-family: var(--等宽); font-size: 13px; line-height: 20px;
+    padding: 10px 12px; tab-size: 4; white-space: pre; overflow: auto;
+  }
+  .输入条 { border-top: 1px solid var(--线); background: var(--面); padding: 6px 10px 8px; }
+  .输入条 label { font-size: 11.5px; color: var(--弱); display: block; margin-bottom: 4px; }
+  #标准输入 {
+    width: 100%; height: 52px; resize: vertical; background: #12151f; color: var(--字);
+    border: 1px solid var(--线); border-radius: 7px; padding: 6px 8px;
+    font-family: var(--等宽); font-size: 12.5px; line-height: 18px;
+  }
+  .面板 { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .页签 { display: flex; gap: 2px; padding: 6px 8px 0; background: var(--面); border-bottom: 1px solid var(--线); overflow-x: auto; }
+  .页签 button {
+    background: transparent; border: 1px solid transparent; border-bottom: none;
+    border-radius: 7px 7px 0 0; color: var(--弱); padding: 6px 10px; white-space: nowrap;
+  }
+  .页签 button.选中 { background: var(--面2); border-color: var(--线); color: var(--字); }
+  .页签 b { font-weight: 600; color: var(--黄); font-size: 11px; margin-left: 3px; }
+  .内容 { flex: 1; min-height: 0; position: relative; background: var(--面2); }
+  .页 { display: none; position: absolute; inset: 0; overflow: auto; padding: 10px 12px; }
+  .页.显示 { display: block; }
+  .输出 { font-family: var(--等宽); font-size: 12.8px; line-height: 19px; white-space: pre-wrap; word-break: break-word; }
+  .输出 .红 { color: var(--红); }
+  .输出 .黄 { color: var(--黄); }
+  .输出 .弱 { color: var(--弱); }
+  #诊断表 { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+  #诊断表 li {
+    background: var(--面); border: 1px solid var(--线); border-left: 3px solid var(--黄);
+    border-radius: 6px; padding: 7px 9px; cursor: pointer; font-size: 12.5px;
+  }
+  #诊断表 li:hover { border-color: #3b4360; }
+  #诊断表 li.错 { border-left-color: var(--红); }
+  #诊断表 .码 { color: var(--黄); font-family: var(--等宽); font-size: 11.5px; margin-right: 6px; }
+  #诊断表 .行 { color: var(--弱); font-size: 11.5px; }
+  #诊断表 .改 { color: var(--弱); font-size: 11.5px; margin-top: 3px; }
+  pre.代码块, #中间代码, #语法树 {
+    margin: 0; font-family: var(--等宽); font-size: 12.5px; line-height: 18px;
+    white-space: pre-wrap; word-break: break-word; color: #cfd6e6;
+  }
+  table { border-collapse: collapse; width: 100%; font-size: 12.3px; font-family: var(--等宽); }
+  th, td { text-align: left; padding: 3px 6px; border-bottom: 1px solid #232838; }
+  th { color: var(--弱); font-weight: 500; position: sticky; top: -10px; background: var(--面2); }
+  td.k { color: var(--主); }
+  .文件块 { margin-bottom: 8px; background: var(--面); border: 1px solid var(--线); border-radius: 7px; }
+  .文件块 summary { padding: 6px 9px; cursor: pointer; font-size: 12.5px; font-family: var(--等宽); }
+  .文件块 pre { margin: 0; padding: 8px 10px; border-top: 1px solid var(--线); font-size: 12.2px; white-space: pre-wrap; color: #c6cddd; font-family: var(--等宽); }
+  .说明 { font-size: 13px; line-height: 1.75; color: #c9d0e0; max-width: 780px; }
+  .说明 h2 { font-size: 14px; margin: 16px 0 6px; color: var(--字); }
+  .说明 h2:first-child { margin-top: 0; }
+  .说明 code { font-family: var(--等宽); background: #12151f; padding: 1px 5px; border-radius: 4px; color: #a8c7ff; font-size: 12px; }
+  .说明 ul { margin: 6px 0; padding-left: 20px; }
+  .说明 li { margin: 3px 0; }
+  .说明 .标签 { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 4px; margin-right: 5px; }
+  .好 { background: rgba(74,222,128,.14); color: var(--绿); }
+  .差 { background: rgba(248,113,113,.14); color: var(--红); }
+  footer {
+    padding: 5px 14px; font-size: 11.5px; color: var(--弱);
+    border-top: 1px solid var(--线); background: var(--面);
+    display: flex; gap: 14px; flex-wrap: wrap;
+  }
+  @media (max-width: 860px) {
+    main { flex-direction: column; }
+    .编辑 { width: auto; height: 52%; border-right: 0; border-bottom: 1px solid var(--线); }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="品牌">
+    <div class="徽">汉</div>
+    <div>
+      <h1>汉言 · 网页版智能编译器</h1>
+      <p>纯前端 · 零依赖 · 词法 / 语法 / 静态检查 / 三地址码 / 虚拟机</p>
+    </div>
+  </div>
+  <div class="操作">
+    <select id="示例选择" title="载入内置示例"></select>
+    <button id="检查按钮" title="只做词法、语法与静态检查，不执行">检查</button>
+    <button id="运行按钮" class="主" title="Ctrl / ⌘ + Enter">运行 ▶</button>
+  </div>
+</header>
+
+<main>
+  <section class="编辑">
+    <div class="编辑头"><span>main.han</span><span id="规模">0 行 · 0 字</span></div>
+    <div class="编辑体">
+      <pre id="行号">1</pre>
+      <textarea id="代码" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
+    </div>
+    <div class="输入条">
+      <label>标准输入（<code>输入()</code> 按行从这里读，可以留空）</label>
+      <textarea id="标准输入" spellcheck="false" placeholder="例如：50"></textarea>
+    </div>
+  </section>
+
+  <section class="面板">
+    <nav class="页签">
+      <button data-页="输出" class="选中">输出</button>
+      <button data-页="诊断">诊断<b id="诊断数">0</b></button>
+      <button data-页="中间代码">中间代码</button>
+      <button data-页="词法">词法</button>
+      <button data-页="语法树">语法树</button>
+      <button data-页="文件">虚拟文件</button>
+      <button data-页="能力">能力表</button>
+    </nav>
+    <div class="内容">
+      <div id="页-输出" class="页 显示"><div id="输出" class="输出"><span class="弱">点「运行」开始。示例程序在右上角选。</span></div></div>
+      <div id="页-诊断" class="页"><ul id="诊断表"></ul></div>
+      <div id="页-中间代码" class="页"><pre id="中间代码"></pre></div>
+      <div id="页-词法" class="页"><table><thead><tr><th>#</th><th>种类</th><th>值</th><th>行:列</th></tr></thead><tbody id="词法表"></tbody></table></div>
+      <div id="页-语法树" class="页"><pre id="语法树"></pre></div>
+      <div id="页-文件" class="页"><div id="文件列表"></div></div>
+      <div id="页-能力" class="页"><div class="说明" id="能力说明"></div></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <span id="状态">就绪</span>
+  <span id="计步"></span>
+  <span>构建 __构建时间__</span>
+</footer>
+
+<script>
+/*__引擎__*/
+</script>
+<script>
+(function () {
+  'use strict';
+  var 引擎 = window.汉言引擎;
+  var 内置示例 = /*__示例__*/;
+
+  var 代码框 = document.getElementById('代码');
+  var 行号 = document.getElementById('行号');
+  var 输出 = document.getElementById('输出');
+  var 诊断表 = document.getElementById('诊断表');
+  var 诊断数 = document.getElementById('诊断数');
+  var 中间代码 = document.getElementById('中间代码');
+  var 词法表 = document.getElementById('词法表');
+  var 语法树 = document.getElementById('语法树');
+  var 文件列表 = document.getElementById('文件列表');
+  var 状态 = document.getElementById('状态');
+  var 计步 = document.getElementById('计步');
+  var 规模 = document.getElementById('规模');
+  var 标准输入 = document.getElementById('标准输入');
+  var 示例选择 = document.getElementById('示例选择');
+
+  var 虚拟文件 = {};
+  var 最后一次编译 = null;
+
+  // ---- 示例下拉 ----
+  Object.keys(内置示例).forEach(function (名) {
+    if (名 === '工具库.han') return;
+    var o = document.createElement('option');
+    o.value = 名;
+    o.textContent = 名.replace(/\.han$/, '');
+    示例选择.appendChild(o);
+  });
+  示例选择.addEventListener('change', function () {
+    var 名 = 示例选择.value;
+    if (!名 || !内置示例[名]) return;
+    代码框.value = 内置示例[名];
+    虚拟文件 = {};
+    if (内置示例['工具库.han']) 虚拟文件['工具库.han'] = 内置示例['工具库.han'];
+    刷新行号();
+    诊断表.innerHTML = '';
+    诊断数.textContent = '0';
+    输出.innerHTML = '<span class="弱">已载入示例「' + 名 + '」，点「运行」。</span>';
+    刷新文件列表();
+    实时检查();
+  });
+
+  // ---- 工具 ----
+  function 转义(s) {
+    return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; });
+  }
+  function 刷新行号() {
+    var 行数 = 代码框.value.split('\n').length;
+    var 文 = [];
+    for (var i = 1; i <= 行数; i += 1) 文.push(i);
+    行号.textContent = 文.join('\n');
+    规模.textContent = 行数 + ' 行 · ' + 代码框.value.length + ' 字';
+  }
+  function 同步滚动() { 行号.scrollTop = 代码框.scrollTop; }
+
+  // ---- 页签 ----
+  var 页签们 = Array.prototype.slice.call(document.querySelectorAll('.页签 button'));
+  页签们.forEach(function (b) {
+    b.addEventListener('click', function () {
+      页签们.forEach(function (x) { x.classList.remove('选中'); });
+      b.classList.add('选中');
+      document.querySelectorAll('.页').forEach(function (p) { p.classList.remove('显示'); });
+      document.getElementById('页-' + b.dataset.页).classList.add('显示');
+    });
+  });
+  function 切到(名) {
+    var b = 页签们.filter(function (x) { return x.dataset.页 === 名; })[0];
+    if (b) b.click();
+  }
+
+  // ---- 运行 ----
+  function 渲染输出(r) {
+    var 块 = [];
+    if (r.输出) 块.push('<span>' + 转义(r.输出) + '</span>');
+    if (r.错误输出) 块.push('<span class="黄">' + 转义(r.错误输出) + '</span>');
+    if (r.错误) {
+      块.push('<span class="红">编译错误（第 ' + (r.错误.行 || 1) + ' 行第 ' + (r.错误.列 || 1) + ' 列）：' +
+        转义(r.错误.消息 || r.错误.message) + '</span>');
+    }
+    if (r.运行错误) {
+      块.push('<span class="红">运行错误（第 ' + (r.运行错误.行 || 1) + ' 行）：' + 转义(r.运行错误.消息) + '</span>');
+    }
+    if (!块.length) 块.push('<span class="弱">（程序没有任何输出）</span>');
+    输出.innerHTML = 块.join('\n');
+  }
+
+  function 渲染诊断(诊断) {
+    诊断表.innerHTML = '';
+    诊断.forEach(function (d) {
+      var li = document.createElement('li');
+      if (d.码 && d.码.charAt(0) === 'E') li.className = '错';
+      li.innerHTML = '<span class="码">' + 转义(d.码) + '</span>' +
+        '<span>' + 转义(d.消息) + '</span>' +
+        '<div class="行">第 ' + d.行 + ' 行' + (d.列 ? ' 第 ' + d.列 + ' 列' : '') + '</div>' +
+        '<div class="改">改法：' + 转义(引擎.诊断改法(d.码)) + '</div>';
+      li.addEventListener('click', function () { 跳到行(d.行); });
+      诊断表.appendChild(li);
+    });
+    诊断数.textContent = String(诊断.length);
+  }
+
+  function 跳到行(n) {
+    var 行们 = 代码框.value.split('\n');
+    var 起 = 0;
+    for (var i = 0; i < n - 1 && i < 行们.length; i += 1) 起 += 行们[i].length + 1;
+    代码框.focus();
+    代码框.setSelectionRange(起, 起 + (行们[n - 1] ? 行们[n - 1].length : 0));
+    切到('诊断');
+  }
+
+  function 渲染词法(令) {
+    词法表.innerHTML = '';
+    var 名表 = { KW: '关键字', NAME: '名字', NUM: '数字', STR: '文本', OP: '符号', NL: '换行', INDENT: '缩进', DEDENT: '退格', EOF: '结尾' };
+    var 上限 = Math.min(令.length, 1200);
+    for (var i = 0; i < 上限; i += 1) {
+      var t = 令[i];
+      var v = t.kind === 'NUM' ? (typeof t.value === 'object' && t.value ? t.value.平铺() : String(t.value))
+        : t.kind === 'NL' ? '⏎' : t.value === null ? '' : String(t.value);
+      var tr = document.createElement('tr');
+      tr.innerHTML = '<td>' + (i + 1) + '</td><td class="k">' + (名表[t.kind] || t.kind) + '</td><td>' +
+        转义(v) + '</td><td>' + t.line + ':' + t.col + '</td>';
+      词法表.appendChild(tr);
+    }
+  }
+
+  function 渲染语法树(ast) {
+    try {
+      语法树.textContent = JSON.stringify(ast, function (k, v) {
+        if (v && typeof v === 'object' && v.构造 === '小数') return String(v);
+        return v;
+      }, 1);
+    } catch (e) {
+      语法树.textContent = '（这棵树没法序列化：' + e.message + '）';
+    }
+  }
+
+  function 刷新文件列表() {
+    var 名们 = Object.keys(虚拟文件);
+    if (!名们.length) { 文件列表.innerHTML = '<span class="弱">还没有虚拟文件。程序里 写入文件 的内容会出现在这里（只存在内存，刷新即丢）。</span>'; return; }
+    文件列表.innerHTML = '';
+    名们.forEach(function (名) {
+      var d = document.createElement('details');
+      d.className = '文件块';
+      var s = document.createElement('summary');
+      s.textContent = 名 + ' · ' + 虚拟文件[名].length + ' 字';
+      var pre = document.createElement('pre');
+      pre.textContent = 虚拟文件[名];
+      d.appendChild(s); d.appendChild(pre);
+      文件列表.appendChild(d);
+    });
+  }
+
+  function 取初始文件() {
+    var o = { 'main.han': 代码框.value };
+    Object.keys(虚拟文件).forEach(function (k) { if (k !== 'main.han') o[k] = 虚拟文件[k]; });
+    return o;
+  }
+
+  function 运行() {
+    var 起 = performance.now();
+    var r = 引擎.运行(代码框.value, {
+      文件名: 'main.han', 初始文件: 取初始文件(), 输入: 标准输入.value, 步数上限: 3000000,
+    });
+    虚拟文件 = r.虚拟文件快照 || 虚拟文件;
+    刷新文件列表();
+    渲染输出(r);
+    var 诊断 = (r.诊断 || []).slice();
+    if (r.错误) 诊断.unshift({ 行: r.错误.行 || 1, 列: r.错误.列 || 1, 码: r.错误.码 || 'E001', 消息: r.错误.消息 });
+    渲染诊断(诊断);
+    if (r.块) 中间代码.textContent = 引擎.反汇编(r.块).join('\n');
+    else 中间代码.textContent = '（没有生成中间代码：先修掉编译错误）';
+    if (r.tokens) 渲染词法(r.tokens); else 词法表.innerHTML = '';
+    if (r.ast) 渲染语法树(r.ast);
+    var 用 = Math.max(1, Math.round(performance.now() - 起));
+    状态.textContent = r.运行错误 ? '运行出错' : (r.错误 ? '编译失败' : '运行完成');
+    计步.textContent = '步数 ' + (r.步数 || 0) + ' · 用时 ' + 用 + ' ms';
+    切到('输出');
+  }
+
+  function 实时检查() {
+    var r = 引擎.编译(代码框.value, { 文件名: 'main.han' });
+    var 诊断 = (r.诊断 || []).slice();
+    if (r.错误) 诊断.unshift({ 行: r.错误.行 || 1, 列: r.错误.列 || 1, 码: r.错误.码 || 'E001', 消息: r.错误.消息 });
+    渲染诊断(诊断);
+    if (r.块) 中间代码.textContent = 引擎.反汇编(r.块).join('\n');
+    if (r.tokens) 渲染词法(r.tokens);
+    if (r.ast) 渲染语法树(r.ast);
+    最后一次编译 = r;
+  }
+
+  // ---- 事件 ----
+  var 定时器 = null;
+  代码框.addEventListener('input', function () {
+    刷新行号();
+    if (定时器) clearTimeout(定时器);
+    定时器 = setTimeout(实时检查, 350);
+  });
+  代码框.addEventListener('scroll', 同步滚动);
+  代码框.addEventListener('keydown', function (e) {
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      var 起 = 代码框.selectionStart, 止 = 代码框.selectionEnd;
+      代码框.value = 代码框.value.slice(0, 起) + '    ' + 代码框.value.slice(止);
+      代码框.selectionStart = 代码框.selectionEnd = 起 + 4;
+      刷新行号();
+    }
+  });
+  document.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); 运行(); }
+  });
+  document.getElementById('运行按钮').addEventListener('click', 运行);
+  document.getElementById('检查按钮').addEventListener('click', function () {
+    实时检查();
+    var n = 诊断表.children.length;
+    状态.textContent = n ? ('检查完成：' + n + ' 条诊断') : '检查完成：没有发现问题';
+    计步.textContent = '';
+    切到(n ? '诊断' : '输出');
+    if (!n) 输出.innerHTML = '<span style="color:var(--绿)">词法、语法、静态检查全部通过，没有发现问题。</span>';
+  });
+
+  // ---- 能力表 ----
+  (function () {
+    var 内置名 = 引擎.内置名清单();
+    var html = [];
+    html.push('<h2>这是什么</h2>');
+    html.push('<p>这是「汉言」中文编程语言的<strong>网页版编译器</strong>：词法器、语法分析器、静态检查器、三地址码生成器和虚拟机全部用原生 JavaScript 重写，' +
+      '在浏览器里直接跑，<strong>不下载、不联网、不装任何依赖</strong>，也没有把 Python 解释器搬到前端。</p>');
+    html.push('<h2>四道关，都能在右侧看到</h2>');
+    html.push('<ul>');
+    html.push('<li><strong>词法</strong>：缩进 / 全角标点 / 「」“” 引号 / 文本插值 / 数字与关键字切分，逐条列在「词法」页。</li>');
+    html.push('<li><strong>语法</strong>：递归下降，产出语法树，在「语法树」页可展开看。</li>');
+    html.push('<li><strong>静态检查</strong>：读未赋值（E302）、除零（E301）、实参个数（E204/W204）、未使用变量（W101）、函数里改全局（W102）等，带码号与改法。</li>');
+    html.push('<li><strong>中间代码 + 虚拟机</strong>：生成三地址码（「中间代码」页可读），由虚拟机执行；<code>且 / 或</code> 短路、<code>尝试/捕获</code>、递归都有对应指令。</li>');
+    html.push('</ul>');
+    html.push('<h2>和 Python 版解释器的一致性</h2>');
+    html.push('<p>本页引擎与 <code>hanyan.py</code>（866 项单元测试）逐条对齐语义：十进制小数 28 位有效数字与银行家舍入、' +
+      '<code>/</code> 永远返回小数、<code>%</code> 符号跟随除数、整数自动升格为大整数、文本按码点计长、<code>显示宽</code> 用同一张东亚宽度表。' +
+      '内置示例 01–10 的输出已用脚本与 <code>python3 hanyan.py 运行</code> 做过<strong>逐字节对比</strong>（见 <code>网页编译器/测试/对照测试.js</code>）。</p>');
+    html.push('<h2>能做什么 · 不能做什么</h2>');
+    html.push('<p><span class="标签 好">支持</span>语言全部语法与 <b>' + 内置名.length + '</b> 个内置函数、' +
+      '<code>引用</code> 同目录下的 .han（用内存虚拟文件表），写文件 / CSV / JSON 都落在虚拟盘里，可在「虚拟文件」页查看。</p>');
+    html.push('<p><span class="标签 差">不支持</span>真实磁盘、网络、进程、线程、GUI、时间与时区、随机种子固定（<code>随机整数</code> 用浏览器随机源）、' +
+      '以及依赖操作系统的内置（<code>读取文件</code> 只读虚拟盘）。这些在 Python 版里有，网页版故意不开放，避免网页脚本碰本机。</p>');
+    html.push('<h2>安全边界</h2>');
+    html.push('<ul><li>单次执行有 300 万步上限，死循环会被中止并报错，不会卡死标签页。</li>' +
+      '<li>函数调用深度上限 200 层，无限递归会报「调用层级太深」。</li>' +
+      '<li>所有代码只在本页内存里跑，不发任何请求。</li></ul>');
+    html.push('<h2>内置函数（' + 内置名.length + ' 个）</h2>');
+    html.push('<p style="font-family:var(--等宽);font-size:12.5px;line-height:1.9;color:#a8c7ff">' + 内置名.map(转义).join(' · ') + '</p>');
+    html.push('<h2>快捷键</h2>');
+    html.push('<p><code>Ctrl / ⌘ + Enter</code> 运行；编辑时自动做静态检查，诊断可点击跳到对应行；<code>Tab</code> 插入 4 个空格。</p>');
+    document.getElementById('能力说明').innerHTML = html.join('');
+  })();
+
+  // ---- 初始状态：默认载入 01 示例 ----
+  代码框.value = 内置示例['01-你好.han'] || '说 "你好，汉言！"\n';
+  虚拟文件 = { '工具库.han': 内置示例['工具库.han'] || '' };
+  刷新行号();
+  刷新文件列表();
+  实时检查();
+})();
+</script>
+</body>
+</html>

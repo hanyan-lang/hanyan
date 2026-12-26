@@ -1,0 +1,29 @@
+# 原生版/测试/JaroWinkler.han —— Jaro / Jaro-Winkler 验收（T531）
+# 三组锚点是公开流传的标定例子（Lucene / Wikipedia）：MARTHA/MARHTA、DIXON/DICKSONX、JELLYFISH/SMELLYFISH。
+
+引用 "../../库/JaroWinkler.han"
+
+断言(JW_Jaro千分("MARTHA", "MARHTA") 等于 944, "MARTHA Jaro 0.9444")
+断言(JW_Winkler千分("MARTHA", "MARHTA") 等于 961, "MARTHA Winkler 0.9611")
+断言(JW_Jaro千分("DIXON", "DICKSONX") 等于 767, "DIXON Jaro 0.7667")
+断言(JW_Winkler千分("DIXON", "DICKSONX") 等于 813, "DIXON Winkler 0.8133")
+断言(JW_Jaro千分("JELLYFISH", "SMELLYFISH") 等于 896, "JELLYFISH Jaro 0.8963")
+断言(JW_Winkler千分("JELLYFISH", "SMELLYFISH") 等于 896, "公共前缀 0 时 Winkler = Jaro")
+断言(JW_Winkler千分("abc", "abc") 等于 1000, "全等 1000")
+断言(JW_Jaro千分("a", "b") 等于 0, "无匹配 0")
+断言(JW_Winkler千分("", "") 等于 1000, "双空串 1000")
+断言(JW_前缀长("MARTHA", "MARHTA") 等于 3, "公共前缀 3")
+断言(JW_前缀长("abcdefg", "abcdefg") 等于 4, "前缀上限 4")
+断言(JW_匹配数("汉言", "汉语") 等于 1, "汉字按字符匹配")
+断言(JW_Winkler千分("汉言", "汉语") 等于 700, "汉字前缀 1 的 Winkler 0.700")
+断言(转文本(JW_相似("MARTHA", "MARHTA", 900)) 等于 "真", "阈值 900 通过")
+断言(转文本(JW_相似("MARTHA", "MARHTA", 970)) 等于 "假", "阈值 970 不通过")
+
+尝试
+    JW_Jaro千分(1, "x")
+捕获 错
+    断言(错.信息 等于 "JW_Jaro千分 的 第一个文本 需要文本，实际是 整数", "实参类型报错")
+尝试
+    JW_相似("a", "b", "高")
+捕获 错
+    断言(错.信息 等于 "JW_相似 的 阈值 需要整数，实际是 文本", "阈值类型报错")

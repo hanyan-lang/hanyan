@@ -1,0 +1,60 @@
+# 原生版/测试/SHAKE128区间.han —— T330 SHAKE128 输出区间验收（期望由 CPython hashlib 现算，抽 3 组经 openssl dgst 独立复核）
+
+函数 查文本(名, 实, 期)
+    如果 实 等于 期
+        返回 0
+    报错("断言失败：" + 名 + " 期望 " + 期 + " 实际 " + 实)
+
+# 区间与全长前綴一致；覆盖起始 0、跨分组、末字节
+查文本("c1", SHAKE128区间("", 0, 1), "7f")
+查文本("c2", SHAKE128区间("abc", 0, 32), "5881092dd818bf5cf8a3ddb793fbcba74097d5c526a6d35f97b83351940f2cc8")
+查文本("c3", SHAKE128区间("abc", 1, 31), "81092dd818bf5cf8a3ddb793fbcba74097d5c526a6d35f97b83351940f2cc8")
+查文本("c4", SHAKE128区间("abc", 32, 8), "44c50af32acd3f2c")
+查文本("c5", SHAKE128区间("abc", 167, 3), "4e6aa0")
+查文本("c6", SHAKE128区间("汉言", 168, 40), "4d6d71d4d017b2503c9480d23644c0eab4aaf0f032a3478855345ce42edcc8414af3dbedbc757ce8")
+查文本("c7", SHAKE128区间("口令", 200, 100), "af32944757e55fc9cd72d58c683bbb492c6c30ed63361b5c8f75d3542d827e60ab8798f408f1be1a37641b2b7197cf979dbebd98d443debd9b7e8f138d29c8bfca0703c7784b69906403a53fe726db777b21983c3d690aa535db6d4fcdb04f9eab2bfb16")
+查文本("c8", SHAKE128区间("abc", 400, 96), "d20876bee2bf800bd7d8b5e51536c844c73256f7d1ada1870c7bbaf83af10a6fdd7c02967811815459cfd02d67b936e975c6007c63ea7ae087f0a6b0a1319668bb61788eaa3d3b78e3f2061adcdead407085901803ec6f17f0ec650a29219827")
+查文本("c9", SHAKE128区间("x", 4095, 1), "e8")
+查文本("c10", SHAKE128区间("中文测试文本", 100, 68), "f17d94836482b48f43e53a9ed04926486cf955bc379d183ca71f6bd25fc5f6db1cad46c1de8be45760f30a287070407e5a0d80aa7f0e52849405c847476b56217506b512")
+查文本("c11", SHAKE128区间("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", 0, 200), "70ac9b97e891be583e08929ce4cce50d346b05f9597356d6af94d4643d2af3b67eb416f94f88a5339f507173ea86c5abff2e1d1087032ddc93e06467ef256c277bf49fc94dc03497c52864bb83f1bf4ee8569bfc78474e5f82e8c99a74d5ca2b1ec32bb54838959cd701350b3977e1e6f722884a6c701118df3e3174ad2289440852d03657dfa0b96ac86fb29d88212c19390c0502a62f71f92fc6ddf18c5baa3d66303991213d7964b4d4c81dbb9046a777cf93d39263645a2f90743735045b9df9c4c0ced169f8")
+查文本("c12", SHAKE128区间("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", 199, 1), "f8")
+查文本("c13", SHAKE128区间("abcdef", 168, 168), "af9133d090cf0721465ac3d0e1db8f8179c98e303efd3f7e20a9920f6d360d4107329b89d65d6fb65c9571b926b0d36e69ee536b3eacb77af5e81b715040db687a3b2ed98dcdc995f7915c321c1739addc87e124b9ce96a21c4604108d6b394a0d77d65943fc74558467c16b7f5df0779b5b6a595fc247571f22ab74ee4ad8d1b7c6262227b251ef248d9c8dc6286c57c8f939cc5db892acbd2287d8692752fd71538cd4e3189d45")
+查文本("c14", SHAKE128区间("", 1000, 24), "b6fd7c090df5a74604a1324ba0cc5c447b2dca644a50f1ad")
+查文本("c15", SHAKE128区间("汉言编程语言", 336, 5), "a8b7a93aed")
+查文本("c16", SHAKE128区间("zz", 2, 166), "f9b7e7379c7edef4979b72534a5f0b99e64fe3c067daebb5e456dc32eb0335fb0d246b93176f8f66f7aa0ea5eb542a5d72ac3c6f7c935ba61c8a4d7a527fa0c596010fcf0b035e828c3ae7c1ef9eb527d626e1f38b00c92e29ba096b35508037750ab94bbabfc52f878d365510f6f8c37eb2660653b64b6e5647cf2c757c7b76ef562951c8169dc2fa1f015768c7a34c5a942ce1642efefe32a41bcf4045206452541e6192f9")
+查文本("c17", SHAKE128区间("长文本长文本长文本长文本长文本长文本长文本长文本长文本长文本长文本长文本长文本长文本长文本长文本长文本长文本长文本长文本长文本长文本长文本长文本长文本长文本长文本长文本长文本长文本", 0, 32), "f6a8bbe141b5b23a768d0b3fcaf0f13a97c37cfa6c70299076147ab0ae5f6cc7")
+查文本("c18", SHAKE128区间("长文本长文本长文本长文本长文本长文本长文本长文本长文本长文本长文本长文本长文本长文本长文本长文本长文本长文本长文本长文本长文本长文本长文本长文本长文本长文本长文本长文本长文本长文本", 1, 64), "a8bbe141b5b23a768d0b3fcaf0f13a97c37cfa6c70299076147ab0ae5f6cc74e4ad45fd675d69149a0279da50f98bbdd64e0ba79ef15a0dc2e48676b6566d9e5")
+查文本("c19", SHAKE128区间("abc", 4095, 1), "14")
+查文本("c20", SHAKE128区间("汉言", 4095, 1), "72")
+
+# openssl 独立锚点（整段 SHAKE 输出切片）
+查文本("a21", SHAKE128区间("abc", 1, 31), "81092dd818bf5cf8a3ddb793fbcba74097d5c526a6d35f97b83351940f2cc8")
+查文本("a22", SHAKE128区间("口令", 200, 100), "af32944757e55fc9cd72d58c683bbb492c6c30ed63361b5c8f75d3542d827e60ab8798f408f1be1a37641b2b7197cf979dbebd98d443debd9b7e8f138d29c8bfca0703c7784b69906403a53fe726db777b21983c3d690aa535db6d4fcdb04f9eab2bfb16")
+查文本("a23", SHAKE128区间("汉言", 168, 40), "4d6d71d4d017b2503c9480d23644c0eab4aaf0f032a3478855345ce42edcc8414af3dbedbc757ce8")
+
+# 报错：起始与字节数边界、类型
+_查_基 = 0
+尝试
+    _查_基 = SHAKE128区间("abc", -1, 1)
+捕获 错
+    断言(包含(错.信息, "起始 必须在 0 到 4095 之间"), "报错文案 24")
+尝试
+    _查_基 = SHAKE128区间("abc", 4096, 1)
+捕获 错
+    断言(包含(错.信息, "起始 必须在 0 到 4095 之间"), "报错文案 25")
+尝试
+    _查_基 = SHAKE128区间("abc", 0, 0)
+捕获 错
+    断言(包含(错.信息, "字节数 必须在 1 到 4096 之间"), "报错文案 26")
+尝试
+    _查_基 = SHAKE128区间("abc", 0, 4097)
+捕获 错
+    断言(包含(错.信息, "字节数 必须在 1 到 4096 之间"), "报错文案 27")
+尝试
+    _查_基 = SHAKE128区间("abc", 4095, 2)
+捕获 错
+    断言(包含(错.信息, "起始 加 字节数 不能超过 4096"), "报错文案 28")
+尝试
+    _查_基 = SHAKE128区间("abc", [], 8)
+捕获 错
+    断言(包含(错.信息, "起始 需要整数"), "报错文案 29")

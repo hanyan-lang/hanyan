@@ -1,0 +1,138 @@
+# 库/割点与桥.han —— T225 无向图割点（关节点）与桥（割边），Tarjan 迭代版
+#
+# 前缀 _art*（本文件专用）。
+# 边表：每项 [甲, 乙]（0 基无向边），允许重边、自环。
+# 割点_表(点数, 边表) → 关节点编号升序列表；桥_表(点数, 边表) → 桥 [甲, 乙]（甲 < 乙，按甲*点数+乙 升序）。
+# DFS 用显式栈（不受递归上限 200 约束）；v 是割点当且仅当「非根（自身有父边）且 low[子] >= disc[v]」或「根且 DFS 子数 ≥ 2」；
+# 边 (p,u) 是桥当且仅当 low[u] > disc[p]（重边会形成回边，因而不会误判为桥）。
+# 边界：点 ≤ 5000、边 ≤ 20000；只处理无向图；不返回双连通分量成员。
+_art_点限 = 5000
+_art_边限 = 20000
+
+函数 _art_整(值, 名)
+    如果 类型(值) 不等于 "整数"
+        报错(名 + " 需要整数，实际是 " + 类型(值))
+    返回 值
+
+函数 _art_验(点数, 边表)
+    _artv_n = _art_整(点数, "割点与桥 的 点数")
+    如果 _artv_n < 0
+        报错("割点与桥 的 点数 不能为负数")
+    如果 _artv_n > _art_点限
+        报错("割点与桥 的 点数 不能超过 5000")
+    如果 类型(边表) 不等于 "列表"
+        报错("割点与桥 的 边表 必须是列表")
+    如果 长度(边表) > _art_边限
+        报错("割点与桥 的 边数 不能超过 20000")
+    _artv_i = 0
+    当 _artv_i < 长度(边表)
+        _artv_e = 边表[_artv_i]
+        如果 类型(_artv_e) 不等于 "列表"
+            报错("割点与桥 的 边表 每一项必须是列表")
+        如果 长度(_artv_e) 不等于 2
+            报错("割点与桥 的 边 必须是 [甲, 乙]")
+        _artv_u = _art_整(_artv_e[0], "割点与桥 的 端点甲")
+        _artv_v = _art_整(_artv_e[1], "割点与桥 的 端点乙")
+        如果 _artv_u < 0 或 _artv_u >= _artv_n
+            报错("割点与桥 的 端点甲 超出 0..点数-1")
+        如果 _artv_v < 0 或 _artv_v >= _artv_n
+            报错("割点与桥 的 端点乙 超出 0..点数-1")
+        _artv_i = _artv_i + 1
+    返回 _artv_n
+
+函数 _art_求解(点数, 边表)
+    _art_n = _art_验(点数, 边表)
+    _art_邻 = []
+    _art_i = 0
+    当 _art_i < _art_n
+        追加(_art_邻, [])
+        _art_i = _art_i + 1
+    _art_i = 0
+    当 _art_i < 长度(边表)
+        _art_a = 边表[_art_i][0]
+        _art_b = 边表[_art_i][1]
+        追加(_art_邻[_art_a], [_art_b, _art_i])
+        追加(_art_邻[_art_b], [_art_a, _art_i])
+        _art_i = _art_i + 1
+
+    _art_判 = []
+    _art_低 = []
+    _art_割 = []
+    _art_i = 0
+    当 _art_i < _art_n
+        追加(_art_判, 0 - 1)
+        追加(_art_低, 0)
+        追加(_art_割, 假)
+        _art_i = _art_i + 1
+    _art_桥 = []
+    _art_时 = 0
+    _art_起 = 0
+    当 _art_起 < _art_n
+        如果 _art_判[_art_起] 不等于 0 - 1
+            _art_起 = _art_起 + 1
+            继续
+        _art_判[_art_起] = _art_时
+        _art_低[_art_起] = _art_时
+        _art_时 = _art_时 + 1
+        _art_栈 = [[_art_起, 0 - 1, 0, 0]]
+        当 长度(_art_栈) > 0
+            _art_顶 = _art_栈[长度(_art_栈) - 1]
+            _art_u = _art_顶[0]
+            如果 _art_顶[2] < 长度(_art_邻[_art_u])
+                _art_v = _art_邻[_art_u][_art_顶[2]][0]
+                _art_e = _art_邻[_art_u][_art_顶[2]][1]
+                _art_顶[2] = _art_顶[2] + 1
+                如果 _art_e 等于 _art_顶[1]
+                    继续
+                如果 _art_判[_art_v] 等于 0 - 1
+                    _art_判[_art_v] = _art_时
+                    _art_低[_art_v] = _art_时
+                    _art_时 = _art_时 + 1
+                    _art_顶[3] = _art_顶[3] + 1
+                    追加(_art_栈, [_art_v, _art_e, 0, 0])
+                否则如果 _art_判[_art_v] < _art_低[_art_u]
+                    _art_低[_art_u] = _art_判[_art_v]
+            否则
+                弹出(_art_栈)
+                如果 长度(_art_栈) > 0
+                    _art_父顶 = _art_栈[长度(_art_栈) - 1]
+                    _art_p = _art_父顶[0]
+                    如果 _art_低[_art_u] < _art_低[_art_p]
+                        _art_低[_art_p] = _art_低[_art_u]
+                    如果 _art_父顶[1] 不等于 0 - 1
+                        如果 _art_低[_art_u] >= _art_判[_art_p]
+                            _art_割[_art_p] = 真
+                    如果 _art_低[_art_u] > _art_判[_art_p]
+                        如果 _art_p < _art_u
+                            追加(_art_桥, [_art_p, _art_u])
+                        否则
+                            追加(_art_桥, [_art_u, _art_p])
+                否则
+                    如果 _art_顶[3] >= 2
+                        _art_割[_art_u] = 真
+        _art_起 = _art_起 + 1
+
+    _art_点 = []
+    _art_i = 0
+    当 _art_i < _art_n
+        如果 _art_割[_art_i] 等于 真
+            追加(_art_点, _art_i)
+        _art_i = _art_i + 1
+    _art_键 = []
+    _art_i = 0
+    当 _art_i < 长度(_art_桥)
+        追加(_art_键, _art_桥[_art_i][0] * _art_n + _art_桥[_art_i][1])
+        _art_i = _art_i + 1
+    排序(_art_键)
+    _art_桥2 = []
+    _art_i = 0
+    当 _art_i < 长度(_art_键)
+        追加(_art_桥2, [整除(_art_键[_art_i], _art_n), _art_键[_art_i] - 整除(_art_键[_art_i], _art_n) * _art_n])
+        _art_i = _art_i + 1
+    返回 [_art_点, _art_桥2]
+
+函数 割点_表(点数, 边表)
+    返回 _art_求解(点数, 边表)[0]
+
+函数 桥_表(点数, 边表)
+    返回 _art_求解(点数, 边表)[1]

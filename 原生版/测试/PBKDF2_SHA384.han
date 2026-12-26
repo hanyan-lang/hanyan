@@ -1,0 +1,108 @@
+# 原生版/测试/PBKDF2_SHA384.han —— PBKDF2-HMAC-SHA384（RFC 8018 §5.2） 验收（期望由 CPython hashlib/hmac 现算，不来自被测实现）
+
+函数 查文本(名, 实, 期)
+    如果 实 等于 期
+        返回 0
+    报错("断言失败：" + 名 + " 期望 " + 期 + " 实际 " + 实)
+
+函数 造长(n)
+    文 = []
+    i = 0
+    当 i < n
+        追加(文, "a")
+        i = i + 1
+    返回 连接(文, "")
+
+查文本("PBKDF2_SHA384.pwd.salt.it1", PBKDF2_SHA384("password", "salt", 1, 48), "c0e14f06e49e32d73f9f52ddf1d0c5c7191609233631dadd76a567db42b78676b38fc800cc53ddb642f5c74442e62be4")
+查文本("PBKDF2_SHA384.pwd.salt.it2", PBKDF2_SHA384("password", "salt", 2, 48), "54f775c6d790f21930459162fc535dbf04a939185127016a04176a0730c6f1f4fb48832ad1261baadd2cedd50814b1c8")
+查文本("PBKDF2_SHA384.pwd.salt.it100", PBKDF2_SHA384("password", "salt", 100, 48), "fd59f4c5847bbcf1ca33174a7d63ae50c5adeef45d94a36f730b13ebe352ae801b7e6bca0e71eb404026da914f0e689e")
+查文本("PBKDF2_SHA384.pwd.汉盐.it1", PBKDF2_SHA384("password", "汉言盐", 1, 48), "7674c8867531b07334772ef0be7bd2d47dfb5f2b8a9385a95fda7be9c6ba6219b031403ae903fbf56e417ae804cd76fb")
+查文本("PBKDF2_SHA384.pwd.汉盐.it2", PBKDF2_SHA384("password", "汉言盐", 2, 48), "47a682bbd958694d28ca9949ccfa63dd2efb3bdd0693ab175152bb5a829a45c540b6479a256671b9603992c7d5c15d77")
+查文本("PBKDF2_SHA384.pwd.汉盐.it100", PBKDF2_SHA384("password", "汉言盐", 100, 48), "5bbec9d0e7d41e6be0f15f01bb717e44834daccfd18300c46f3f272819b10249cf6c022c5edd657e640f55d08e91e18a")
+查文本("PBKDF2_SHA384.pwd.空盐.it1", PBKDF2_SHA384("password", "", 1, 48), "f368e7e5b466110c1e0b320710b0a64f5f5245baf47df8d8d02818aa88ad68a0feef5040f51f2f214e1df6a5e3e60513")
+查文本("PBKDF2_SHA384.pwd.空盐.it2", PBKDF2_SHA384("password", "", 2, 48), "148d784fdd1f85849c4896840031ff8231823359d06d5db43fb74a8f1d5e92630997ed313171dc45735ec6d78dd5d2dd")
+查文本("PBKDF2_SHA384.pwd.空盐.it100", PBKDF2_SHA384("password", "", 100, 48), "0688dd4a7e53246c0596bddcb7bfb73a97d786a2141200bdec6ca998b0d97fdf401bfab54ba4d09cb0e61d354a2c8907")
+查文本("PBKDF2_SHA384.汉.salt.it1", PBKDF2_SHA384("汉言口令", "salt", 1, 48), "42573d3d75d5e712b2a1562e2da59d26e2852aeafd3e05d6bf5306a9f8593852572eee275b0bb1a9ccd24155bd7b7ac0")
+查文本("PBKDF2_SHA384.汉.salt.it2", PBKDF2_SHA384("汉言口令", "salt", 2, 48), "17facaa8fe9fe4cd386e69578e668e790dc1437b3a961354ee37cc504f4ddceb382ef75e1cadb2fce8134d6f38352476")
+查文本("PBKDF2_SHA384.汉.salt.it100", PBKDF2_SHA384("汉言口令", "salt", 100, 48), "749bdba98bcd98c58295a65d26d601fac78b657f9d3baa6372ec9d764d8357b9a1cb0ee88cf304cc92fb67a0a637313e")
+查文本("PBKDF2_SHA384.汉.汉盐.it1", PBKDF2_SHA384("汉言口令", "汉言盐", 1, 48), "e1d68573232930149932c0453c26aa0b445afcac39ecf38a231a2c3666c371fad2f23c2949aef544d42676530c696454")
+查文本("PBKDF2_SHA384.汉.汉盐.it2", PBKDF2_SHA384("汉言口令", "汉言盐", 2, 48), "a86032fcddc85c5dd6634aa1125516af5fdc798b2471b8b7277a25e59140b18cd81a3a4b783030ca8c958d10ebdb726e")
+查文本("PBKDF2_SHA384.汉.汉盐.it100", PBKDF2_SHA384("汉言口令", "汉言盐", 100, 48), "53bcce9f1b2cd760597716dc73b28156d3d58c82e54ce165573a2c65eebf299ba6e05fc08b0ececf08d3fce76f30f1cf")
+查文本("PBKDF2_SHA384.汉.空盐.it1", PBKDF2_SHA384("汉言口令", "", 1, 48), "a55906b62e7a0964577f1dd0c91522c0d1f4084f221d0942b368d8a1153c3dac00b859093650414a7fcaf77257ec4166")
+查文本("PBKDF2_SHA384.汉.空盐.it2", PBKDF2_SHA384("汉言口令", "", 2, 48), "6a8d660364f542badc77fa8f884506fca7c91d251cd8d1fb414329ecfb7417851c7293a4a3e127fe1c734a3dfd04146b")
+查文本("PBKDF2_SHA384.汉.空盐.it100", PBKDF2_SHA384("汉言口令", "", 100, 48), "6783b09cc32c278a81c9c616650456914453e643b8d4104e1c6a04a135f0c4ca385812c1663c629f9f03f7bef2726a7d")
+查文本("PBKDF2_SHA384.空.salt.it1", PBKDF2_SHA384("", "salt", 1, 48), "0f2e98f6834469c6dd38a3484e8eba4ddfa88b6440358024e1bf865ad155401a28f73a26ea1d00b85279ccfdaf831c07")
+查文本("PBKDF2_SHA384.空.salt.it2", PBKDF2_SHA384("", "salt", 2, 48), "a34ba6857eee44bd41b06d30e2521564ec2116a3010aad3080f35d0dde7b5c86f442441af6f8b69a8d82f96631e21846")
+查文本("PBKDF2_SHA384.空.salt.it100", PBKDF2_SHA384("", "salt", 100, 48), "50464974a1cc6477d8fd07ac767bfd041ad7a635a5457e73f835c0bd76ff38c48b6a43f27f831af9dc0dbd1f33bb32ed")
+查文本("PBKDF2_SHA384.空.汉盐.it1", PBKDF2_SHA384("", "汉言盐", 1, 48), "439d977dee3f16dda26929a8950e063c90c4b516775cbc3cfc52791cc7c578123e73098e221990de13fdd0e873946229")
+查文本("PBKDF2_SHA384.空.汉盐.it2", PBKDF2_SHA384("", "汉言盐", 2, 48), "51fbfc0eb8561421672c8de1f966be8090cb97a7329ae889121685d8110d21d5402cfe2a52b308b3fd9a14bc455b1fc6")
+查文本("PBKDF2_SHA384.空.汉盐.it100", PBKDF2_SHA384("", "汉言盐", 100, 48), "fcea9540f269f09f5f99ac7a7936356ed0d9825cdd7a9cc8103e2b1bf58ca407e33f1be813cea474b8f344564801a11e")
+查文本("PBKDF2_SHA384.空.空盐.it1", PBKDF2_SHA384("", "", 1, 48), "4bb042a5c28cee6f66f991c717fd770267787e2bb3031eae270d87d63ad99534f70873bfc8f78b914c7134975cfecb24")
+查文本("PBKDF2_SHA384.空.空盐.it2", PBKDF2_SHA384("", "", 2, 48), "4e2b9109c23c305fc5c1d1e167741a52e9ebfd0805ff8662b323fd1169034a8cb3f626b2b97825d67adcc4183d30a062")
+查文本("PBKDF2_SHA384.空.空盐.it100", PBKDF2_SHA384("", "", 100, 48), "3df8207956235ded7008252492e57fbc08dfc1b5a4a2ebb89d7a322d7adb86c8d1885ec09219ef6121ddcf0bb2433429")
+查文本("PBKDF2_SHA384.长70.salt.it1", PBKDF2_SHA384("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "salt", 1, 48), "369f93f8aba524894bcce9082643e9c7fc924ef14333324595dda814f79271ce52930350140e198f14b47aea40a55466")
+查文本("PBKDF2_SHA384.长70.salt.it2", PBKDF2_SHA384("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "salt", 2, 48), "0501ad7c9ac60be06936b03592012c2f1b0c4b70bf603f3fbdd8084656aceca200e56a8590aa28c554dcb06bc0be144a")
+查文本("PBKDF2_SHA384.长70.salt.it100", PBKDF2_SHA384("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "salt", 100, 48), "5459dce5e38ba4efc4f806770bd9fd56cfd18f7ed5836263e4b87116c90a99dabb31a7c82fde01a3df77c57227b26c83")
+查文本("PBKDF2_SHA384.长70.汉盐.it1", PBKDF2_SHA384("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "汉言盐", 1, 48), "be2f03812a9d7e1321409f4bd8ff5ca2a37649d192d7e4c9f9c0b5bd2eea9f4cf7fad4e7e6f61a53a70b5ff75102d7e3")
+查文本("PBKDF2_SHA384.长70.汉盐.it2", PBKDF2_SHA384("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "汉言盐", 2, 48), "fb70fe8e24df51ec9d5e4d162a852f40387e58f54770fc88e1a4ee71905e6f1a14686668af3235c21cfc1a9c979ba143")
+查文本("PBKDF2_SHA384.长70.汉盐.it100", PBKDF2_SHA384("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "汉言盐", 100, 48), "d9b737a56566d8a4f776aee73ad530870f2ec04b0788335d894b71fc64b4ecfadeeb7ddfed0749e2e1def241678cded1")
+查文本("PBKDF2_SHA384.长70.空盐.it1", PBKDF2_SHA384("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "", 1, 48), "3760edf86f99f0435d704e01a1d0dbc4f16f8025e587040aebd0dd07b46bea897e535098aeb780a42e824183603112ca")
+查文本("PBKDF2_SHA384.长70.空盐.it2", PBKDF2_SHA384("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "", 2, 48), "b16bf48364e7cedaf2e49463c492fc72e4c0bb44dbefc06621e079055e6b831f834899dd52c090453fb7aa67529f767b")
+查文本("PBKDF2_SHA384.长70.空盐.it100", PBKDF2_SHA384("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "", 100, 48), "3880d306f4509647dc32879681ee53be477c73861244ec58b8fa9e99f24cbd7122e09ba12963883cfc8ff078c0844950")
+查文本("PBKDF2_SHA384.长度1", PBKDF2_SHA384("口令", "盐值", 10, 1), "fb")
+查文本("PBKDF2_SHA384.长度47", PBKDF2_SHA384("口令", "盐值", 10, 47), "fb340227c51b88cdc995e06234d4a8abb3b1c3505a8d92c93e781a0e417319879ae1522c1df06059d0a087ccedcfe5")
+查文本("PBKDF2_SHA384.长度48", PBKDF2_SHA384("口令", "盐值", 10, 48), "fb340227c51b88cdc995e06234d4a8abb3b1c3505a8d92c93e781a0e417319879ae1522c1df06059d0a087ccedcfe540")
+查文本("PBKDF2_SHA384.长度49", PBKDF2_SHA384("口令", "盐值", 10, 49), "fb340227c51b88cdc995e06234d4a8abb3b1c3505a8d92c93e781a0e417319879ae1522c1df06059d0a087ccedcfe5406d")
+查文本("PBKDF2_SHA384.长度96", PBKDF2_SHA384("口令", "盐值", 10, 96), "fb340227c51b88cdc995e06234d4a8abb3b1c3505a8d92c93e781a0e417319879ae1522c1df06059d0a087ccedcfe5406d4efebbc56844d586ed965c361b40267620ecad85ade91958b4496a0682f42e160a3729eb19d81349fe148fc7c7526b")
+查文本("PBKDF2_SHA384.长度97", PBKDF2_SHA384("口令", "盐值", 10, 97), "fb340227c51b88cdc995e06234d4a8abb3b1c3505a8d92c93e781a0e417319879ae1522c1df06059d0a087ccedcfe5406d4efebbc56844d586ed965c361b40267620ecad85ade91958b4496a0682f42e160a3729eb19d81349fe148fc7c7526b4b")
+查文本("PBKDF2_SHA384.长度191", PBKDF2_SHA384("口令", "盐值", 10, 191), "fb340227c51b88cdc995e06234d4a8abb3b1c3505a8d92c93e781a0e417319879ae1522c1df06059d0a087ccedcfe5406d4efebbc56844d586ed965c361b40267620ecad85ade91958b4496a0682f42e160a3729eb19d81349fe148fc7c7526b4b2c46e5bca7f876a925045ff7b1fbd4b9ba216580a9c146626806d368987b71418e5212425b0b0a357dcc8c205561790b349b0f18eb0186785adf0ec939f875a197b30174fc17ac67b6cc713d59caf010cc3a015d47b7f582738d4155fe4a")
+
+# 长输出十六进制长度 = 2*dklen
+查文本("PBKDF2_SHA384.十六进制长", 转文本(长度(PBKDF2_SHA384("p", "s", 3, 200))), "400")
+查文本("PBKDF2_SHA384.幂等", PBKDF2_SHA384("口令", "盐值", 7, 33), "6a71dcb11aa76b8fd244522a46ddf0a207a6b1eeb0ce170d817c86e3342d9e904d")
+
+# 参数校验
+记号 = 0
+尝试
+    PBKDF2_SHA384(1, "盐", 10, 32)
+捕获 错
+    如果 包含(错.信息, "PBKDF2_HMAC_SHA384 的 口令 需要文本")
+        记号 = 1
+查文本("err1", 转文本(记号), "1")
+记号 = 0
+尝试
+    PBKDF2_SHA384("口令", 2, 10, 32)
+捕获 错
+    如果 包含(错.信息, "PBKDF2_HMAC_SHA384 的 盐 需要文本")
+        记号 = 2
+查文本("err2", 转文本(记号), "2")
+记号 = 0
+尝试
+    PBKDF2_SHA384("口令", "盐", "十", 32)
+捕获 错
+    如果 包含(错.信息, "迭代数 需要整数")
+        记号 = 3
+查文本("err3", 转文本(记号), "3")
+记号 = 0
+尝试
+    PBKDF2_SHA384("口令", "盐", 0, 32)
+捕获 错
+    如果 包含(错.信息, "迭代数 必须 大于 0")
+        记号 = 4
+查文本("err4", 转文本(记号), "4")
+记号 = 0
+尝试
+    PBKDF2_SHA384("口令", "盐", 10, 0)
+捕获 错
+    如果 包含(错.信息, "输出字节数 必须 大于 0")
+        记号 = 5
+查文本("err5", 转文本(记号), "5")
+记号 = 0
+尝试
+    PBKDF2_SHA384("口令", "盐", 10, 4097)
+捕获 错
+    如果 包含(错.信息, "输出字节数 不能超过 4096")
+        记号 = 6
+查文本("err6", 转文本(记号), "6")
+
+说("全部通过：43 条断言 + 6 组报错")

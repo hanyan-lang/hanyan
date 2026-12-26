@@ -1,0 +1,64 @@
+# 原生版/测试/HMAC_SHA3_224.han —— HMAC-SHA3-224 验收（期望由 CPython hmac + hashlib.sha3_224 现算，不来自被测实现）
+
+函数 查文本(名, 实, 期)
+    如果 实 等于 期
+        返回 0
+    报错("断言失败：" + 名 + " 期望 " + 期 + " 实际 " + 实)
+
+函数 查整(名, 实, 期)
+    如果 实 等于 期
+        返回 0
+    报错("断言失败：" + 名 + " 期望 " + 转文本(期) + " 实际 " + 转文本(实))
+
+函数 造长(n, 字)
+    文 = []
+    i = 0
+    当 i < n
+        追加(文, 字)
+        i = i + 1
+    返回 连接(文, "")
+
+
+查文本("k0.m0", HMAC_SHA3_224("", ""), "1b9044e0d5bb4ef944bc00f1b26c483ac3e222f4640935d089a49083")
+查文本("k3.m43", HMAC_SHA3_224("key", "The quick brown fox jumps over the lazy dog"), "ff6fa8447ce10fb1efdccfe62caf8b640fe46c4fb1007912bf85100f")
+查文本("k1.m2", HMAC_SHA3_224("键", "消息"), "97dbe886c90812c085aedfd3031bcee2f07b4373776060607a8cd5f0")
+查文本("k2.m1", HMAC_SHA3_224("汉言", "盐"), "9595c83c4a4271c2f39fcc94b44a56e6718570e61645244619ef6d6c")
+查文本("k0.m3", HMAC_SHA3_224("", "abc"), "45590e15e0bcb331f9de5c3bf8ef8e7d018a45397735e5a8a1ce0b9b")
+查文本("k3.m0", HMAC_SHA3_224("key", ""), "8f481e10aa1ab054f9862d9b2c2ec2be515ec8355e60c452eff83efc")
+查文本("k27.m3", HMAC_SHA3_224("aaaaaaaaaaaaaaaaaaaaaaaaaaa", "abc"), "d3ad8bdd997317138c1e7f616d31ab57166a6627e13927593cf96f21")
+查文本("k28.m3", HMAC_SHA3_224("aaaaaaaaaaaaaaaaaaaaaaaaaaaa", "abc"), "6e253c8e7498fa0453cedaf6f93599dcea16f9c13948e6a584deabcb")
+查文本("k143.m2", HMAC_SHA3_224(造长(143, "k"), "消息"), "e3477613266fd35fb317b04f79beef963d55f964dbf2530b544ffc4d")
+查文本("k144.m2", HMAC_SHA3_224(造长(144, "k"), "消息"), "0fd02e22e5ed678db8656f1b8f6b4ef44c73fb705b45984d5c8e62ed")
+查文本("k145.m2", HMAC_SHA3_224(造长(145, "k"), "消息"), "b2ae1a324acd20075ee51434e97e30c4caf8f1dcf3a100c3e520f698")
+查文本("k200.m2", HMAC_SHA3_224(造长(200, "k"), "消息"), "7d2687c3e87e474282b5c7654c164a2907f14312f4cc5cd363aed5c3")
+查文本("k3.m144", HMAC_SHA3_224("key", 造长(144, "m")), "f5d4643fad8e514b9e40260c9903b88fae94685f1faf9d1ba2faf1a2")
+查文本("k3.m145", HMAC_SHA3_224("key", 造长(145, "m")), "f63b1a5bcf640f58c36d3ccf5526a153200bb6014bd11384f7209483")
+查文本("k3.m300", HMAC_SHA3_224("key", 造长(300, "m")), "2a651ba7e669438def3c7b27b6aefcdb7c8099cee3a0cad0a88bd86b")
+查文本("k4.m4", HMAC_SHA3_224("汉言口令", "汉言消息"), "f96e12e470e17d603597ed54a303cdbfd8e3891a28344e892989d6cf")
+查文本("k1.m20", HMAC_SHA3_224("k", "消息消息消息消息消息消息消息消息消息消息"), "99632996b15d8be1933b28e499c97da51d129ad710b73e1e84068e01")
+查文本("k32.m2", HMAC_SHA3_224("kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk", "消息"), "f8df631b29c4e41bef2bca569286ec0c1fb8d463662234d8fb3f1609")
+查文本("k3.m0", HMAC_SHA3_224("中文键", ""), "18ab92289eddb12ca9d4fa2bc016133c7ec18381516d2fc73b85ad59")
+查文本("k0.m4", HMAC_SHA3_224("", "中文消息"), "cbdfb18f8f67b18c29edd94be3f6bd75629f6005a073c9e1f940af26")
+查文本("k3.m44", HMAC_SHA3_224("key", "The quick brown fox jumps over the lazy dog."), "bf6abb1a80339afaf9cca7d991c351859e985e78883a067f945195a6")
+查文本("k1.m1", HMAC_SHA3_224("a", "b"), "ea60cb1f8e895ff5e38a38b1e4708a86ce4b37d48e420f7e933f829d")
+查文本("k72.m72", HMAC_SHA3_224("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"), "dcdaa3f62b6d8b9789cefacc084f6bd280cae089cfc76fa6175f7ea3")
+查整("输出长度", 长度(HMAC_SHA3_224("key", "abc")), 56)
+查文本("openssl.key", HMAC_SHA3_224("key", "The quick brown fox jumps over the lazy dog"), "ff6fa8447ce10fb1efdccfe62caf8b640fe46c4fb1007912bf85100f")
+查文本("openssl.汉言盐", HMAC_SHA3_224("汉言", "盐"), "9595c83c4a4271c2f39fcc94b44a56e6718570e61645244619ef6d6c")
+记号 = 0
+尝试
+    HMAC_SHA3_224(1, "消息")
+捕获 错
+    如果 包含(错.信息, "需要文本")
+        记号 = 1
+查整("err1", 记号, 1)
+记号 = 0
+尝试
+    HMAC_SHA3_224("键", 2)
+捕获 错
+    如果 包含(错.信息, "需要文本")
+        记号 = 2
+查整("err2", 记号, 2)
+
+说("全部通过：26 条断言 + 2 组报错")
+

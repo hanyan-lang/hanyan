@@ -1,0 +1,128 @@
+# 原生版/测试/BLAKE2.han —— T283 BLAKE2b / BLAKE2s 验收（RFC 7693）
+# 期望由 CPython hashlib.blake2b / blake2s 独立现算，不来自被测实现。
+
+函数 查(名, 实, 期)
+    如果 实 等于 期
+        返回 0
+    报错("断言失败：" + 名 + " 期望 " + 期 + " 实际 " + 实)
+
+# 一、BLAKE2b 无键（输出 64 字节 = 128 位十六进制）
+查("B(empty)", BLAKE2B(""), "786a02f742015903c6c6fd852552d272912f4740e15847618a86e217f71f5419d25e1031afee585313896444934eb04b903a685b1448b755d56f701afe9be2ce")
+查("B(abc)", BLAKE2B("abc"), "ba80a53f981c4d0d6a2797b69f12f6e94c212f14685ac4b74b12bb6fdbffa2d17d87c5392aab792dc252d5de4533cc9518d38aa8dbf1925ab92386edd4009923")
+查("B(len1)", BLAKE2B("a"), "333fcb4ee1aa7c115355ec66ceac917c8bfd815bf7587d325aec1864edd24e34d5abe2c6b1b5ee3face62fed78dbef802f2a85cb91d455a8f5249d330853cb3c")
+查("B(len63)", BLAKE2B("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "95b7074f4b31630682bd4d24d20d02627e82fb244bf59720f1c22c754e649262614c06596ef63ec3064100ff33aac540b1093be43e5fd0e0325f8f9ad2315913")
+查("B(len64)", BLAKE2B("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "29119322fbf7552c76c608d4d61bd648175dfc856f714992a950da978d5609bac2ce1dea8e12d06b1dba888c897ba37f905386620e08ec992b2ae7ffb68fd7ea")
+查("B(len65)", BLAKE2B("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "59041e07da048e58d77635e903fee63015e4a6adf25c99a8b6bd12935459f72546b56d0dd4d26a00f863f51d236e545ef34e32791ac51208010b94a8d360a162")
+查("B(len127)", BLAKE2B("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "94596b9d6199c807c40ae1a935f3633ba5a8dd5655f7f1bd44f5285b1ce8dbb0054771eba409539df85a963296d28788807105153c90fa3ec3d761228e90f8b8")
+查("B(len128)", BLAKE2B("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "fc6c71f688f43ea7d60817478808f3cac753e61571865c95adbc2d9122c943a76b92c2cb1047ef3fe7bf6e436ec1d0a99a9e5b216780bf7fed9d7ca91d3a8f3b")
+查("B(len129)", BLAKE2B("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "55e6e0eb418149a8af92fd9ddc99254781b2f522a131b4f4d984404b71a00e1167b8124d5dcddd4c6977b299392335d6edd303da6d344d74bbef2d38101b232b")
+查("B(len255)", BLAKE2B("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "792ea4793169359d36f13f472d4b427b40c663c680f47932a0cf3a110e6d84305f46825da8ada4d83a6247bb09fb3bb1b5781186a81b2aff8c9c39a597e447dd")
+查("B(len256)", BLAKE2B("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "0eee13d0c73a2710c5015a8b4be0a16120bb88f826b662951ffe4b3b81441cfdce1f712c58e237dba72a0dad7f9c86b9745ea0b4b3b850ff3a260fb7df9d3e81")
+查("B(len257)", BLAKE2B("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "0d686cbcff66401ab36b8a8e7fcf4085319eb296eaa55c4470c36bccaff2ecd4b3572c32ed48e8bb97cc5d08302a79b3a26e751feb7f565b19fa0d8f65247dd1")
+查("B(len512)", BLAKE2B("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "9844074b1d0e4f7f498a6118471ae88f06c14fe505b4bce6cf2c5340eaba148ff36d67d69d4e9e8400547b8f94e85f77374dbd07ac44d7eeb6902258cab19ee1")
+查("B(cn)", BLAKE2B("汉言"), "2151b55e1f9b4e609340d2eb6651f48fcf819b1de3601d2a54d5bc1755fd0d89223e5d109df6f1502a027e0b7a44860ae0faeac376bbc03ec99e2728aea50cd5")
+查("B(cn2)", BLAKE2B("中文编程语言 · BLAKE2"), "2a59bcde31f63f9adbc0fd5a00fbbd34f08a6c7cb18866402a636544bb91d31539698bb269efa14afb4f303aaa69d055d1aa9db3675ab9b6b807d24d4e8bd568")
+查("B(mix)", BLAKE2B("abc汉言123"), "e2b15bf69b02d3c4c349319e30b4cdadf195ac6fb065e743db4be6e7b22be3d4212743312f5c1c869f94c56251a9e724bf05dffb47d8ac0b50ba0ca784e932b3")
+查("B(long)", BLAKE2B("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"), "63e36e4569cd772ba719ec50f6627e07ab6764c5ddffc84607abdff7f0083511dd276f3949c66386ca236cd123b5adc4919875d5abb17d17bbabdeabf0db7e9f")
+
+# 二、BLAKE2s 无键（输出 32 字节 = 64 位十六进制）
+查("S(empty)", BLAKE2S(""), "69217a3079908094e11121d042354a7c1f55b6482ca1a51e1b250dfd1ed0eef9")
+查("S(abc)", BLAKE2S("abc"), "508c5e8c327c14e2e1a72ba34eeb452f37458b209ed63a294d999b4c86675982")
+查("S(len1)", BLAKE2S("a"), "4a0d129873403037c2cd9b9048203687f6233fb6738956e0349bd4320fec3e90")
+查("S(len31)", BLAKE2S("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "9e3d241bdc4795e6ee4c0d4965df8e47b2f2b99504cb38df0d0439edf5f91566")
+查("S(len32)", BLAKE2S("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "134e4da1d32ba2e51231f29837c0f565828413aa0847e8225eab5395b4ee2a87")
+查("S(len33)", BLAKE2S("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "c5630f4020a6e105956135e800dcfc55d954cbb3da8cf20c8044f2c7c6ac00a7")
+查("S(len63)", BLAKE2S("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "9a4267618070af968ff2a0fdaecc62b5c15ab91cb4a56424ba9fcad20aab417c")
+查("S(len64)", BLAKE2S("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "651d2f5f20952eacaea2fba2f2af2bcd633e511ea2d2e4c9ae2ac0d9ffb7b252")
+查("S(len65)", BLAKE2S("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "045f8ae18932119bd051ac7ba5c73db59892055fad5c32f82d79a6543d92a497")
+查("S(len127)", BLAKE2S("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "50424a14cfc0a3cdfcfafb0eed5b7731bfc401a05ccc93f16ed9757f1b7529f2")
+查("S(len128)", BLAKE2S("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "3ac477e27353f9019b81694afe60c8049403784f91a58288428ea318bfa82809")
+查("S(len129)", BLAKE2S("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "94f03f8feba7e07dd91153d178bb2d254e8cfd445024a77071f9329200d9517c")
+查("S(cn)", BLAKE2S("汉言"), "db7c73f6564995a54dc00034e723d3eb0dbf0dd10a6db0ff5cf47a7c0dd247c0")
+查("S(cn2)", BLAKE2S("中文编程语言 · BLAKE2"), "b3221df70501cea151cadd9144960b1d2d8285f3714095ded78b77229025f172")
+查("S(long)", BLAKE2S("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"), "267200e86d237971cc5dac276d6e19b4f20aba6a1cf52c90cd6321d5410c4161")
+
+# 三、BLAKE2b_键控（键 1..64 字节）
+查("BK(k1)", BLAKE2B_键控("k", ""), "a393a0e4093eea8bfd03ebe262849654a10fbf67afc7f4f533efc0f992b33cbc574f32066446c2447ef23d5e86fabfd213b9eed79173ee8900909f2da52269cc")
+查("BK(k1abc)", BLAKE2B_键控("k", "abc"), "aa65cf292e7df1f7439b350072d55485083ccf55b149a400c8c0548233f46447d9f95242a31bf783081c997a6c26e086bc8c0f363dd0c03e8f8edfae0c4aa5ca")
+查("BK(k32)", BLAKE2B_键控("kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk", "abc"), "2ca403f5c2ab8f47e1168b8432648cd87dfb5fb846204c7ff0ee4783926e74bffa97610aa84b22b0ca0d6a76171702b863c8c6cd97f3accd06d92b2d9ad571f8")
+查("BK(k64)", BLAKE2B_键控("kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk", "abc"), "8c6720fdeca54ddd7f179b368348eca9f5c3805adf2ae471a038684fca2235638f095ad4df65063389045134e0a2e84d10b5180eb695c9be870ff9918e0c8df0")
+查("BK(k64cn)", BLAKE2B_键控("kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk", "汉言"), "70ec2bcadc14e592830caa22cf45df381307d46d833d5b35c4e23906baac80611773b3e53554273c3fcf5e539ce7566ffa3fea65cd39e8a2bdc6d0726295c388")
+查("BK(kcn)", BLAKE2B_键控("密钥", "汉言消息"), "87ac2f2a70fdfe3cc13fa75119d9ce1ba2248f482fe88a3cb22520159fe67760bc0b539cca9db7292917bca3f9744cc4827c16f30bf376983da54c4d07181e8f")
+查("BK(kempty)", BLAKE2B_键控("key", ""), "5b3cfd8f422b490b764b55eceb330b500c79cbefa9a928ad00202b8b3c5dd778a81122570434a2e3b8bfd028d105dfefd0a9576e88ed66de742ca9fbb5f8d2b6")
+
+# 四、BLAKE2s_键控（键 1..32 字节）
+查("SK(k1)", BLAKE2S_键控("k", ""), "e4db13614567e4ed83bed1b46d4d51717081c2eaf18d4b71fd85d487b9572929")
+查("SK(k1abc)", BLAKE2S_键控("k", "abc"), "b34bf0a0fd9106b51f4067e3b0e35e4dd53de2073d06d55e2db96786a2bbdc79")
+查("SK(k16)", BLAKE2S_键控("kkkkkkkkkkkkkkkk", "abc"), "8bc0486489ce246042953f44ed0ae82d59e1619d4c1bd485d4e3bd9cbed16b55")
+查("SK(k32)", BLAKE2S_键控("kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk", "abc"), "33a1e7255d4930eeb9555b8ef14814f2179f958bb9c7dfe4079bc5b0c5b979ac")
+查("SK(k32cn)", BLAKE2S_键控("kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk", "汉言"), "8116fe1bf808c09a56b38dc1d0a6d3bc9b685893493485a0f00ede481e6f8a5c")
+查("SK(kcn)", BLAKE2S_键控("密钥", "汉言消息"), "e1c8ac27d947249357178af538d657d129768ddd05758d592832e8e99c6dfdda")
+查("SK(kempty)", BLAKE2S_键控("key", ""), "a65f92611fdc3722a305edf1ed575947aa86209290344f817e45c3a4edfddad9")
+
+# 五、参数校验
+记号 = 0
+尝试
+    BLAKE2B(1)
+捕获 错
+    如果 包含(错.信息, "BLAKE2B 的 文本 需要文本")
+        记号 = 1
+查("err1", 转文本(记号), "1")
+记号 = 0
+尝试
+    BLAKE2S(1)
+捕获 错
+    如果 包含(错.信息, "BLAKE2S 的 文本 需要文本")
+        记号 = 2
+查("err2", 转文本(记号), "2")
+记号 = 0
+尝试
+    BLAKE2B_键控(1, "abc")
+捕获 错
+    如果 包含(错.信息, "BLAKE2B_键控 的 键 需要文本")
+        记号 = 3
+查("err3", 转文本(记号), "3")
+记号 = 0
+尝试
+    BLAKE2B_键控("k", 2)
+捕获 错
+    如果 包含(错.信息, "BLAKE2B_键控 的 文本 需要文本")
+        记号 = 4
+查("err4", 转文本(记号), "4")
+记号 = 0
+尝试
+    BLAKE2B_键控("", "abc")
+捕获 错
+    如果 包含(错.信息, "键 长度 必须在 1 到 64 字节之间")
+        记号 = 5
+查("err5", 转文本(记号), "5")
+记号 = 0
+尝试
+    BLAKE2B_键控("kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk", "abc")
+捕获 错
+    如果 包含(错.信息, "键 长度 必须在 1 到 64 字节之间")
+        记号 = 6
+查("err6", 转文本(记号), "6")
+记号 = 0
+尝试
+    BLAKE2S_键控("k", 2)
+捕获 错
+    如果 包含(错.信息, "BLAKE2S_键控 的 文本 需要文本")
+        记号 = 7
+查("err7", 转文本(记号), "7")
+记号 = 0
+尝试
+    BLAKE2S_键控("", "abc")
+捕获 错
+    如果 包含(错.信息, "键 长度 必须在 1 到 32 字节之间")
+        记号 = 8
+查("err8", 转文本(记号), "8")
+记号 = 0
+尝试
+    BLAKE2S_键控("kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk", "abc")
+捕获 错
+    如果 包含(错.信息, "键 长度 必须在 1 到 32 字节之间")
+        记号 = 9
+查("err9", 转文本(记号), "9")
+
+说("全部通过：46 条 BLAKE2 断言 + 9 组报错")

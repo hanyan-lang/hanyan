@@ -1,0 +1,83 @@
+# 原生版/测试/CRC16.han —— CRC-16 家族八个变体验收（T450）
+# 期望值来源：CRC RevEng 参数化 CRC 目录（reveng.sourceforge.io/crc-catalogue/16.htm）给出的 check 值
+#   CRC-16/ARC         poly=0x8005 init=0x0000 refin/refout=true  xorout=0x0000 check=0xbb3d
+#   CRC-16/CCITT-FALSE poly=0x1021 init=0xffff refin/refout=false xorout=0x0000 check=0x29b1
+#   CRC-16/XMODEM      poly=0x1021 init=0x0000 refin/refout=false xorout=0x0000 check=0x31c3
+#   CRC-16/MODBUS      poly=0x8005 init=0xffff refin/refout=true  xorout=0x0000 check=0x4b37
+#   CRC-16/USB         poly=0x8005 init=0xffff refin/refout=true  xorout=0xffff check=0xb4c8
+#   CRC-16/KERMIT      poly=0x1021 init=0x0000 refin/refout=true  xorout=0x0000 check=0x2189
+#   CRC-16/DNP         poly=0x3d65 init=0x0000 refin/refout=true  xorout=0xffff check=0xea82
+#   CRC-16/T10-DIF     poly=0x8bb7 init=0x0000 refin/refout=false xorout=0x0000 check=0xd0db
+# 其余输入的期望值用 CPython 的位式实现现算（反射版把多项式也镜像后右移，非反射版左移）。
+# 输入按 UTF-8 字节计；返回值恒在 0..65535，不需要有符号位型处理。
+
+# —— CRC-16/ARC ——
+断言(CRC16("123456789") 等于 47933, "check 值 0xBB3D")
+断言(CRC16("") 等于 0, "初值 0，空串为 0")
+断言(CRC16("a") 等于 59585, "单字符 a")
+断言(CRC16("abc") 等于 38712, "abc")
+断言(CRC16("汉言") 等于 5310, "汉言（UTF-8 6 字节）")
+
+# —— CRC-16/CCITT-FALSE ——
+断言(CRC16_CCITT("123456789") 等于 10673, "check 值 0x29B1")
+断言(CRC16_CCITT("") 等于 65535, "初值 0xFFFF，空串即初值")
+断言(CRC16_CCITT("abc") 等于 20810, "abc")
+断言(CRC16_CCITT("你好") 等于 47495, "你好")
+
+# —— CRC-16/XMODEM ——
+断言(CRC16_XMODEM("123456789") 等于 12739, "check 值 0x31C3")
+断言(CRC16_XMODEM("") 等于 0, "空串为 0")
+断言(CRC16_XMODEM("abc") 等于 40406, "abc")
+断言(CRC16_XMODEM("汉言") 等于 41014, "汉言")
+
+# —— CRC-16/MODBUS ——
+断言(CRC16_MODBUS("123456789") 等于 19255, "check 值 0x4B37")
+断言(CRC16_MODBUS("") 等于 65535, "初值 0xFFFF，空串即初值")
+断言(CRC16_MODBUS("abc") 等于 22345, "abc")
+断言(CRC16_MODBUS("ABCDEFGHIJ") 等于 3054, "ABCDEFGHIJ")
+
+# —— CRC-16/USB ——
+断言(CRC16_USB("123456789") 等于 46280, "check 值 0xB4C8")
+断言(CRC16_USB("") 等于 0, "初值与末异或都是 0xFFFF，空串抵消为 0")
+断言(CRC16_USB("abc") 等于 43190, "abc")
+断言(CRC16_USB("汉言") 等于 61505, "汉言")
+
+# —— CRC-16/KERMIT ——
+断言(CRC16_KERMIT("123456789") 等于 8585, "check 值 0x2189")
+断言(CRC16_KERMIT("") 等于 0, "空串为 0")
+断言(CRC16_KERMIT("abc") 等于 22761, "abc")
+断言(CRC16_KERMIT("The quick brown fox") 等于 34128, "英文句子")
+
+# —— CRC-16/DNP ——
+断言(CRC16_DNP("123456789") 等于 60034, "check 值 0xEA82")
+断言(CRC16_DNP("") 等于 65535, "末异或 0xFFFF 把空串的 0 翻成 65535")
+断言(CRC16_DNP("abc") 等于 59735, "abc")
+断言(CRC16_DNP("汉言") 等于 50257, "汉言")
+
+# —— CRC-16/T10-DIF ——
+断言(CRC16_T10DIF("123456789") 等于 53467, "check 值 0xD0DB")
+断言(CRC16_T10DIF("") 等于 0, "空串为 0")
+断言(CRC16_T10DIF("abc") 等于 17467, "abc")
+断言(CRC16_T10DIF("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa") 等于 30136, "64 个 a")
+
+# —— 交叉性质 ——
+断言(CRC16("123456789") 不等于 CRC16_CCITT("123456789"), "ARC 与 CCITT-FALSE 结果不同")
+断言(CRC16_MODBUS("123456789") 不等于 CRC16("123456789"), "初值不同结果不同")
+断言(CRC16_USB("123456789") 不等于 CRC16_MODBUS("123456789"), "末异或不同结果不同")
+断言(CRC16_DNP("") 等于 65535, "末异或 0xFFFF 的变体空串不为 0")
+断言(CRC16("abc") 不等于 CRC16("abd"), "改一个字符结果就变")
+断言(CRC16_CCITT("汉言") 不等于 CRC16_CCITT("言汉"), "交换字符顺序结果不同")
+断言(CRC16_T10DIF("abc") 小于 65536, "结果恒在 0..65535")
+
+尝试
+    CRC16(5)
+捕获 错
+    说 错.信息
+尝试
+    CRC16_USB(真)
+捕获 错
+    说 错.信息
+尝试
+    CRC16_DNP(1.5)
+捕获 错
+    说 错.信息

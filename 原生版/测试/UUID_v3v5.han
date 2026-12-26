@@ -1,0 +1,49 @@
+# 原生版/测试/UUID_v3v5.han —— T515 验收（UUID v3/v5 名字空间内置，RFC 9562 §5.3 / §5.5）
+# 期望值全部由 CPython 标准库 uuid.uuid3 / uuid.uuid5 独立算出（与解释器自实现的 MD5/SHA-1 互不依赖）：
+#   命名空间 6ba7b810-9dad-11d1-80b4-00c04fd430c8（RFC 9562 附录 A 的 DNS 名字空间）
+#   "www.widgets.com"  → v3 3d813cbb-47fb-32ba-91df-831e1593ac29 / v5 21f7f8de-8051-5b89-8680-0195ef798b6a
+#   "example.com"      → v3 9073926b-929f-31c2-abc9-fad77ae3e8eb / v5 cfbff0d1-9375-5685-968c-48ce8b15ae17
+
+引用 "../../库/校验.han"
+引用 "../../库/UUID.han"
+引用 "../../库/文本.han"
+
+域 = "6ba7b810-9dad-11d1-80b4-00c04fd430c8"
+
+说 "== v3（MD5） =="
+断言(UUID_文本(UUID_v3(域, "www.widgets.com")) 等于 "3d813cbb-47fb-32ba-91df-831e1593ac29", "DNS + www.widgets.com")
+断言(UUID_文本(UUID_v3(域, "example.com")) 等于 "9073926b-929f-31c2-abc9-fad77ae3e8eb", "DNS + example.com")
+断言(UUID_版本(UUID_v3(域, "example.com")) 等于 3, "版本位 = 3")
+断言(UUID_变体(UUID_v3(域, "example.com")) 等于 "RFC4122", "变体位")
+断言(长度(UUID_v3(域, "example.com")) 等于 16, "返回 16 字节")
+
+说 "== v5（SHA-1） =="
+断言(UUID_文本(UUID_v5(域, "www.widgets.com")) 等于 "21f7f8de-8051-5b89-8680-0195ef798b6a", "DNS + www.widgets.com")
+断言(UUID_文本(UUID_v5(域, "example.com")) 等于 "cfbff0d1-9375-5685-968c-48ce8b15ae17", "DNS + example.com")
+断言(UUID_版本(UUID_v5(域, "www.widgets.com")) 等于 5, "版本位 = 5")
+断言(UUID_v3(域, "x") 不等于 UUID_v5(域, "x"), "两版摘要不同")
+
+说 "== 命名空间写法 =="
+断言(UUID_文本(UUID_v5("urn:uuid:" + 转大写(域), "example.com")) 等于 "cfbff0d1-9375-5685-968c-48ce8b15ae17", "urn:uuid: 前缀 + 大写")
+断言(UUID_文本(UUID_v5(字符(123) + 转大写(域) + 字符(125), "example.com")) 等于 "cfbff0d1-9375-5685-968c-48ce8b15ae17", "花括号 + 大写")
+断言(UUID_文本(UUID_v5(域, "例子")) 等于 "9b4fb381-7b58-5a01-be3d-fe528d319904", "名字按 UTF-8 字节")
+
+说 "== 报错 =="
+尝试
+    UUID_v5("6ba7b8109dad11d180b400c04fd430c8", "x")
+捕获 错
+    断言(错.信息 等于 "UUID_v5 的 命名空间 需要 36 个字符，实际是 32 个", "缺连字符")
+尝试
+    UUID_v5("6ba7b810-9dad-11d1-80b4-00c04fd430cZ", "x")
+捕获 错
+    断言(错.信息 等于 "UUID_v5 的 命名空间 的第 36 个字符 含非十六进制字符 “Z”", "非十六进制")
+尝试
+    UUID_v3("6ba7b810X9dad-11d1-80b4-00c04fd430c8", "x")
+捕获 错
+    断言(错.信息 等于 "UUID_v3 的 命名空间 的第 9 个字符 应为 “-”，实际是 “X”", "连字符位置错")
+尝试
+    UUID_v3("", "x")
+捕获 错
+    断言(错.信息 等于 "UUID_v3 的 命名空间 不能为空", "空命名空间")
+
+说 "== 通过 =="

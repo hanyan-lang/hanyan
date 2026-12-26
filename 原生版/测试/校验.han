@@ -1,0 +1,98 @@
+# 校验库验收（T82）：Adler-32 / Base32 / Base16
+# 期望值全部由 CPython 3 标准库现算（zlib.adler32 / base64.b32encode / binascii.hexlify），
+# 不是手写也不是抄 RFC 正文示例表的；RFC 4648 §10 的 7 个测试向量都在其中。
+
+引用 "../../库/校验.han"
+
+函数 核对(名称, 实际, 期望)
+    断言(实际 等于 期望, "{名称} 不一致：{实际} ≠ {期望}")
+
+说 "== Adler-32 =="
+核对("Adler32()", Adler32(""), 1)
+核对("Adler32(f)", Adler32("f"), 6750311)
+核对("Adler32(fo)", Adler32("fo"), 20775126)
+核对("Adler32(foo)", Adler32("foo"), 42074437)
+核对("Adler32(foob)", Adler32("foob"), 69796263)
+核对("Adler32(fooba)", Adler32("fooba"), 103875080)
+核对("Adler32(foobar)", Adler32("foobar"), 145425018)
+核对("Adler32(123456789)", Adler32("123456789"), 152961502)
+核对("Adler32(Hello World)", Adler32("Hello World"), 403375133)
+核对("Adler32(中文abc)", Adler32("中文abc"), 524289395)
+核对("Adler32(汉言·校验库)", Adler32("汉言·校验库"), 1850543138)
+
+说 "== Base32 编码 =="
+核对("Base32()", Base32编码(""), "")
+核对("Base32(f)", Base32编码("f"), "MY======")
+核对("Base32(fo)", Base32编码("fo"), "MZXQ====")
+核对("Base32(foo)", Base32编码("foo"), "MZXW6===")
+核对("Base32(foob)", Base32编码("foob"), "MZXW6YQ=")
+核对("Base32(fooba)", Base32编码("fooba"), "MZXW6YTB")
+核对("Base32(foobar)", Base32编码("foobar"), "MZXW6YTBOI======")
+核对("Base32(123456789)", Base32编码("123456789"), "GEZDGNBVGY3TQOI=")
+核对("Base32(Hello World)", Base32编码("Hello World"), "JBSWY3DPEBLW64TMMQ======")
+核对("Base32(中文abc)", Base32编码("中文abc"), "4S4K3ZUWQ5QWEYY=")
+核对("Base32(汉言·校验库)", Base32编码("汉言·校验库"), "42YYT2FIQDBLPZVAUHU2VDHFXKJQ====")
+
+说 "== Base32 解码 =="
+核对("Base32 往返()", Base32解码(""), "")
+核对("Base32 往返(f)", Base32解码("MY======"), "f")
+核对("Base32 往返(fo)", Base32解码("MZXQ===="), "fo")
+核对("Base32 往返(foo)", Base32解码("MZXW6==="), "foo")
+核对("Base32 往返(foob)", Base32解码("MZXW6YQ="), "foob")
+核对("Base32 往返(fooba)", Base32解码("MZXW6YTB"), "fooba")
+核对("Base32 往返(foobar)", Base32解码("MZXW6YTBOI======"), "foobar")
+核对("Base32 往返(123456789)", Base32解码("GEZDGNBVGY3TQOI="), "123456789")
+核对("Base32 往返(Hello World)", Base32解码("JBSWY3DPEBLW64TMMQ======"), "Hello World")
+核对("Base32 往返(中文abc)", Base32解码("4S4K3ZUWQ5QWEYY="), "中文abc")
+核对("Base32 往返(汉言·校验库)", Base32解码("42YYT2FIQDBLPZVAUHU2VDHFXKJQ===="), "汉言·校验库")
+核对("无补位解码(f)", Base32解码("MY"), "f")
+核对("无补位解码(fo)", Base32解码("MZXQ"), "fo")
+核对("无补位解码(foo)", Base32解码("MZXW6"), "foo")
+核对("无补位解码(foob)", Base32解码("MZXW6YQ"), "foob")
+核对("无补位解码(fooba)", Base32解码("MZXW6YTB"), "fooba")
+核对("无补位解码(foobar)", Base32解码("MZXW6YTBOI"), "foobar")
+
+说 "== Base16 =="
+核对("Base16()", Base16编码(""), "")
+核对("Base16 往返()", Base16解码(""), "")
+核对("Base16(f)", Base16编码("f"), "66")
+核对("Base16 往返(f)", Base16解码("66"), "f")
+核对("Base16(fo)", Base16编码("fo"), "666f")
+核对("Base16 往返(fo)", Base16解码("666f"), "fo")
+核对("Base16(foo)", Base16编码("foo"), "666f6f")
+核对("Base16 往返(foo)", Base16解码("666f6f"), "foo")
+核对("Base16(foob)", Base16编码("foob"), "666f6f62")
+核对("Base16 往返(foob)", Base16解码("666f6f62"), "foob")
+核对("Base16(fooba)", Base16编码("fooba"), "666f6f6261")
+核对("Base16 往返(fooba)", Base16解码("666f6f6261"), "fooba")
+核对("Base16(foobar)", Base16编码("foobar"), "666f6f626172")
+核对("Base16 往返(foobar)", Base16解码("666f6f626172"), "foobar")
+核对("Base16(123456789)", Base16编码("123456789"), "313233343536373839")
+核对("Base16 往返(123456789)", Base16解码("313233343536373839"), "123456789")
+核对("Base16(Hello World)", Base16编码("Hello World"), "48656c6c6f20576f726c64")
+核对("Base16 往返(Hello World)", Base16解码("48656c6c6f20576f726c64"), "Hello World")
+核对("Base16(中文abc)", Base16编码("中文abc"), "e4b8ade69687616263")
+核对("Base16 往返(中文abc)", Base16解码("e4b8ade69687616263"), "中文abc")
+核对("Base16(汉言·校验库)", Base16编码("汉言·校验库"), "e6b189e8a880c2b7e6a0a1e9aa8ce5ba93")
+核对("Base16 往返(汉言·校验库)", Base16解码("e6b189e8a880c2b7e6a0a1e9aa8ce5ba93"), "汉言·校验库")
+核对("Base16 大写也能解", Base16解码("E4B8AD"), "中")
+核对("Base32 字母表长度", 长度("ABCDEFGHIJKLMNOPQRSTUVWXYZ234567"), 32)
+
+说 "== 报错文案 =="
+尝试
+    a = Base32解码("A")
+捕获 错
+    核对("Base32 非法长度", 错["信息"], "Base32 长度不合法：去掉补位后剩 1 位")
+尝试
+    a = Base32解码("A1==")
+捕获 错
+    核对("Base32 非法字符", 错["信息"], "Base32 文本第 1 位出现非法字符 “1”")
+尝试
+    a = Base16解码("ABC")
+捕获 错
+    核对("Base16 奇数长度", 错["信息"], "Base16 文本长度必须是偶数，实际是 3")
+尝试
+    a = Base16解码("AZ")
+捕获 错
+    核对("Base16 非法字符", 错["信息"], "Base16 文本第 1 位出现非法字符 “Z”")
+说 "校验库验收通过"

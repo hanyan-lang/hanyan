@@ -1,0 +1,86 @@
+# 原生版/测试/BASE58.han —— T503 验收（Base58 / Base58Check 内置）
+# 向量来源：Bitcoin Wiki「Base58」与「Base58Check encoding」两页的官方样例，
+#   0x61->2g、0x626262->a3gV、0x636363->aPEr、
+#   0x73696d706c792061206c6f6e6720737472696e67 -> 2cFupjhnEsSn59qHXstmK2ffpLv2、
+#   0x00eb15231dfceb60925886b67d065299925915aeb172c06647 -> 1NS17iag9jJgTHD1VXjvLCEnZuQ3rJDE9L；
+#   Base58Check 的 21 字节样例 -> 16UwLL9Risc3QfPqBUvKofHmBQ7wMtjvM；
+#   32 个零字节 -> 32 个 '1' + 273Yts。字节列表用 Base16解码字节 造，避免手写字面量算错。
+
+引用 "../../库/校验.han"
+
+说 "== 官方编码向量 =="
+断言(BASE58编码([97]) 等于 "2g", "0x61 -> 2g")
+断言(BASE58编码([98, 98, 98]) 等于 "a3gV", "0x626262 -> a3gV")
+断言(BASE58编码([99, 99, 99]) 等于 "aPEr", "0x636363 -> aPEr")
+断言(BASE58编码(Base16解码字节("73696d706c792061206c6f6e6720737472696e67")) 等于 "2cFupjhnEsSn59qHXstmK2ffpLv2", "长 ASCII 串")
+断言(BASE58编码(Base16解码字节("00eb15231dfceb60925886b67d065299925915aeb172c06647")) 等于 "1NS17iag9jJgTHD1VXjvLCEnZuQ3rJDE9L", "21 字节含前导零")
+断言(BASE58编码(Base16解码字节("516b6fcd0f")) 等于 "ABnLTmg", "0x516b6fcd0f -> ABnLTmg")
+断言(BASE58编码(Base16解码字节("bf4f89001e670274dd")) 等于 "3SEo3LWLoPntC", "0xbf4f... -> 3SEo3LWLoPntC")
+断言(BASE58编码(Base16解码字节("572e4794")) 等于 "3EFU7m", "0x572e4794 -> 3EFU7m")
+断言(BASE58编码(Base16解码字节("ecac89cad93923c02321")) 等于 "EJDM8drfXA6uyA", "0xecac... -> EJDM8drfXA6uyA")
+断言(BASE58编码(Base16解码字节("10c8511e")) 等于 "Rt5zm", "0x10c8511e -> Rt5zm")
+
+说 "== 前导零与空串 =="
+断言(BASE58编码([0, 0, 0]) 等于 "111", "三个零字节 -> 三个 1")
+断言(BASE58编码([]) 等于 "", "空列表 -> 空文本")
+断言(长度(BASE58解码("")) 等于 0, "空文本 -> 空列表")
+断言(BASE58解码("2g") 等于 [97], "2g 解回 0x61")
+断言(BASE58解码("1111111111") 等于 [0, 0, 0, 0, 0, 0, 0, 0, 0, 0], "十个 1 -> 十个零字节")
+
+说 "== 往返一致 =="
+断言(BASE58解码(BASE58编码([0, 1, 2, 253, 254, 255])) 等于 [0, 1, 2, 253, 254, 255], "任意二进制往返")
+断言(BASE58解码(BASE58编码([])) 等于 [], "空串往返")
+断言(BASE58编码(BASE58解码("a3gV")) 等于 "a3gV", "文本往返")
+断言(BASE58编码(BASE58解码("1NS17iag9jJgTHD1VXjvLCEnZuQ3rJDE9L")) 等于 "1NS17iag9jJgTHD1VXjvLCEnZuQ3rJDE9L", "含前导 1 的串往返")
+
+说 "== Base58Check =="
+断言(BASE58校验编码(Base16解码字节("00010966776006953D5567439E5E39F86A0D273BEE")) 等于 "16UwLL9Risc3QfPqBUvKofHmBQ7wMtjvM", "21 字节 + 4 字节校验")
+断言(BASE58校验编码(Base16解码字节("0000000000000000000000000000000000000000000000000000000000000000")) 等于 "11111111111111111111111111111111273Yts", "32 个零字节")
+断言(BASE58校验解码("16UwLL9Risc3QfPqBUvKofHmBQ7wMtjvM") 等于 Base16解码字节("00010966776006953D5567439E5E39F86A0D273BEE"), "校验解码回原载荷")
+断言(长度(BASE58校验解码("16UwLL9Risc3QfPqBUvKofHmBQ7wMtjvM")) 等于 21, "载荷 21 字节")
+断言(BASE58校验解码(BASE58校验编码([1, 2, 3])) 等于 [1, 2, 3], "短载荷往返")
+断言(BASE58校验编码([]) 等于 "3QJmnh", "空载荷的双 SHA-256 校验（4 字节）")
+断言(BASE58校验编码([0, 0]) 等于 "112edB6q", "两个零字节 + 校验")
+
+说 "== 非法输入 =="
+尝试
+    BASE58编码([256])
+捕获 错
+    说 错.信息
+尝试
+    BASE58编码([-1])
+捕获 错
+    说 错.信息
+尝试
+    BASE58编码("文本")
+捕获 错
+    说 错.信息
+尝试
+    BASE58解码("0")
+捕获 错
+    说 错.信息
+尝试
+    BASE58解码("O")
+捕获 错
+    说 错.信息
+尝试
+    BASE58解码("l")
+捕获 错
+    说 错.信息
+尝试
+    BASE58解码("2g0")
+捕获 错
+    说 错.信息
+尝试
+    BASE58校验解码("1111")
+捕获 错
+    说 错.信息
+尝试
+    BASE58校验解码("16UwLL9Risc3QfPqBUvKofHmBQ7wMtjvN")
+捕获 错
+    说 错.信息
+尝试
+    BASE58校验解码(12)
+捕获 错
+    说 错.信息
+说 "完成"

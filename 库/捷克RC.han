@@ -1,0 +1,89 @@
+# 库/捷克RC.han —— 捷克/斯洛伐克出生编号（rodné číslo，T492）
+# 口径（固定）：
+#   1) 1954 年后出生为 10 位：YYMMDD（6 位，女性月份加 50）+ 3 位序号 + 1 位校验位；
+#      1954 年前出生为 9 位（YYMMDD + 3 位序号），9 位号没有校验位。
+#   2) 10 位校验：整个 10 位数字必须能被 11 整除；
+#      法定例外：前 9 位对 11 取余为 10 时，末位记 0 也合法（即 “X0” 结尾）。
+#   3) 可核范例：7103192745 → 7103192745 % 11 = 0（合法，商 645744795）；
+#      7103192746 → 余 1（不合法）；7100000040 → 前 9 位 710000004 余 10、末位 0（例外成立）；
+#      7100000041 → 前 9 位余 10、末位 1（例外不成立，且整体余 1，不合法）。
+#   4) 月份口径：01–12 男、51–62 女（加 50）；本库不判日期真实性、不判序号溢出、不做 1954 年前后的年份推断。
+# 本文件是库，不带 主()。
+
+函数 _czrc隔(_czrc_c)
+    如果 _czrc_c 等于 " "
+        返回 真
+    如果 _czrc_c 等于 "/"
+        返回 真
+    如果 _czrc_c 等于 "-"
+        返回 真
+    返回 假
+
+函数 _czrc收壳(_czrc_w)
+    _czrc_t = ""
+    _czrc_i = 0
+    当 _czrc_i < 长度(_czrc_w)
+        _czrc_c = 子串(_czrc_w, _czrc_i, 1)
+        如果 _czrc隔(_czrc_c) 等于 假
+            _czrc_t = _czrc_t + _czrc_c
+        _czrc_i = _czrc_i + 1
+    返回 _czrc_t
+
+函数 _czrc是数(_czrc_c)
+    _czrc_n = 码点(_czrc_c, 0)
+    如果 _czrc_n >= 48 且 _czrc_n <= 57
+        返回 真
+    返回 假
+
+函数 CZRC_规范(_czrc_w)
+    如果 类型(_czrc_w) 不等于 "文本"
+        报错("CZRC_规范 的 号码 需要文本，实际是 " + 类型(_czrc_w))
+    返回 _czrc收壳(_czrc_w)
+
+函数 _czrc验(_czrc_w, _czrc名)
+    如果 类型(_czrc_w) 不等于 "文本"
+        报错(_czrc名 + " 的 号码 需要文本，实际是 " + 类型(_czrc_w))
+    _czrc_s = _czrc收壳(_czrc_w)
+    如果 长度(_czrc_s) 不等于 9 且 长度(_czrc_s) 不等于 10
+        报错(_czrc名 + " 的 号码 需要 9 位或 10 位，实际是 " + 转文本(长度(_czrc_s)) + " 位")
+    _czrc_i = 0
+    当 _czrc_i < 长度(_czrc_s)
+        如果 _czrc是数(子串(_czrc_s, _czrc_i, 1)) 等于 假
+            报错(_czrc名 + " 的第 " + 转文本(_czrc_i + 1) + " 位 需要数字，实际是 “" + 子串(_czrc_s, _czrc_i, 1) + "”")
+        _czrc_i = _czrc_i + 1
+    返回 _czrc_s
+
+函数 _czrc长整(_czrc_s)
+    _czrc_i = 0
+    _czrc_v = 0
+    当 _czrc_i < 长度(_czrc_s)
+        _czrc_v = _czrc_v * 10 + 转整数(子串(_czrc_s, _czrc_i, 1))
+        _czrc_i = _czrc_i + 1
+    返回 _czrc_v
+
+函数 CZRC_余数(_czrc_w)
+    _czrc_s = _czrc验(_czrc_w, "CZRC_余数")
+    返回 _czrc长整(_czrc_s) % 11
+
+函数 CZRC_校验(_czrc_w)
+    _czrc_s = _czrc验(_czrc_w, "CZRC_校验")
+    如果 长度(_czrc_s) 等于 9
+        返回 真
+    如果 CZRC_余数(_czrc_s) 等于 0
+        返回 真
+    如果 子串(_czrc_s, 9, 1) 等于 "0" 且 _czrc长整(子串(_czrc_s, 0, 9)) % 11 等于 10
+        返回 真
+    返回 假
+
+函数 CZRC_有效(_czrc_w)
+    尝试
+        _czrc_r = CZRC_校验(_czrc_w)
+        返回 _czrc_r
+    捕获 _czrc错
+        返回 假
+
+函数 CZRC_格式化(_czrc_w)
+    _czrc_s = _czrc验(_czrc_w, "CZRC_格式化")
+    如果 长度(_czrc_s) 等于 9
+        返回 子串(_czrc_s, 0, 6) + "/" + 子串(_czrc_s, 6, 3)
+    返回 子串(_czrc_s, 0, 6) + "/" + 子串(_czrc_s, 6, 4)

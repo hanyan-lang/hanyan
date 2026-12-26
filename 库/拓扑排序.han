@@ -1,0 +1,107 @@
+# 库/拓扑排序.han —— Kahn 拓扑排序与环检测（纯汉言，T200）
+#
+# 口径（固定，测试按同一口径现算）：
+#   1) 图用「点数 + 边表」表示：边表是 [[起, 止], …]，顶点编号 0..点数-1，允许重边与自环。
+#   2) 输出顺序 = Kahn 队列（数组 + 读头）按边表输入顺序入队的确定序；有环时 拓扑_排序 返回空列表。
+#   3) 约束：点数 0..10000，边数 ≤ 30000（邻接表用列表的列表，内存可控）；全程 O(点 + 边)。
+#   4) 本文件是库，不带 主()。
+
+_top_点限 = 10000
+_top_边限 = 30000
+
+函数 _top_验点(_top_a点, _top_a名)
+    如果 类型(_top_a点) 不等于 "整数"
+        报错(_top_a名 + " 的点数 需要整数，实际是 " + 类型(_top_a点))
+    如果 _top_a点 < 0
+        报错(_top_a名 + " 的点数 不能是负数")
+    如果 _top_a点 > _top_点限
+        报错(_top_a名 + " 的点数 不能超过 10000")
+    返回 _top_a点
+
+函数 _top_验边(_top_b边表, _top_b点, _top_b名)
+    如果 类型(_top_b边表) 不等于 "列表"
+        报错(_top_b名 + " 的边表 需要列表，实际是 " + 类型(_top_b边表))
+    如果 长度(_top_b边表) > _top_边限
+        报错(_top_b名 + " 的边表 长度不能超过 30000")
+    _top_b_i = 0
+    当 _top_b_i < 长度(_top_b边表)
+        _top_b边 = _top_b边表[_top_b_i]
+        如果 类型(_top_b边) 不等于 "列表"
+            报错(_top_b名 + " 的第 " + 转文本(_top_b_i) + " 条边 需要列表，实际是 " + 类型(_top_b边))
+        如果 长度(_top_b边) 不等于 2
+            报错(_top_b名 + " 的第 " + 转文本(_top_b_i) + " 条边 需要 2 个顶点，实际是 " + 转文本(长度(_top_b边)))
+        _top_b_s = _top_b边[0]
+        _top_b_t = _top_b边[1]
+        如果 类型(_top_b_s) 不等于 "整数" 或 类型(_top_b_t) 不等于 "整数"
+            报错(_top_b名 + " 的第 " + 转文本(_top_b_i) + " 条边 的顶点 需要整数")
+        如果 _top_b_s < 0 或 _top_b_s >= _top_b点 或 _top_b_t < 0 或 _top_b_t >= _top_b点
+            报错(_top_b名 + " 的第 " + 转文本(_top_b_i) + " 条边 的顶点超出 0.." + 转文本(_top_b点 - 1))
+        _top_b_i = _top_b_i + 1
+    返回 _top_b边表
+
+函数 _top_做(_top_c点, _top_c边表, _top_c名)
+    _top_验点(_top_c点, _top_c名)
+    _top_验边(_top_c边表, _top_c点, _top_c名)
+    _top_c邻 = []
+    _top_c入 = []
+    _top_c_i = 0
+    当 _top_c_i < _top_c点
+        追加(_top_c邻, [])
+        追加(_top_c入, 0)
+        _top_c_i = _top_c_i + 1
+    _top_c_e = 0
+    当 _top_c_e < 长度(_top_c边表)
+        _top_c_s = _top_c边表[_top_c_e][0]
+        _top_c_t = _top_c边表[_top_c_e][1]
+        追加(_top_c邻[_top_c_s], _top_c_t)
+        _top_c入[_top_c_t] = _top_c入[_top_c_t] + 1
+        _top_c_e = _top_c_e + 1
+    _top_c队 = []
+    _top_c_i = 0
+    当 _top_c_i < _top_c点
+        如果 _top_c入[_top_c_i] 等于 0
+            追加(_top_c队, _top_c_i)
+        _top_c_i = _top_c_i + 1
+    _top_c序 = []
+    _top_c读 = 0
+    当 _top_c读 < 长度(_top_c队)
+        _top_c_u = _top_c队[_top_c读]
+        _top_c读 = _top_c读 + 1
+        追加(_top_c序, _top_c_u)
+        _top_c_j = 0
+        当 _top_c_j < 长度(_top_c邻[_top_c_u])
+            _top_c_v = _top_c邻[_top_c_u][_top_c_j]
+            _top_c入[_top_c_v] = _top_c入[_top_c_v] - 1
+            如果 _top_c入[_top_c_v] 等于 0
+                追加(_top_c队, _top_c_v)
+            _top_c_j = _top_c_j + 1
+    返回 [_top_c序, _top_c点]
+
+函数 拓扑_排序(_top_d点, _top_d边表)
+    _top_d包 = _top_做(_top_d点, _top_d边表, "拓扑_排序")
+    _top_d序 = _top_d包[0]
+    如果 长度(_top_d序) 不等于 _top_d包[1]
+        返回 []
+    返回 _top_d序
+
+函数 拓扑_有环(_top_e点, _top_e边表)
+    _top_e包 = _top_做(_top_e点, _top_e边表, "拓扑_有环")
+    返回 长度(_top_e包[0]) 不等于 _top_e包[1]
+
+函数 拓扑_顺序合法(_top_f点, _top_f边表)
+    _top_f序 = 拓扑_排序(_top_f点, _top_f边表)
+    如果 长度(_top_f序) 不等于 _top_f点
+        返回 假
+    _top_f位 = {}
+    _top_f_i = 0
+    当 _top_f_i < 长度(_top_f序)
+        _top_f位[_top_f序[_top_f_i]] = _top_f_i
+        _top_f_i = _top_f_i + 1
+    _top_f_e = 0
+    当 _top_f_e < 长度(_top_f边表)
+        _top_f_s = _top_f边表[_top_f_e][0]
+        _top_f_t = _top_f边表[_top_f_e][1]
+        如果 _top_f位[_top_f_s] >= _top_f位[_top_f_t]
+            返回 假
+        _top_f_e = _top_f_e + 1
+    返回 真

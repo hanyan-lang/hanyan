@@ -1,0 +1,42 @@
+# 原生版/测试/JWT.han —— JWT（RFC 7519）HS256 签名与校验（T543）验收
+# 锚点：jwt.io 首页示例（key = your-256-bit-secret），签名段 SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c；
+# 空载荷示例 eyJhbGciOiJIUzI1NiJ9.e30.CYG8qKSuUG1cj5ZM7YUE3kRjuUjOfiv14zgdYx-7pLo（key = k）由 Python 独立复算。
+引用 "../../库/JWT.han"
+
+断言(JWT_签名("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9", "eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ", "your-256-bit-secret") 等于 "SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c", "jwt.io 示例签名")
+断言(JWT_校验("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c", "your-256-bit-secret"), "示例令牌校验通过")
+断言(非 JWT_校验("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5d", "your-256-bit-secret"), "签名末位改动判假")
+断言(非 JWT_校验("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c", "wrong-secret"), "密钥不符判假")
+断言(非 JWT_校验("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIzfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c", "your-256-bit-secret"), "载荷被改判假")
+
+断言(JWT_签名("eyJhbGciOiJIUzI1NiJ9", "e30", "k") 等于 "CYG8qKSuUG1cj5ZM7YUE3kRjuUjOfiv14zgdYx-7pLo", "空载荷示例签名")
+断言(JWT_校验("eyJhbGciOiJIUzI1NiJ9.e30.CYG8qKSuUG1cj5ZM7YUE3kRjuUjOfiv14zgdYx-7pLo", "k"), "空载荷令牌校验通过")
+
+断言(包含(JWT_头文本("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"), "HS256"), "解码头段含 HS256")
+断言(包含(JWT_载荷文本("eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c"), "John Doe"), "解码载荷段含 John Doe")
+断言(JWT_算法("eyJhbGciOiJIUzI1NiJ9.e30.CYG8qKSuUG1cj5ZM7YUE3kRjuUjOfiv14zgdYx-7pLo") 等于 "HS256", "算法 HS256")
+断言(JWT_头部("eyJhbGciOiJIUzI1NiJ9.e30.CYG8qKSuUG1cj5ZM7YUE3kRjuUjOfiv14zgdYx-7pLo") 等于 "eyJhbGciOiJIUzI1NiJ9", "取头段")
+断言(JWT_载荷("eyJhbGciOiJIUzI1NiJ9.e30.CYG8qKSuUG1cj5ZM7YUE3kRjuUjOfiv14zgdYx-7pLo") 等于 "e30", "取载荷段")
+断言(JWT_签名段("eyJhbGciOiJIUzI1NiJ9.e30.CYG8qKSuUG1cj5ZM7YUE3kRjuUjOfiv14zgdYx-7pLo") 等于 "CYG8qKSuUG1cj5ZM7YUE3kRjuUjOfiv14zgdYx-7pLo", "取签名段")
+
+尝试
+    JWT_校验("eyJhbGciOiJIUzI1NiJ9.e30", "k")
+捕获 错
+    断言(错.信息 等于 "JWT_校验 的 令牌 需要 3 段（头.载荷.签名），实际是 2 段", "段数报错")
+
+尝试
+    JWT_校验("eyJhbGciOiJIUzI1NiJ9..CYG8qKSuUG1cj5ZM7YUE3kRjuUjOfiv14zgdYx-7pLo", "k")
+捕获 错
+    断言(错.信息 等于 "JWT_校验 的 载荷段 不能为空", "空载荷段报错")
+
+尝试
+    JWT_校验("eyJhbGciOiJIUzI1NiJ9.e30.", "k")
+捕获 错
+    断言(错.信息 等于 "JWT_校验 的 签名段 不能为空", "空签名段报错")
+
+尝试
+    JWT_算法("eyJhbGciOiJub25lIn0.e30.abc")
+捕获 错
+    断言(错.信息 等于 "JWT_算法 只支持 HS256，头里是 “" + 字符(123) + 字符(34) + "alg" + 字符(34) + ":" + 字符(34) + "none" + 字符(34) + 字符(125) + "”", "alg 不是 HS256 报错")
+
+说 "JWT 验收通过"

@@ -1,0 +1,177 @@
+# 原生版/测试/BLAKE2区间.han —— T343 验收（自动生成，勿手改）
+# 期望由 CPython hashlib.blake2b/blake2s（RFC 7693 参考实现，digest_size 可变）按 L=起始+字节数 现算后切片
+_b2_0 = BLAKE2B区间("abc", 0, 64)
+断言(_b2_0 等于 "ba80a53f981c4d0d6a2797b69f12f6e94c212f14685ac4b74b12bb6fdbffa2d17d87c5392aab792dc252d5de4533cc9518d38aa8dbf1925ab92386edd4009923", "B 文本3 起始0 字节数64")
+_b2_1 = BLAKE2B区间("abc", 0, 32)
+断言(_b2_1 等于 "bddd813c634239723171ef3fee98579b94964e3bb1cb3e427262c8c068d52319", "B 文本3 起始0 字节数32")
+_b2_2 = BLAKE2B区间("abc", 16, 16)
+断言(_b2_2 等于 "94964e3bb1cb3e427262c8c068d52319", "B 文本3 起始16 字节数16")
+_b2_3 = BLAKE2B区间("abc", 63, 1)
+断言(_b2_3 等于 "23", "B 文本3 起始63 字节数1")
+_b2_4 = BLAKE2B区间("", 0, 1)
+断言(_b2_4 等于 "2e", "B 文本0 起始0 字节数1")
+_b2_5 = BLAKE2B区间("", 32, 32)
+断言(_b2_5 等于 "d25e1031afee585313896444934eb04b903a685b1448b755d56f701afe9be2ce", "B 文本0 起始32 字节数32")
+_b2_6 = BLAKE2B区间("hello world", 8, 24)
+断言(_b2_6 等于 "1b30179f3f0ef0cace9783622da5974326b436178aeef610", "B 文本11 起始8 字节数24")
+_b2_7 = BLAKE2B区间("汉言中文编程语言", 3, 40)
+断言(_b2_7 等于 "2f4f348ec6881461dc1154bc0d297dcce0a23b5dcc8d8526b81e007005a471edcb348178703c7406", "B 文本24 起始3 字节数40")
+_b2_8 = BLAKE2B区间("xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx", 40, 20)
+断言(_b2_8 等于 "cbf8b3007cf4b7e37b10af8e65fce9b6cefb344e", "B 文本200 起始40 字节数20")
+_b2_9 = BLAKE2B区间("0123456789abcdef", 1, 63)
+断言(_b2_9 等于 "d0ba2334977d05b44d934572d5d3eb874b6608a6ae44af1856bef50a560f76256a299df0005db39fe76c0f0d1f33d9738409a302cceb77bcfd1dfb1bfa6273", "B 文本16 起始1 字节数63")
+_b2_10 = BLAKE2B区间("a", 31, 33)
+断言(_b2_10 等于 "34d5abe2c6b1b5ee3face62fed78dbef802f2a85cb91d455a8f5249d330853cb3c", "B 文本1 起始31 字节数33")
+_b2_11 = BLAKE2B区间("msg", 0, 8)
+断言(_b2_11 等于 "d389e8fefcf8d05d", "B 文本3 起始0 字节数8")
+_b2_12 = BLAKE2S区间("abc", 0, 32)
+断言(_b2_12 等于 "508c5e8c327c14e2e1a72ba34eeb452f37458b209ed63a294d999b4c86675982", "S 文本3 起始0 字节数32")
+_b2_13 = BLAKE2S区间("abc", 0, 16)
+断言(_b2_13 等于 "aa4938119b1dc7b87cbad0ffd200d0ae", "S 文本3 起始0 字节数16")
+_b2_14 = BLAKE2S区间("abc", 16, 16)
+断言(_b2_14 等于 "37458b209ed63a294d999b4c86675982", "S 文本3 起始16 字节数16")
+_b2_15 = BLAKE2S区间("abc", 31, 1)
+断言(_b2_15 等于 "82", "S 文本3 起始31 字节数1")
+_b2_16 = BLAKE2S区间("", 0, 1)
+断言(_b2_16 等于 "a1", "S 文本0 起始0 字节数1")
+_b2_17 = BLAKE2S区间("", 8, 24)
+断言(_b2_17 等于 "e11121d042354a7c1f55b6482ca1a51e1b250dfd1ed0eef9", "S 文本0 起始8 字节数24")
+_b2_18 = BLAKE2S区间("hello world", 4, 20)
+断言(_b2_18 等于 "4317e558a1c0a80e123410d1eaa9dbb520d3e4c5", "S 文本11 起始4 字节数20")
+_b2_19 = BLAKE2S区间("汉言中文编程语言", 2, 30)
+断言(_b2_19 等于 "f64fe5405cfaedccc49d5485340d1699347c3f7a880ec2e98a86958e9eb5", "S 文本24 起始2 字节数30")
+_b2_20 = BLAKE2S区间("yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy", 8, 20)
+断言(_b2_20 等于 "f5379acded064c427627186a00d0c726662aa0c6", "S 文本100 起始8 字节数20")
+_b2_21 = BLAKE2S区间("msg", 0, 4)
+断言(_b2_21 等于 "0299bf4f", "S 文本3 起始0 字节数4")
+_b2_22 = BLAKE2S区间("a", 15, 17)
+断言(_b2_22 等于 "87f6233fb6738956e0349bd4320fec3e90", "S 文本1 起始15 字节数17")
+_b2_23 = BLAKE2B_键控区间("k", "abc", 0, 8)
+断言(_b2_23 等于 "1ae7e4d894720601", "B键控 键1 起始0 字节数8")
+_b2_24 = BLAKE2B_键控区间("key", "abc", 4, 4)
+断言(_b2_24 等于 "ad54529b", "B键控 键8 起始4 字节数4")
+_b2_25 = BLAKE2B_键控区间("kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk", "hello", 0, 48)
+断言(_b2_25 等于 "91b5f61a49a165fcb779c2f93e106a742ae38c47eb1a72954d8e4f744c02c64a040ab109d9afae102f5aeb30a4fb384b", "B键控 键16 起始0 字节数48")
+_b2_26 = BLAKE2B_键控区间("kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk", "msg", 16, 32)
+断言(_b2_26 等于 "d18b010ab269d5f7020903003006a9dc25971e509ba6e1b220393dea11c81ed6", "B键控 键32 起始16 字节数32")
+_b2_27 = BLAKE2B_键控区间("键控", "汉言", 2, 20)
+断言(_b2_27 等于 "19fd4fc8cdafc973a3af259943375df24db25bef", "B键控 键6 起始2 字节数20")
+_b2_28 = BLAKE2S_键控区间("k", "abc", 0, 4)
+断言(_b2_28 等于 "56fa9028", "S键控 键1 起始0 字节数4")
+_b2_29 = BLAKE2S_键控区间("key", "abc", 2, 6)
+断言(_b2_29 等于 "899c657cf087", "S键控 键8 起始2 字节数6")
+_b2_30 = BLAKE2S_键控区间("kkkkkkkkkkkkkkkk", "hello", 0, 16)
+断言(_b2_30 等于 "47d582ae7d498909c760fc93c781c8e8", "S键控 键16 起始0 字节数16")
+_b2_31 = BLAKE2S_键控区间("kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk", "msg", 12, 8)
+断言(_b2_31 等于 "d3cf6393964d21bb", "S键控 键20 起始12 字节数8")
+
+断言(BLAKE2B区间("abc", 0, 64) 等于 BLAKE2B("abc"), "B 区间(0,64) 等于 BLAKE2B abc")
+断言(BLAKE2S区间("abc", 0, 32) 等于 BLAKE2S("abc"), "S 区间(0,32) 等于 BLAKE2S abc")
+断言(BLAKE2B区间("hello world", 0, 64) 等于 BLAKE2B("hello world"), "B 区间(0,64) 等于 BLAKE2B hello world")
+断言(BLAKE2S区间("hello world", 0, 32) 等于 BLAKE2S("hello world"), "S 区间(0,32) 等于 BLAKE2S hello world")
+断言(BLAKE2B区间("汉言", 0, 64) 等于 BLAKE2B("汉言"), "B 区间(0,64) 等于 BLAKE2B 汉言")
+断言(BLAKE2S区间("汉言", 0, 32) 等于 BLAKE2S("汉言"), "S 区间(0,32) 等于 BLAKE2S 汉言")
+断言(BLAKE2B_键控区间("key", "abc", 0, 64) 等于 BLAKE2B_键控("key", "abc"), "B 键控区间(0,64) 等于 BLAKE2B_键控")
+断言(BLAKE2S_键控区间("key", "abc", 0, 32) 等于 BLAKE2S_键控("key", "abc"), "S 键控区间(0,32) 等于 BLAKE2S_键控")
+断言(BLAKE2B区间("abc", 0, 32) 不等于 BLAKE2B("abc"), "L=32 不是 L=64 的前缀（参数块参与初始化）")
+断言(BLAKE2S区间("abc", 0, 16) 不等于 BLAKE2S("abc"), "S L=16 不是 L=32 的前缀")
+
+_过 = 假
+尝试
+    BLAKE2B区间("abc", 0 - 1, 4)
+    _过 = 真
+捕获 错
+    断言(包含(错.信息, "BLAKE2B区间 的 起始 必须在 0 到 63 之间，实际是 -1"), "错误文案 起始负")
+断言(非 _过, "错误文案 起始负 必须报错")
+
+_过 = 假
+尝试
+    BLAKE2B区间("abc", 64, 1)
+    _过 = 真
+捕获 错
+    断言(包含(错.信息, "BLAKE2B区间 的 起始 必须在 0 到 63 之间，实际是 64"), "错误文案 起始越界")
+断言(非 _过, "错误文案 起始越界 必须报错")
+
+_过 = 假
+尝试
+    BLAKE2B区间("abc", 0, 0)
+    _过 = 真
+捕获 错
+    断言(包含(错.信息, "BLAKE2B区间 的 字节数 必须在 1 到 64 之间，实际是 0"), "错误文案 字节数 0")
+断言(非 _过, "错误文案 字节数 0 必须报错")
+
+_过 = 假
+尝试
+    BLAKE2B区间("abc", 0, 65)
+    _过 = 真
+捕获 错
+    断言(包含(错.信息, "BLAKE2B区间 的 字节数 必须在 1 到 64 之间，实际是 65"), "错误文案 字节数越界")
+断言(非 _过, "错误文案 字节数越界 必须报错")
+
+_过 = 假
+尝试
+    BLAKE2B区间("abc", 63, 2)
+    _过 = 真
+捕获 错
+    断言(包含(错.信息, "BLAKE2B区间 的 起始 加 字节数 不能超过 64，实际是 65"), "错误文案 和越界")
+断言(非 _过, "错误文案 和越界 必须报错")
+
+_过 = 假
+尝试
+    BLAKE2S区间("abc", 0, 33)
+    _过 = 真
+捕获 错
+    断言(包含(错.信息, "BLAKE2S区间 的 字节数 必须在 1 到 32 之间，实际是 33"), "错误文案 S 字节数越界")
+断言(非 _过, "错误文案 S 字节数越界 必须报错")
+
+_过 = 假
+尝试
+    BLAKE2S区间("abc", 31, 2)
+    _过 = 真
+捕获 错
+    断言(包含(错.信息, "BLAKE2S区间 的 起始 加 字节数 不能超过 32，实际是 33"), "错误文案 S 和越界")
+断言(非 _过, "错误文案 S 和越界 必须报错")
+
+_过 = 假
+尝试
+    BLAKE2B_键控区间("", "abc", 0, 8)
+    _过 = 真
+捕获 错
+    断言(包含(错.信息, "BLAKE2B_键控区间 的 键 长度 必须在 1 到 64 字节之间，实际是 0"), "错误文案 键空")
+断言(非 _过, "错误文案 键空 必须报错")
+
+断言(长度(BLAKE2B_键控区间("k"*1, "abc", 0, 8)) 等于 16, "键 1 字节 可用")
+
+_过 = 假
+尝试
+    BLAKE2B区间([], 0, 4)
+    _过 = 真
+捕获 错
+    断言(包含(错.信息, "BLAKE2B区间 的 文本 需要文本"), "错误文案 文本类型")
+断言(非 _过, "错误文案 文本类型 必须报错")
+
+_过 = 假
+尝试
+    BLAKE2B区间("abc", "0", 4)
+    _过 = 真
+捕获 错
+    断言(包含(错.信息, "BLAKE2B区间 的 起始 需要整数"), "错误文案 起始类型")
+断言(非 _过, "错误文案 起始类型 必须报错")
+
+_过 = 假
+尝试
+    BLAKE2S_键控区间("k", [], 0, 4)
+    _过 = 真
+捕获 错
+    断言(包含(错.信息, "BLAKE2S_键控区间 的 文本 需要文本"), "错误文案 S键控文本类型")
+断言(非 _过, "错误文案 S键控文本类型 必须报错")
+
+_过 = 假
+尝试
+    BLAKE2B_键控区间(1, "abc", 0, 4)
+    _过 = 真
+捕获 错
+    断言(包含(错.信息, "BLAKE2B_键控区间 的 键 需要文本"), "错误文案 键类型")
+断言(非 _过, "错误文案 键类型 必须报错")
+
+说("BLAKE2区间 测试通过")

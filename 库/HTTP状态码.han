@@ -1,0 +1,94 @@
+# 库/HTTP状态码.han —— HTTP 状态码短语与类别（RFC 9110 及 IANA HTTP Status Code Registry，纯汉言，T525）
+# 口径（固定）：
+#   1) 只收录 RFC 9110 / 9111 / 6585 / 7725 / 8297 / 8470 / 8594 定义并被 IANA 注册的 61 个状态码，
+#      不含各厂商私有码（如 449、509、999）。
+#   2) 短语按 RFC 9110 的现行拼写（413 已改名 Content Too Large，422 已改名 Unprocessable Content，
+#      418 在 RFC 9110 里是预留未用，故不收）。
+#   3) 类别按首位：1 信息、2 成功、3 重定向、4 客户端错误、5 服务端错误。
+#   4) 本文件是库，不带 主()。
+
+函数 _hc_原表()
+    _hc_全 = "100:Continue;101:Switching Protocols;102:Processing;103:Early Hints;"
+    _hc_全 = _hc_全 + "200:OK;201:Created;202:Accepted;203:Non-Authoritative Information;204:No Content;"
+    _hc_全 = _hc_全 + "205:Reset Content;206:Partial Content;207:Multi-Status;208:Already Reported;226:IM Used;"
+    _hc_全 = _hc_全 + "300:Multiple Choices;301:Moved Permanently;302:Found;303:See Other;304:Not Modified;"
+    _hc_全 = _hc_全 + "307:Temporary Redirect;308:Permanent Redirect;"
+    _hc_全 = _hc_全 + "400:Bad Request;401:Unauthorized;402:Payment Required;403:Forbidden;404:Not Found;"
+    _hc_全 = _hc_全 + "405:Method Not Allowed;406:Not Acceptable;407:Proxy Authentication Required;"
+    _hc_全 = _hc_全 + "408:Request Timeout;409:Conflict;410:Gone;411:Length Required;412:Precondition Failed;"
+    _hc_全 = _hc_全 + "413:Content Too Large;414:URI Too Long;415:Unsupported Media Type;"
+    _hc_全 = _hc_全 + "416:Range Not Satisfiable;417:Expectation Failed;421:Misdirected Request;"
+    _hc_全 = _hc_全 + "422:Unprocessable Content;423:Locked;424:Failed Dependency;425:Too Early;"
+    _hc_全 = _hc_全 + "426:Upgrade Required;428:Precondition Required;429:Too Many Requests;"
+    _hc_全 = _hc_全 + "431:Request Header Fields Too Large;451:Unavailable For Legal Reasons;"
+    _hc_全 = _hc_全 + "500:Internal Server Error;501:Not Implemented;502:Bad Gateway;503:Service Unavailable;"
+    _hc_全 = _hc_全 + "504:Gateway Timeout;505:HTTP Version Not Supported;506:Variant Also Negotiates;"
+    _hc_全 = _hc_全 + "507:Insufficient Storage;508:Loop Detected;510:Not Extended;511:Network Authentication Required"
+    返回 _hc_全
+
+函数 _hc_项列表()
+    _hc_全 = _hc_原表()
+    返回 分割(_hc_全, ";")
+
+函数 _hc_码文本(码)
+    如果 类型(码) 不等于 "整数"
+        报错("HTTP 状态码 需要整数，实际是 " + 类型(码))
+    返回 转文本(码)
+
+函数 HTTP_存在(码)
+    如果 类型(码) 不等于 "整数"
+        返回 假
+    _hc_找 = _hc_码文本(码) + ":"
+    _hc_项 = _hc_项列表()
+    _hc_i = 0
+    当 _hc_i < 长度(_hc_项)
+        如果 子串(_hc_项[_hc_i], 0, 长度(_hc_找)) 等于 _hc_找
+            返回 真
+        _hc_i = _hc_i + 1
+    返回 假
+
+函数 HTTP_短语(码)
+    如果 HTTP_存在(码) 不等于 真
+        返回 "未知状态码"
+    _hc_找 = _hc_码文本(码) + ":"
+    _hc_项 = _hc_项列表()
+    _hc_i = 0
+    当 _hc_i < 长度(_hc_项)
+        _hc_一 = _hc_项[_hc_i]
+        如果 子串(_hc_一, 0, 长度(_hc_找)) 等于 _hc_找
+            返回 子串(_hc_一, 长度(_hc_找), 长度(_hc_一) - 长度(_hc_找))
+        _hc_i = _hc_i + 1
+    返回 "未知状态码"
+
+函数 HTTP_类别(码)
+    如果 HTTP_存在(码) 不等于 真
+        返回 "未知"
+    _hc_首 = 整除(码, 100)
+    如果 _hc_首 等于 1
+        返回 "信息"
+    如果 _hc_首 等于 2
+        返回 "成功"
+    如果 _hc_首 等于 3
+        返回 "重定向"
+    如果 _hc_首 等于 4
+        返回 "客户端错误"
+    如果 _hc_首 等于 5
+        返回 "服务端错误"
+    返回 "未知"
+
+函数 HTTP_是成功(码)
+    如果 HTTP_存在(码) 不等于 真
+        返回 假
+    如果 整除(码, 100) 等于 2
+        返回 真
+    返回 假
+
+函数 HTTP_是错误(码)
+    如果 HTTP_存在(码) 不等于 真
+        返回 假
+    如果 整除(码, 100) 等于 4 或 整除(码, 100) 等于 5
+        返回 真
+    返回 假
+
+函数 HTTP_全部()
+    返回 _hc_原表()

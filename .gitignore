@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+build/
+out/
+原生版/build/
+原生版/out/
+*.zip
+*.exe
+.汉言构建/
+缓存测试/
+回归日志/

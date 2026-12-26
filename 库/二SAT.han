@@ -1,0 +1,169 @@
+# 库/二SAT.han —— T226 二元可满足性（2-SAT，蕴含图 + SCC）
+#
+# 前缀 _tsat*（本文件专用）。
+# 字面编码：变量 i 取真 = 2*i，取假 = 2*i+1（因此「取反」就是 位异(字面, 1)），全用非负整数。
+# 子句表：每项 [字面甲, 字面乙]，表示「甲 或 乙」。二SAT_可满足(变量数, 子句表) → [可真, 赋值表]；
+# 不可真时赋值表为空列表。可满足判定：每个变量 i 的 2*i 与 2*i+1 不在同一 SCC。
+# 赋值口径：分量编号按「Kosaraju 第二遍在反图上按完成序逆序出发」的先后给 0、1、2…（即原图拓扑序、源在前），
+# 令变量 i 为真当且仅当 编号(2*i) > 编号(2*i+1)；该赋值必然满足全部子句（测试里逐条复核）。
+# 两遍 DFS 都用显式栈，不受递归上限 200 约束。
+# 边界：变量 ≤ 2000、子句 ≤ 5000；只做二元子句（一元子句写成 [字面, 字面]）；不返回「最小字典序」解。
+_tsat_变限 = 2000
+_tsat_句限 = 5000
+
+函数 _tsat_整(值, 名)
+    如果 类型(值) 不等于 "整数"
+        报错(名 + " 需要整数，实际是 " + 类型(值))
+    返回 值
+
+函数 _tsat_验(变量数, 子句表)
+    _tsv_n = _tsat_整(变量数, "二SAT 的 变量数")
+    如果 _tsv_n < 0
+        报错("二SAT 的 变量数 不能为负数")
+    如果 _tsv_n > _tsat_变限
+        报错("二SAT 的 变量数 不能超过 2000")
+    如果 类型(子句表) 不等于 "列表"
+        报错("二SAT 的 子句表 必须是列表")
+    如果 长度(子句表) > _tsat_句限
+        报错("二SAT 的子句数 不能超过 5000")
+    _tsv_i = 0
+    当 _tsv_i < 长度(子句表)
+        _tsv_c = 子句表[_tsv_i]
+        如果 类型(_tsv_c) 不等于 "列表"
+            报错("二SAT 的 子句表 每一项必须是列表")
+        如果 长度(_tsv_c) 不等于 2
+            报错("二SAT 的 子句 必须是 [字面甲, 字面乙]")
+        _tsv_a = _tsat_整(_tsv_c[0], "二SAT 的 字面甲")
+        _tsv_b = _tsat_整(_tsv_c[1], "二SAT 的 字面乙")
+        如果 _tsv_a < 0 或 _tsv_a >= _tsv_n * 2
+            报错("二SAT 的 字面甲 超出 0..2*变量数-1")
+        如果 _tsv_b < 0 或 _tsv_b >= _tsv_n * 2
+            报错("二SAT 的 字面乙 超出 0..2*变量数-1")
+        _tsv_i = _tsv_i + 1
+    返回 _tsv_n
+
+函数 二SAT_可满足(变量数, 子句表)
+    _tsat_n = _tsat_验(变量数, 子句表)
+    _tsat_m = _tsat_n * 2
+    如果 _tsat_m 等于 0
+        返回 [真, []]
+    _tsat_邻 = []
+    _tsat_反 = []
+    _tsat_i = 0
+    当 _tsat_i < _tsat_m
+        追加(_tsat_邻, [])
+        追加(_tsat_反, [])
+        _tsat_i = _tsat_i + 1
+    _tsat_i = 0
+    当 _tsat_i < 长度(子句表)
+        _tsat_a = 子句表[_tsat_i][0]
+        _tsat_b = 子句表[_tsat_i][1]
+        _tsat_非甲 = 位异(_tsat_a, 1)
+        _tsat_非乙 = 位异(_tsat_b, 1)
+        追加(_tsat_邻[_tsat_非甲], _tsat_b)
+        追加(_tsat_反[_tsat_b], _tsat_非甲)
+        追加(_tsat_邻[_tsat_非乙], _tsat_a)
+        追加(_tsat_反[_tsat_a], _tsat_非乙)
+        _tsat_i = _tsat_i + 1
+
+    # 第一遍：正图 DFS，记录完成序
+    _tsat_访 = []
+    _tsat_i = 0
+    当 _tsat_i < _tsat_m
+        追加(_tsat_访, 假)
+        _tsat_i = _tsat_i + 1
+    _tsat_序 = []
+    _tsat_s = 0
+    当 _tsat_s < _tsat_m
+        如果 _tsat_访[_tsat_s] 等于 真
+            _tsat_s = _tsat_s + 1
+            继续
+        _tsat_访[_tsat_s] = 真
+        _tsat_栈 = [[_tsat_s, 0]]
+        当 长度(_tsat_栈) > 0
+            _tsat_顶 = _tsat_栈[长度(_tsat_栈) - 1]
+            _tsat_u = _tsat_顶[0]
+            如果 _tsat_顶[1] < 长度(_tsat_邻[_tsat_u])
+                _tsat_v = _tsat_邻[_tsat_u][_tsat_顶[1]]
+                _tsat_顶[1] = _tsat_顶[1] + 1
+                如果 _tsat_访[_tsat_v] 等于 假
+                    _tsat_访[_tsat_v] = 真
+                    追加(_tsat_栈, [_tsat_v, 0])
+            否则
+                追加(_tsat_序, _tsat_u)
+                弹出(_tsat_栈)
+        _tsat_s = _tsat_s + 1
+
+    # 第二遍：反图按完成序逆序 DFS，编号从小到大（源在前）
+    _tsat_号 = []
+    _tsat_i = 0
+    当 _tsat_i < _tsat_m
+        追加(_tsat_号, 0 - 1)
+        _tsat_i = _tsat_i + 1
+    _tsat_数 = 0
+    _tsat_p = _tsat_m - 1
+    当 _tsat_p >= 0
+        _tsat_根 = _tsat_序[_tsat_p]
+        如果 _tsat_号[_tsat_根] 等于 0 - 1
+            _tsat_号[_tsat_根] = _tsat_数
+            _tsat_栈 = [_tsat_根]
+            当 长度(_tsat_栈) > 0
+                _tsat_u = 弹出(_tsat_栈)
+                _tsat_j = 0
+                当 _tsat_j < 长度(_tsat_反[_tsat_u])
+                    _tsat_v = _tsat_反[_tsat_u][_tsat_j]
+                    如果 _tsat_号[_tsat_v] 等于 0 - 1
+                        _tsat_号[_tsat_v] = _tsat_数
+                        追加(_tsat_栈, _tsat_v)
+                    _tsat_j = _tsat_j + 1
+            _tsat_数 = _tsat_数 + 1
+        _tsat_p = _tsat_p - 1
+
+    _tsat_i = 0
+    当 _tsat_i < _tsat_n
+        如果 _tsat_号[_tsat_i * 2] 等于 _tsat_号[_tsat_i * 2 + 1]
+            返回 [假, []]
+        _tsat_i = _tsat_i + 1
+    _tsat_赋 = []
+    _tsat_i = 0
+    当 _tsat_i < _tsat_n
+        如果 _tsat_号[_tsat_i * 2] > _tsat_号[_tsat_i * 2 + 1]
+            追加(_tsat_赋, 真)
+        否则
+            追加(_tsat_赋, 假)
+        _tsat_i = _tsat_i + 1
+    返回 [真, _tsat_赋]
+
+函数 二SAT_验解(变量数, 子句表, 赋值表)
+    _tsc_n = _tsat_验(变量数, 子句表)
+    如果 类型(赋值表) 不等于 "列表"
+        报错("二SAT 的 赋值表 必须是列表")
+    如果 长度(赋值表) 不等于 _tsc_n
+        报错("二SAT 的 赋值表 长度 必须等于 变量数")
+    _tsc_i = 0
+    当 _tsc_i < _tsc_n
+        如果 赋值表[_tsc_i] 不等于 真
+            如果 赋值表[_tsc_i] 不等于 假
+                报错("二SAT 的 赋值表 每一项必须是 真 或 假")
+        _tsc_i = _tsc_i + 1
+    _tsc_i = 0
+    当 _tsc_i < 长度(子句表)
+        _tsc_甲 = 子句表[_tsc_i][0]
+        _tsc_乙 = 子句表[_tsc_i][1]
+        _tsc_真数 = 0
+        如果 整除(_tsc_甲, 2) * 2 等于 _tsc_甲
+            如果 赋值表[整除(_tsc_甲, 2)] 等于 真
+                _tsc_真数 = _tsc_真数 + 1
+        否则
+            如果 赋值表[整除(_tsc_甲, 2)] 等于 假
+                _tsc_真数 = _tsc_真数 + 1
+        如果 整除(_tsc_乙, 2) * 2 等于 _tsc_乙
+            如果 赋值表[整除(_tsc_乙, 2)] 等于 真
+                _tsc_真数 = _tsc_真数 + 1
+        否则
+            如果 赋值表[整除(_tsc_乙, 2)] 等于 假
+                _tsc_真数 = _tsc_真数 + 1
+        如果 _tsc_真数 等于 0
+            返回 假
+        _tsc_i = _tsc_i + 1
+    返回 真

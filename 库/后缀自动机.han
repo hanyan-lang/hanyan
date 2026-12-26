@@ -1,0 +1,281 @@
+# 库/后缀自动机.han —— T234 后缀自动机（Suffix Automaton，SAM）
+#
+# 前缀 _sam*（本文件专用），对外接口 SAM_*。
+#
+# 结构：子 是「列表套字典」的转移表（子[状态][单字] = 目标状态），链 是后缀链接，长 是 maxlen，
+# 首 是 firstpos，真 标记「非克隆状态」（克隆状态计数从 0 起）。节点数 ≤ 2*文本长度。
+# 建树 O(文本长度 * 平均分支)，不同子串数 = Σ(长[v] - 长[链[v]]) 对 v ≥ 1，O(状态数)。
+# 出现次数用「按 长 降序计数排序 + 沿链累加」，O(状态数)；子串次数 = 从根沿转移走到底，O(子串长度)。
+#
+# 口径：按码点逐字（不做大小写折叠/Unicode 规范化）；空文本合法（自动机只有根状态）。
+# 边界：文本长度 ≤ 5000（状态数 ≤ 10000）；k 从 1 起，超出不同子串总数时报错。
+
+_sam_文本限 = 5000
+
+函数 _sam_验(文本)
+    如果 类型(文本) 不等于 "文本"
+        报错("SAM 的 文本 需要文本，实际是 " + 类型(文本))
+    如果 长度(文本) > _sam_文本限
+        报错("SAM 的 文本长度 不能超过 5000")
+    返回 长度(文本)
+
+函数 _sam_复制字典(源)
+    _samc_新 = {}
+    _samc_键 = 键列表(源)
+    _samc_i = 0
+    当 _samc_i < 长度(_samc_键)
+        _samc_新[_samc_键[_samc_i]] = 源[_samc_键[_samc_i]]
+        _samc_i = _samc_i + 1
+    返回 _samc_新
+
+# 建自动机：返回 {"子": 列表, "链": 列表, "长": 列表, "首": 列表, "真": 列表, "文本": 文本}
+函数 SAM_构建(文本)
+    _samb_长文本 = _sam_验(文本)
+    _samb_子 = [{}]
+    _samb_链 = [0 - 1]
+    _samb_长 = [0]
+    _samb_首 = [0]
+    _samb_真 = [1]
+    _samb_末 = 0
+    _samb_i = 0
+    当 _samb_i < _samb_长文本
+        _samb_字 = 子串(文本, _samb_i, 1)
+        追加(_samb_子, {})
+        追加(_samb_长, _samb_长[_samb_末] + 1)
+        追加(_samb_首, _samb_i)
+        追加(_samb_真, 1)
+        追加(_samb_链, 0)
+        _samb_新 = 长度(_samb_子) - 1
+        _samb_现 = _samb_末
+        _samb_停 = 0
+        当 _samb_停 等于 0
+            如果 _samb_现 等于 0 - 1
+                _samb_停 = 1
+            否则如果 包含(_samb_子[_samb_现], _samb_字)
+                _samb_停 = 1
+            否则
+                _samb_子[_samb_现][_samb_字] = _samb_新
+                _samb_现 = _samb_链[_samb_现]
+        如果 _samb_现 等于 0 - 1
+            _samb_链[_samb_新] = 0
+        否则
+            _samb_q = _samb_子[_samb_现][_samb_字]
+            如果 _samb_长[_samb_现] + 1 等于 _samb_长[_samb_q]
+                _samb_链[_samb_新] = _samb_q
+            否则
+                追加(_samb_子, _sam_复制字典(_samb_子[_samb_q]))
+                追加(_samb_长, _samb_长[_samb_现] + 1)
+                追加(_samb_首, _samb_首[_samb_q])
+                追加(_samb_真, 0)
+                追加(_samb_链, _samb_链[_samb_q])
+                _samb_克 = 长度(_samb_子) - 1
+                _samb_走 = _samb_现
+                _samb_连 = 0
+                当 _samb_连 等于 0
+                    如果 _samb_走 等于 0 - 1
+                        _samb_连 = 1
+                    否则如果 非 包含(_samb_子[_samb_走], _samb_字)
+                        _samb_连 = 1
+                    否则如果 _samb_子[_samb_走][_samb_字] 不等于 _samb_q
+                        _samb_连 = 1
+                    否则
+                        _samb_子[_samb_走][_samb_字] = _samb_克
+                        _samb_走 = _samb_链[_samb_走]
+                _samb_链[_samb_q] = _samb_克
+                _samb_链[_samb_新] = _samb_克
+        _samb_末 = _samb_新
+        _samb_i = _samb_i + 1
+    返回 {"子": _samb_子, "链": _samb_链, "长": _samb_长, "首": _samb_首, "真": _samb_真, "文本": 文本}
+
+函数 _sam_查机(自动机)
+    如果 类型(自动机) 不等于 "字典"
+        报错("SAM 的 自动机 必须是 SAM_构建 的返回值，实际是 " + 类型(自动机))
+    返回 自动机["子"]
+
+# 不同子串个数（含重复算一次）
+函数 SAM_不同子串数(自动机)
+    _samd_子 = _sam_查机(自动机)
+    _samd_长 = 自动机["长"]
+    _samd_链 = 自动机["链"]
+    _samd_和 = 0
+    _samd_v = 1
+    当 _samd_v < 长度(_samd_子)
+        _samd_和 = _samd_和 + _samd_长[_samd_v] - _samd_长[_samd_链[_samd_v]]
+        _samd_v = _samd_v + 1
+    返回 _samd_和
+
+# 每个状态的 endpos 大小（该状态代表的子串在文本中的出现次数），下标与状态号对齐（根为 0）
+函数 SAM_出现次数(自动机)
+    _same_子 = _sam_查机(自动机)
+    _same_长 = 自动机["长"]
+    _same_链 = 自动机["链"]
+    _same_真 = 自动机["真"]
+    _same_数 = 长度(_same_子)
+    _same_次 = []
+    _same_i = 0
+    当 _same_i < _same_数
+        追加(_same_次, _same_真[_same_i])
+        _same_i = _same_i + 1
+    # 按 长 降序计数排序（长 0..最长）
+    _same_顶 = 0
+    _same_i = 0
+    当 _same_i < _same_数
+        如果 _same_长[_same_i] > _same_顶
+            _same_顶 = _same_长[_same_i]
+        _same_i = _same_i + 1
+    _same_桶 = []
+    _same_i = 0
+    当 _same_i <= _same_顶
+        追加(_same_桶, 0)
+        _same_i = _same_i + 1
+    _same_i = 0
+    当 _same_i < _same_数
+        _same_桶[_same_长[_same_i]] = _same_桶[_same_长[_same_i]] + 1
+        _same_i = _same_i + 1
+    _same_i = 1
+    当 _same_i <= _same_顶
+        _same_桶[_same_i] = _same_桶[_same_i] + _same_桶[_same_i - 1]
+        _same_i = _same_i + 1
+    _same_序 = []
+    _same_i = 0
+    当 _same_i < _same_数
+        追加(_same_序, 0)
+        _same_i = _same_i + 1
+    _same_i = _same_数 - 1
+    当 _same_i >= 1
+        _same_桶[_same_长[_same_i]] = _same_桶[_same_长[_same_i]] - 1
+        _same_序[_same_桶[_same_长[_same_i]]] = _same_i
+        _same_i = _same_i - 1
+    _same_序[0] = 0
+    # 从最长往短累加：链 一定比当前状态短，所以降序处理时链 还没有被加到
+    _same_i = _same_数 - 1
+    当 _same_i >= 1
+        _same_v = _same_序[_same_i]
+        _same_父 = _same_链[_same_v]
+        如果 _same_父 >= 0
+            _same_次[_same_父] = _same_次[_same_父] + _same_次[_same_v]
+        _same_i = _same_i - 1
+    返回 _same_次
+
+# 最长重复子串长度（至少出现两次的子串最长长度；没有则返回 0）
+函数 SAM_最长重复子串(自动机)
+    _saml_次 = SAM_出现次数(自动机)
+    _saml_长 = 自动机["长"]
+    _saml_最 = 0
+    _saml_v = 1
+    当 _saml_v < 长度(_saml_次)
+        如果 _saml_次[_saml_v] >= 2
+            如果 _saml_长[_saml_v] > _saml_最
+                _saml_最 = _saml_长[_saml_v]
+        _saml_v = _saml_v + 1
+    返回 _saml_最
+
+# 子串出现次数（子串不在文本里返回 0）
+函数 SAM_子串次数(自动机, 子串文)
+    如果 类型(子串文) 不等于 "文本"
+        报错("SAM 的 子串 需要文本，实际是 " + 类型(子串文))
+    _samq_子 = _sam_查机(自动机)
+    _samq_走 = 0
+    _samq_i = 0
+    当 _samq_i < 长度(子串文)
+        _samq_字 = 子串(子串文, _samq_i, 1)
+        如果 非 包含(_samq_子[_samq_走], _samq_字)
+            返回 0
+        _samq_走 = _samq_子[_samq_走][_samq_字]
+        _samq_i = _samq_i + 1
+    如果 _samq_i 等于 0
+        返回 0
+    返回 SAM_出现次数(自动机)[_samq_走]
+
+# 第 k 小的不同子串（按码点字典序，k 从 1 起）；超出范围报错
+函数 SAM_第k小子串(自动机, 序)
+    如果 类型(序) 不等于 "整数"
+        报错("SAM 的 k 需要整数，实际是 " + 类型(序))
+    _samk_子 = _sam_查机(自动机)
+    _samk_数 = 长度(_samk_子)
+    # 每个状态往下能拼出的不同串数（含自己到子节点的 1 步）
+    _samk_计 = []
+    _samk_i = 0
+    当 _samk_i < _samk_数
+        追加(_samk_计, 0)
+        _samk_i = _samk_i + 1
+    # 按 长 降序计数排序（O(状态数 + 最长)），保证先算子节点
+    _samk_长 = 自动机["长"]
+    _samk_顶 = 0
+    _samk_i = 0
+    当 _samk_i < _samk_数
+        如果 _samk_长[_samk_i] > _samk_顶
+            _samk_顶 = _samk_长[_samk_i]
+        _samk_i = _samk_i + 1
+    _samk_桶 = []
+    _samk_i = 0
+    当 _samk_i <= _samk_顶
+        追加(_samk_桶, 0)
+        _samk_i = _samk_i + 1
+    _samk_i = 0
+    当 _samk_i < _samk_数
+        _samk_桶[_samk_长[_samk_i]] = _samk_桶[_samk_长[_samk_i]] + 1
+        _samk_i = _samk_i + 1
+    _samk_i = 1
+    当 _samk_i <= _samk_顶
+        _samk_桶[_samk_i] = _samk_桶[_samk_i] + _samk_桶[_samk_i - 1]
+        _samk_i = _samk_i + 1
+    _samk_序 = []
+    _samk_i = 0
+    当 _samk_i < _samk_数
+        追加(_samk_序, 0)
+        _samk_i = _samk_i + 1
+    _samk_i = _samk_数 - 1
+    当 _samk_i >= 1
+        _samk_桶[_samk_长[_samk_i]] = _samk_桶[_samk_长[_samk_i]] - 1
+        _samk_序[_samk_桶[_samk_长[_samk_i]]] = _samk_i
+        _samk_i = _samk_i - 1
+    _samk_序[0] = 0
+    _samk_i = _samk_数 - 1
+    当 _samk_i >= 0
+        _samk_v = _samk_序[_samk_i]
+        _samk_汇 = 0
+        _samk_出 = 键列表(_samk_子[_samk_v])
+        _samk_j = 0
+        当 _samk_j < 长度(_samk_出)
+            _samk_汇 = _samk_汇 + 1 + _samk_计[_samk_子[_samk_v][_samk_出[_samk_j]]]
+            _samk_j = _samk_j + 1
+        _samk_计[_samk_v] = _samk_汇
+        _samk_i = _samk_i - 1
+    _samk_总 = _samk_计[0]
+    如果 序 < 1
+        报错("SAM 的 k 必须从 1 起")
+    如果 序 > _samk_总
+        报错("SAM 的 k 超出不同子串总数 " + 转文本(序) + " > " + 转文本(_samk_总))
+    _samk_余 = 序
+    _samk_节 = 0
+    _samk_答 = ""
+    当 1 等于 1
+        _samk_出 = 键列表(_samk_子[_samk_节])
+        # 按码点排序（排序 只排数字列表，所以先按码点造成数字键）
+        _samk_键码 = []
+        _samk_j = 0
+        当 _samk_j < 长度(_samk_出)
+            追加(_samk_键码, 码点(_samk_出[_samk_j], 0))
+            _samk_j = _samk_j + 1
+        排序(_samk_键码)
+        _samk_j = 0
+        _samk_移 = 0
+        当 _samk_j < 长度(_samk_键码) 且 _samk_移 等于 0
+            _samk_字 = 字符(_samk_键码[_samk_j])
+            _samk_到 = _samk_子[_samk_节][_samk_字]
+            _samk_块 = 1 + _samk_计[_samk_到]
+            如果 _samk_余 <= _samk_块
+                如果 _samk_余 等于 1
+                    _samk_答 = _samk_答 + _samk_字
+                    返回 _samk_答
+                _samk_余 = _samk_余 - 1
+                _samk_答 = _samk_答 + _samk_字
+                _samk_节 = _samk_到
+                _samk_移 = 1
+            否则
+                _samk_余 = _samk_余 - _samk_块
+                _samk_j = _samk_j + 1
+        如果 _samk_移 等于 0
+            报错("SAM 的第k小子串 内部状态异常")
+    返回 _samk_答

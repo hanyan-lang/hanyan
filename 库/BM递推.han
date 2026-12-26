@@ -1,0 +1,120 @@
+# 库/BM递推.han —— T351 Berlekamp–Massey 最短线性递推（模 998244353）
+#
+# 公开：
+#   BM_最短递推(序列)              —— 返回最短线性递推系数 rc：s[n] = Σ rc[i] * s[n-1-i]（模 998244353）
+#   BM_续项(序列, 系数, 个数)      —— 按系数把序列向后延 个数 项，返回新序列（原序列 + 新项）
+#
+# 序列：长度 1..500，元素为 [0, 998244353) 的整数，且 序列[0] 不能为 0（BM 的标准前提）。
+# 做法：标准 BM 迭代（C/B/L/m/b 五元组），逐项算偏差 d 并按 2L ≤ n 决定是否交换，全程迭代；
+#       每步取模都先加模再取模，避免负数取模在解释器/原生之间的口径差异。O(N^2)。
+
+_bmr_模 = 998244353
+
+函数 _bmr_取模(值)
+    _bmr_r = 值 % _bmr_模
+    如果 _bmr_r < 0
+        _bmr_r = _bmr_r + _bmr_模
+    返回 _bmr_r
+
+函数 _bmr_验整(值, 名)
+    如果 类型(值) 不等于 "整数"
+        报错(名 + " 需要整数，实际是 " + 类型(值))
+    返回 值
+
+函数 _bmr_验序列(序列)
+    如果 类型(序列) 不等于 "列表"
+        报错("BM 的 序列 需要列表")
+    如果 长度(序列) < 1 或 长度(序列) > 500
+        报错("BM 的 序列 长度 必须在 1 到 500 之间，实际是 " + 转文本(长度(序列)))
+    _bmr_i = 0
+    当 _bmr_i < 长度(序列)
+        _bmr_取 = _bmr_验整(序列[_bmr_i], "BM 的 序列 第 " + 转文本(_bmr_i + 1) + " 项")
+        如果 _bmr_取 < 0 或 _bmr_取 >= _bmr_模
+            报错("BM 的 序列 每项 必须在 0 到 998244352 之间")
+        _bmr_i = _bmr_i + 1
+    如果 序列[0] 等于 0
+        报错("BM 的 序列[0] 不能为 0（请先去掉前导零项）")
+    返回 序列
+
+函数 _bmr_扩(表, 到长)
+    _bmr_e = 表
+    当 长度(_bmr_e) < 到长
+        追加(_bmr_e, 0)
+    返回 _bmr_e
+
+函数 BM_最短递推(序列)
+    _bmr_验序列(序列)
+    _bmr_C = [1]
+    _bmr_B = [1]
+    _bmr_L = 0
+    _bmr_m = 1
+    _bmr_b = 1
+    _bmr_n = 0
+    当 _bmr_n < 长度(序列)
+        _bmr_d = 序列[_bmr_n]
+        _bmr_i = 1
+        当 _bmr_i <= _bmr_L
+            _bmr_d = _bmr_取模(_bmr_d + _bmr_C[_bmr_i] * 序列[_bmr_n - _bmr_i])
+            _bmr_i = _bmr_i + 1
+        如果 _bmr_d 等于 0
+            _bmr_m = _bmr_m + 1
+        否则
+            _bmr_T = []
+            _bmr_i = 0
+            当 _bmr_i < 长度(_bmr_C)
+                追加(_bmr_T, _bmr_C[_bmr_i])
+                _bmr_i = _bmr_i + 1
+            _bmr_系 = _bmr_取模(_bmr_d * 模逆(_bmr_b, _bmr_模))
+            _bmr_C = _bmr_扩(_bmr_C, 长度(_bmr_B) + _bmr_m)
+            _bmr_i = 0
+            当 _bmr_i < 长度(_bmr_B)
+                _bmr_差 = _bmr_C[_bmr_i + _bmr_m] - _bmr_取模(_bmr_系 * _bmr_B[_bmr_i])
+                如果 _bmr_差 < 0
+                    _bmr_差 = _bmr_差 + _bmr_模
+                _bmr_C[_bmr_i + _bmr_m] = _bmr_差
+                _bmr_i = _bmr_i + 1
+            如果 2 * _bmr_L <= _bmr_n
+                _bmr_L = _bmr_n + 1 - _bmr_L
+                _bmr_B = _bmr_T
+                _bmr_b = _bmr_d
+                _bmr_m = 1
+            否则
+                _bmr_m = _bmr_m + 1
+        _bmr_n = _bmr_n + 1
+    _bmr_出 = []
+    _bmr_i = 1
+    当 _bmr_i <= _bmr_L
+        _bmr_出 = _bmr_扩(_bmr_出, _bmr_i)
+        _bmr_出[_bmr_i - 1] = _bmr_取模(0 - _bmr_C[_bmr_i])
+        _bmr_i = _bmr_i + 1
+    返回 _bmr_出
+
+函数 BM_续项(序列, 系数, 个数)
+    _bmr_验序列(序列)
+    如果 类型(系数) 不等于 "列表"
+        报错("BM 的 系数 需要列表")
+    _bmr_i = 0
+    当 _bmr_i < 长度(系数)
+        如果 _bmr_验整(系数[_bmr_i], "BM 的 系数 第 " + 转文本(_bmr_i + 1) + " 项") < 0 或 系数[_bmr_i] >= _bmr_模
+            报错("BM 的 系数 每项 必须在 0 到 998244352 之间")
+        _bmr_i = _bmr_i + 1
+    _bmr_个 = _bmr_验整(个数, "BM 的 个数")
+    如果 _bmr_个 < 0 或 _bmr_个 > 500
+        报错("BM 的 个数 必须在 0 到 500 之间，实际是 " + 转文本(_bmr_个))
+    _bmr_新 = []
+    _bmr_i = 0
+    当 _bmr_i < 长度(序列)
+        追加(_bmr_新, 序列[_bmr_i])
+        _bmr_i = _bmr_i + 1
+    _bmr_k = 0
+    当 _bmr_k < _bmr_个
+        _bmr_v = 0
+        _bmr_i = 0
+        当 _bmr_i < 长度(系数)
+            _bmr_位 = 长度(_bmr_新) - 1 - _bmr_i
+            如果 _bmr_位 >= 0
+                _bmr_v = _bmr_取模(_bmr_v + 系数[_bmr_i] * _bmr_新[_bmr_位])
+            _bmr_i = _bmr_i + 1
+        追加(_bmr_新, _bmr_v)
+        _bmr_k = _bmr_k + 1
+    返回 _bmr_新

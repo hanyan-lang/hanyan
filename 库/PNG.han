@@ -1,0 +1,395 @@
+# PNG 解码库（T100b）：按 IHDR / IDAT / IEND 分块，zlib + DEFLATE 解压后按 5 种滤波还原像素
+#
+# 约定：
+#   1. 二进制走 `读取字节`（0–255 整数列表）；解压复用 `库/压缩.han` 的 `Zlib解压字节`（RFC 1950/1951），
+#      校验和复用 `库/哈希.han` 的 `CRC32字节`。用本库前先 引用 哈希、压缩，再 引用 本文件。
+#   2. 支持：8 位、颜色类型 0（灰度）/ 2（RGB）/ 6（RGBA）、非隔行、滤波 0–4。
+#      不支持：调色板（类型 3）、灰度+alpha（类型 4）、16 位、Adam7 隔行——一律报「不支持」，不猜。
+#   3. 图仍是 图像库 的字典口径：{"宽", "高", "像素": 行列表}，像素[y][x] = [红, 绿, 蓝]，y=0 是顶部；
+#      RGBA 图另带 "透明"：行列表，透明[y][x] 是 0–255 整数（不丢 alpha，也不和 RGB 混在一起）。
+#   4. 每个块都验 CRC32（与 Python `zlib.crc32(类型+数据)` 同口径）；签名、截断、长度不符都报出来。
+#   5. 整文件读入内存再解压，没有流式；解压长度必须等于 IHDR 推算值，防 zip 炸弹式的不一致。
+#   6. 库内变量一律 `_png…` 前缀（库函数共享模块级作用域，前缀防撞名）。
+
+引用 "图像.han"
+
+函数 _png读32(字节, 起)
+    _pngv = 0
+    _pngi = 0
+    当 _pngi < 4
+        _pngv = _pngv * 256 + 字节[起 + _pngi]
+        _pngi = _pngi + 1
+    返回 _pngv
+
+函数 _png块型(字节, 起)
+    _pngt = 字符(字节[起]) + 字符(字节[起 + 1]) + 字符(字节[起 + 2]) + 字符(字节[起 + 3])
+    返回 _pngt
+
+函数 _png校验(条件, 文案)
+    如果 条件 等于 假
+        报错(文案)
+
+函数 _png预测(甲, 乙, 丙)
+    _pngp = 甲 + 乙 - 丙
+    _pngpa = 甲 - _pngp
+    如果 _pngpa < 0
+        _pngpa = 0 - _pngpa
+    _pngpb = 乙 - _pngp
+    如果 _pngpb < 0
+        _pngpb = 0 - _pngpb
+    _pngpc = 丙 - _pngp
+    如果 _pngpc < 0
+        _pngpc = 0 - _pngpc
+    如果 _pngpa <= _pngpb 且 _pngpa <= _pngpc
+        返回 甲
+    如果 _pngpb <= _pngpc
+        返回 乙
+    返回 丙
+
+函数 PNG_读(路径)
+    _png字节 = 读取字节(路径)
+    _png总 = 长度(_png字节)
+    _png校验(_png总 >= 33, "PNG 文件太短：只有 " + 转文本(_png总) + " 字节")
+    _png签 = [137, 80, 78, 71, 13, 10, 26, 10]
+    _png序 = 0
+    当 _png序 < 8
+        _png校验(_png字节[_png序] 等于 _png签[_png序], "PNG 签名不符：第 " + 转文本(_png序) + " 个字节是 " + 转文本(_png字节[_png序]))
+        _png序 = _png序 + 1
+
+    _png宽 = 0
+    _png高 = 0
+    _png位深 = 0
+    _png色型 = 0
+    _png有头 = 假
+    _png有尾 = 假
+    _png压缩 = []
+
+    _png位 = 8
+    当 _png位 < _png总
+        _png校验(_png位 + 12 <= _png总, "PNG 在第 " + 转文本(_png位) + " 字节处截断")
+        _png长 = _png读32(_png字节, _png位)
+        _png型 = _png块型(_png字节, _png位 + 4)
+        _png校验(_png位 + 12 + _png长 <= _png总, "PNG 块 “" + _png型 + "” 的数据超出文件末尾")
+
+        _png验 = []
+        _pngj = 0
+        当 _pngj < 4
+            追加(_png验, _png字节[_png位 + 4 + _pngj])
+            _pngj = _pngj + 1
+        _pngj = 0
+        当 _pngj < _png长
+            追加(_png验, _png字节[_png位 + 8 + _pngj])
+            _pngj = _pngj + 1
+        _png实 = CRC32字节(_png验)
+        _png存 = _png读32(_png字节, _png位 + 8 + _png长)
+        _png校验(_png实 等于 _png存, "PNG 块 “" + _png型 + "” 校验和不符：期望 " + 转文本(_png存) + "，实际 " + 转文本(_png实))
+
+        如果 _png型 等于 "IHDR"
+            _png校验(_png有头 等于 假, "PNG 出现多个 IHDR 块")
+            _png校验(_png长 等于 13, "PNG IHDR 长度应为 13，实际是 " + 转文本(_png长))
+            _png宽 = _png读32(_png字节, _png位 + 8)
+            _png高 = _png读32(_png字节, _png位 + 12)
+            _png位深 = _png字节[_png位 + 16]
+            _png色型 = _png字节[_png位 + 17]
+            _png压缩法 = _png字节[_png位 + 18]
+            _png滤波法 = _png字节[_png位 + 19]
+            _png隔行 = _png字节[_png位 + 20]
+            _png有头 = 真
+        否则如果 _png型 等于 "IDAT"
+            _png校验(_png有头, "PNG 的 IDAT 出现在 IHDR 之前")
+            _pngj = 0
+            当 _pngj < _png长
+                追加(_png压缩, _png字节[_png位 + 8 + _pngj])
+                _pngj = _pngj + 1
+        否则如果 _png型 等于 "IEND"
+            _png有尾 = 真
+        否则
+            _png略 = 0
+
+        _png位 = _png位 + 12 + _png长
+        如果 _png有尾
+            _png位 = _png总
+
+    _png校验(_png有头, "PNG 缺少 IHDR 块")
+    _png校验(_png有尾, "PNG 缺少 IEND 块")
+    _png校验(_png宽 >= 1, "PNG 宽度必须 ≥ 1，实际是 " + 转文本(_png宽))
+    _png校验(_png高 >= 1, "PNG 高度必须 ≥ 1，实际是 " + 转文本(_png高))
+    _png校验(_png位深 等于 8, "PNG 位深 " + 转文本(_png位深) + " 不支持，只支持 8 位")
+    _png校验(_png压缩法 等于 0, "PNG 压缩方法 " + 转文本(_png压缩法) + " 不支持，只支持 0")
+    _png校验(_png滤波法 等于 0, "PNG 滤波方法 " + 转文本(_png滤波法) + " 不支持，只支持 0")
+    _png校验(_png隔行 等于 0, "PNG 隔行方式 " + 转文本(_png隔行) + " 不支持，只支持非隔行 0")
+
+    _png通 = 0
+    如果 _png色型 等于 0
+        _png通 = 1
+    如果 _png色型 等于 2
+        _png通 = 3
+    如果 _png色型 等于 6
+        _png通 = 4
+    _png校验(_png通 > 0, "PNG 颜色类型 " + 转文本(_png色型) + " 不支持（支持 0 灰度 / 2 RGB / 6 RGBA）")
+
+    _png解压 = Zlib解压字节(_png压缩)
+    _png期望 = _png高 * (_png宽 * _png通 + 1)
+    _png校验(长度(_png解压) 等于 _png期望, "PNG 解压后长度 " + 转文本(长度(_png解压)) + " 与 IHDR 推算的 " + 转文本(_png期望) + " 不符")
+
+    _png像素 = []
+    _png透明 = []
+    _png前行 = []
+    _pngy = 0
+    当 _pngy < _png高
+        _png起行 = _pngy * (_png宽 * _png通 + 1)
+        _png滤型 = _png解压[_png起行]
+        _png行 = []
+        _pngi = 0
+        当 _pngi < _png宽 * _png通
+            _png左 = 0
+            如果 _pngi >= _png通
+                _png左 = _png行[_pngi - _png通]
+            _png上 = 0
+            _png左上 = 0
+            如果 _pngy > 0
+                _png上 = _png前行[_pngi]
+                如果 _pngi >= _png通
+                    _png左上 = _png前行[_pngi - _png通]
+            _png原 = _png解压[_png起行 + 1 + _pngi]
+            如果 _png滤型 等于 0
+                _png值 = _png原
+            否则如果 _png滤型 等于 1
+                _png值 = _png原 + _png左
+            否则如果 _png滤型 等于 2
+                _png值 = _png原 + _png上
+            否则如果 _png滤型 等于 3
+                _png值 = _png原 + 取整((_png左 + _png上) / 2)
+            否则如果 _png滤型 等于 4
+                _png值 = _png原 + _png预测(_png左, _png上, _png左上)
+            否则
+                报错("PNG 第 " + 转文本(_pngy) + " 行的滤波类型 " + 转文本(_png滤型) + " 不支持")
+            _png值 = _png值 % 256
+            追加(_png行, _png值)
+            _pngi = _pngi + 1
+
+        _png行像 = []
+        _png透行 = []
+        _pngx = 0
+        当 _pngx < _png宽
+            _png基 = _pngx * _png通
+            如果 _png通 等于 1
+                _png灰 = _png行[_png基]
+                追加(_png行像, [_png灰, _png灰, _png灰])
+            否则如果 _png通 等于 3
+                追加(_png行像, [_png行[_png基], _png行[_png基 + 1], _png行[_png基 + 2]])
+            否则
+                追加(_png行像, [_png行[_png基], _png行[_png基 + 1], _png行[_png基 + 2]])
+                追加(_png透行, _png行[_png基 + 3])
+            _pngx = _pngx + 1
+        追加(_png像素, _png行像)
+        如果 _png通 等于 4
+            追加(_png透明, _png透行)
+        _png前行 = _png行
+        _pngy = _pngy + 1
+
+    _png图 = {"宽": _png宽, "高": _png高, "像素": _png像素}
+    如果 _png通 等于 4
+        _png图["透明"] = _png透明
+    返回 _png图
+
+# ── T602/R15：PNG 编码（写盘）────────────────────────────────────────────
+# 只走 deflate「存储块」（BTYPE=00），不实现 LZ77/Huffman 压缩：输出比 BMP 大一点，
+# 但编码器只有几十行、零依赖、更容易逐字节核对。解码器（PNG_读）与 Python zlib 都能读。
+# 写盘（PNG_写）用本库自带的查表 CRC（_png校验和），不再依赖 哈希.han；读盘（PNG_读）仍要 引用 哈希。
+
+# 大端 4 字节（PNG 各字段与 CRC 都是大端；小端会把长度写成 0d 00 00 00）
+函数 _png放32(出, 值)
+    _png位 = 3
+    当 _png位 >= 0
+        _png份 = 1
+        _pngj = 0
+        当 _pngj < _png位
+            _png份 = _png份 * 256
+            _pngj = _pngj + 1
+        追加(出, 整除(值, _png份) % 256)
+        _png位 = _png位 - 1
+
+# R16：CRC-32 查表法（多项式 0xEDB88320 反射式）。原 `哈希.han` 的 CRC32字节 是逐位算的，
+# 23 万字节 × 8 位 × 2 次库函数调用 = 3 分钟；查表后每字节只要 1 次表索引 + 2 次位异。
+# 期望值与 CRC32字节 逐字相同（渲染PNG.han 里有与 CRC32字节 的对照断言兜底）。
+函数 _png校验表()
+    _png表出 = []
+    _pngn = 0
+    当 _pngn < 256
+        _pngc = _pngn
+        _pngk = 0
+        当 _pngk < 8
+            如果 位与(_pngc, 1) 等于 1
+                _pngc = 位异(右移(_pngc, 1), 3988292384)
+            否则
+                _pngc = 右移(_pngc, 1)
+            _pngk = _pngk + 1
+        追加(_png表出, _pngc)
+        _pngn = _pngn + 1
+    返回 _png表出
+
+函数 _png校验和(数据)
+    _pngt = _png校验表()
+    _pngc = 4294967295
+    _pngi = 0
+    当 _pngi < 长度(数据)
+        _pngc = 位异(_pngt[位与(位异(_pngc, 数据[_pngi]), 255)], 右移(_pngc, 8))
+        _pngi = _pngi + 1
+    返回 位异(_pngc, 4294967295)
+
+# R16：块身改段级拼接（追加全部 是 C 侧一次搬完），CRC 只算一份 校材、不再逐元素逐位算
+函数 _png块(出, 型, 数据)
+    _png校材 = []
+    _pngi = 0
+    当 _pngi < 4
+        追加(_png校材, 码点(型, _pngi))
+        _pngi = _pngi + 1
+    追加全部(_png校材, 数据)
+    _png放32(出, 长度(数据))
+    追加全部(出, _png校材)
+    _png放32(出, _png校验和(_png校材))
+
+# 逐行原始数据：每行先 1 字节滤波类型 0，再 R,G,B
+函数 _png原始(图)
+    _png宽 = 图["宽"]
+    _png高 = 图["高"]
+    _png像 = 图["像素"]
+    如果 长度(_png像) < _png高
+        报错("PNG_写 的像素只有 " + 转文本(长度(_png像)) + " 行，需要 " + 转文本(_png高) + " 行")
+    _png出 = []
+    _pngy = 0
+    当 _pngy < _png高
+        _png行 = _png像[_pngy]
+        如果 类型名(_png行) 不等于 "列表"
+            报错("PNG_写 的像素第 " + 转文本(_pngy) + " 行需要列表，实际是 " + 类型名(_png行))
+        如果 长度(_png行) < _png宽
+            报错("PNG_写 的像素第 " + 转文本(_pngy) + " 行只有 " + 转文本(长度(_png行)) + " 个像素，需要 " + 转文本(_png宽))
+        追加(_png出, 0)
+        _pngx = 0
+        当 _pngx < _png宽
+            _pngp = _png行[_pngx]
+            _pngk = 0
+            当 _pngk < 3
+                _pngv = _pngp[_pngk]
+                如果 类型名(_pngv) 不等于 "整数" 或 _pngv < 0 或 _pngv > 255
+                    _png名 = "红"
+                    如果 _pngk 等于 1
+                        _png名 = "绿"
+                    如果 _pngk 等于 2
+                        _png名 = "蓝"
+                    报错("PNG_写 的像素 (" + 转文本(_pngx) + "," + 转文本(_pngy) + ") " + _png名 + "不是 0..255 的整数，实际是 " + 转文本(_pngv))
+                追加(_png出, _pngv)
+                _pngk = _pngk + 1
+            _pngx = _pngx + 1
+        _pngy = _pngy + 1
+    返回 _png出
+
+# R16：Adler-32 批量化——每 5552 字节取一次模（zlib 的 NMAX 做法）。
+# 上界：a ≤ 65520 + 5552×255 = 1 481 280，b ≤ 5552×1 481 280 ≈ 8.2e9，64 位整数不会溢
+函数 _png阿德勒(数据)
+    _pnga = 1
+    _pngb = 0
+    _png总 = 长度(数据)
+    _png起 = 0
+    当 _png起 < _png总
+        _png止 = _png起 + 5552
+        如果 _png止 > _png总
+            _png止 = _png总
+        当 _png起 < _png止
+            _pnga = _pnga + 数据[_png起]
+            _pngb = _pngb + _pnga
+            _png起 = _png起 + 1
+        _pnga = _pnga % 65521
+        _pngb = _pngb % 65521
+    返回 _pngb * 65536 + _pnga
+
+# zlib 流：0x78 0x01 + 若干存储块（每块 ≤ 65535）+ Adler-32
+# R16：块身按段拼接——LEN/NLEN 用位与+右移拆字节（不走十进制整除），
+# 数据段取片后 追加全部 一次搬完（原来逐字节 追加，320×240 要 3 分半）
+函数 _png流(原始)
+    _png出 = [120, 1]
+    _png总 = 长度(原始)
+    _png起 = 0
+    当 _png起 < _png总
+        _png长 = _png总 - _png起
+        如果 _png长 > 65535
+            _png长 = 65535
+        _png末 = 假
+        如果 _png起 + _png长 >= _png总
+            _png末 = 真
+        如果 _png末
+            追加(_png出, 1)
+        否则
+            追加(_png出, 0)
+        追加(_png出, 位与(_png长, 255))
+        追加(_png出, 位与(右移(_png长, 8), 255))
+        _png反 = 65535 - _png长
+        追加(_png出, 位与(_png反, 255))
+        追加(_png出, 位与(右移(_png反, 8), 255))
+        追加全部(_png出, 列表取片(原始, _png起, _png起 + _png长))
+        _png起 = _png起 + _png长
+    _png放32(_png出, _png阿德勒(原始))
+    返回 _png出
+
+函数 PNG_写(路径, 图)
+    如果 类型名(路径) 不等于 "文本"
+        报错("PNG_写 的路径 需要文本，实际是 " + 类型名(路径))
+    如果 类型名(图) 不等于 "字典"
+        报错("PNG_写 的图 需要字典，实际是 " + 类型名(图))
+    _png宽 = 图["宽"]
+    _png高 = 图["高"]
+    如果 类型名(_png宽) 不等于 "整数" 或 _png宽 < 1
+        报错("PNG_写 的宽必须 ≥ 1，实际是 " + 转文本(_png宽))
+    如果 类型名(_png高) 不等于 "整数" 或 _png高 < 1
+        报错("PNG_写 的高必须 ≥ 1，实际是 " + 转文本(_png高))
+    _png出 = [137, 80, 78, 71, 13, 10, 26, 10]
+    _png头 = []
+    _png放32(_png头, _png宽)
+    _png放32(_png头, _png高)
+    追加(_png头, 8)
+    追加(_png头, 2)
+    追加(_png头, 0)
+    追加(_png头, 0)
+    追加(_png头, 0)
+    _png块(_png出, "IHDR", _png头)
+    _png块(_png出, "IDAT", _png流(_png原始(图)))
+    _png块(_png出, "IEND", [])
+    写入字节(路径, _png出)
+    返回 空
+
+# ---- R41b `图像_读任一路径(路径)` → 按扩展名选解码器读图 ----
+# 对照实验要把「上一轮出的图」当输入再拼起来，扩展名一多就得各写一次分支，这里收成一个入口：
+#   · 扩展名**大小写不敏感**（.png/.PNG/.Png 都算 png，.bmp 同理）；
+#   · `.png` → `PNG_读`（按 PNG 库约定，调用方需已 引用 哈希、压缩）；
+#   · `.bmp` → `图像_读BMP`；
+#   · 其它扩展名、没有扩展名、空路径 → 报错，不猜格式、不退回 BMP。
+# 回图仍是图像库字典口径（{"宽","高","像素"}；RGBA 的 PNG 另带 "透明"）。
+函数 _png小写(文)
+    _pngl = ""
+    _pngi = 0
+    当 _pngi < 长度(文)
+        _pngc = 码点(文, _pngi)
+        如果 _pngc >= 65 且 _pngc <= 90
+            _pngl = _pngl + 字符(_pngc + 32)
+        否则
+            _pngl = _pngl + 子串(文, _pngi, 1)
+        _pngi = _pngi + 1
+    返回 _pngl
+
+函数 _png尾缀(文, 尾)
+    如果 长度(文) < 长度(尾)
+        返回 假
+    返回 子串(文, 长度(文) - 长度(尾), 长度(尾)) 等于 尾
+
+函数 图像_读任一路径(路径)
+    如果 类型(路径) 不等于 "文本"
+        报错("图像_读任一路径 的路径 需要文本，实际是 " + 类型(路径))
+    如果 长度(路径) 等于 0
+        报错("图像_读任一路径 的路径 不能是空串")
+    _png径 = _png小写(路径)
+    如果 _png尾缀(_png径, ".png")
+        返回 PNG_读(路径)
+    如果 _png尾缀(_png径, ".bmp")
+        返回 图像_读BMP(路径)
+    报错("图像_读任一路径 的路径 只认 .png 或 .bmp，实际是 " + 路径)

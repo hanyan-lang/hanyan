@@ -1,0 +1,78 @@
+# LSP 雏形验收（T30a）：报文分帧、头名大小写、长度校验、响应/诊断结构
+引用 "../../库/LSP.han"
+
+函数 核对(名称, 实际, 期望)
+    断言(实际 等于 期望, "{名称} 不一致：{实际} ≠ {期望}")
+
+函数 核对真(名称, 实际)
+    断言(实际 等于 真, "{名称} 应为真")
+
+说 "== 生成与解析往返 =="
+体 = JSON_生成({"jsonrpc": "2.0", "id": 1, "method": "initialize"})
+报文 = LSP_生成报文(体)
+核对("头行", 子串(报文, 0, 15), "Content-Length:")
+核对("含分隔", 包含(报文, "\r\n\r\n"), 真)
+解析 = LSP_解析报文(报文)
+核对("体还原", 解析["体"], 体)
+核对("头值", 解析["头"]["content-length"], 转文本(长度(体)))
+
+说 "== 多头部与大小写 =="
+多 = "Content-Type: application/vscode-jsonrpc\r\nContent-Length: 2\r\n\r\n{{}}"
+解析多 = LSP_解析报文(多)
+核对("类型头", 解析多["头"]["content-type"], "application/vscode-jsonrpc")
+核对("大写长度头", 解析多["头"]["content-length"], "2")
+核对("体", 解析多["体"], "{{}}")
+
+说 "== 只认 LF 的分隔 =="
+简 = "content-length: 2\n\n{{}}"
+核对("LF 分隔", LSP_解析报文(简)["体"], "{{}}")
+
+说 "== 报错 =="
+尝试
+    _坏 = LSP_解析报文("没有分隔")
+    断言(假, "应当报错")
+捕获 错
+    核对("缺空行", 错["信息"], "LSP 报文缺头体分隔的空行")
+尝试
+    _坏 = LSP_解析报文("Content-Type: x\r\n\r\n{{}}")
+    断言(假, "应当报错")
+捕获 错
+    核对("缺长度", 错["信息"], "LSP 报文缺 Content-Length")
+尝试
+    _坏 = LSP_解析报文("Content-Length: 5\r\n\r\n{{}}")
+    断言(假, "应当报错")
+捕获 错
+    核对("长度不符", 错["信息"], "LSP 体长度不符：声明 5，实际 2")
+尝试
+    _坏 = LSP_解析报文("Content-Length\r\n\r\n{{}}")
+    断言(假, "应当报错")
+捕获 错
+    核对("头行缺冒号", 错["信息"], "LSP 头行缺冒号：Content-Length")
+
+说 "== 响应结构 =="
+响应 = LSP_解析报文(LSP_生成报文(LSP_响应(7, {"甲": 1})))["体"]
+值 = JSON_解析(响应)
+核对("jsonrpc", 值["jsonrpc"], "2.0")
+核对("id", 值["id"], 7)
+核对("结果", 值["result"], {"甲": 1})
+
+初始化 = JSON_解析(LSP_解析报文(LSP_生成报文(LSP_初始化结果(1)))["体"])
+核对("能力键数", 长度(初始化["result"]["capabilities"]), 3)
+核对("同步方式", 初始化["result"]["capabilities"]["textDocumentSync"], 1)
+核对真("悬停", 初始化["result"]["capabilities"]["hoverProvider"])
+
+说 "== 错误与诊断 =="
+错误 = JSON_解析(LSP_解析报文(LSP_生成报文(LSP_错误(3, -32601, "没有这个方法")))["体"])
+核对("错误码", 错误["error"]["code"], -32601)
+核对("错误消息", 错误["error"]["message"], "没有这个方法")
+诊断文本 = LSP_解析报文(LSP_生成报文(LSP_诊断("file:///甲.han",
+     [LSP_诊断项(0, 0, 0, 3, "未定义的变量")])))["体"]
+诊断 = JSON_解析(诊断文本)
+核对("诊断方法", 诊断["method"], "textDocument/publishDiagnostics")
+核对("诊断 uri", 诊断["params"]["uri"], "file:///甲.han")
+核对("诊断数", 长度(诊断["params"]["diagnostics"]), 1)
+核对("诊断行", 诊断["params"]["diagnostics"][0]["range"]["start"]["line"], 0)
+核对("诊断消息", 诊断["params"]["diagnostics"][0]["message"], "未定义的变量")
+核对("诊断来源", 诊断["params"]["diagnostics"][0]["source"], "汉言")
+
+说 "LSP 雏形验收完成"

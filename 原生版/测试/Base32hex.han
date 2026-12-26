@@ -1,0 +1,31 @@
+# 原生版/测试/Base32hex.han —— RFC 4648 §7 base32hex 验收（T532）
+# 编码七条向量逐字取自 RFC 4648 §10；解码用同表反推。
+
+引用 "../../库/Base32hex.han"
+
+断言(Base32hex编码("") 等于 "", "空串")
+断言(Base32hex编码("f") 等于 "CO======", "f")
+断言(Base32hex编码("fo") 等于 "CPNG====", "fo")
+断言(Base32hex编码("foo") 等于 "CPNMU===", "foo")
+断言(Base32hex编码("foob") 等于 "CPNMUOG=", "foob")
+断言(Base32hex编码("fooba") 等于 "CPNMUOJ1", "fooba")
+断言(Base32hex编码("foobar") 等于 "CPNMUOJ1E8======", "foobar")
+断言(Base32hex解码("CPNMUOJ1E8======") 等于 "foobar", "解码 foobar")
+断言(Base32hex解码("CO======") 等于 "f", "解码 f")
+断言(转文本(长度(Base32hex编码字节(字节("foobar")))) 等于 "16", "编码 foobar 得 16 字符（含填充）")
+断言(Base32hex编码字节([0, 0, 0, 0, 0]) 等于 "00000000", "全零 5 字节")
+断言(Base32hex有效("CPNMUOJ1") 等于 真, "未补填充也有效")
+断言(Base32hex有效("CPNMU!J1") 等于 假, "字母表外字符判假")
+
+尝试
+    说 Base32hex解码("ABC")
+捕获 错
+    断言(错.信息 等于 "Base32hex解码 的长度 需要 8 的倍数，实际是 3 位", "长度报错")
+尝试
+    Base32hex编码(12)
+捕获 错
+    断言(错.信息 等于 "Base32hex编码 需要文本，实际是 整数", "实参类型报错")
+尝试
+    Base32hex解码("C!======")
+捕获 错
+    断言(错.信息 等于 "Base32hex解码 的第 2 位 不在字母表 0-9 A-V 内", "非字母表字符报错")

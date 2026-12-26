@@ -1,0 +1,62 @@
+# 原生版/测试/哈希家族.han —— 经典字符串哈希四连验收（T523）
+# 口径：输入按 UTF-8 字节计，32 位无符号环绕，返回值恒在 0..4294967295。
+#   DJB2      ：Bernstein 原版，h=5381，h = h*33 + c
+#   SDBM      ：sdbm(3) 的 h = c + h*65599
+#   ELF哈希   ：ELF 目标文件格式附录，h = (h<<4)+c，高 4 位右移 24 回灌后清零高 4 位
+#   Jenkins哈希：Bob Jenkins 1997 one-at-a-time，末尾三段混合
+# 外部锚点：DJB2("abc") = 0x0B885C8B = 193485963（公开流传的 djb2 校验值）。
+# 其余期望值由 CPython 位式独立实现现算，非照抄被测实现。
+
+# —— DJB2 ——
+断言(DJB2("") 等于 5381, "DJB2 空串")
+断言(DJB2("a") 等于 177670, "DJB2 a")
+断言(DJB2("ab") 等于 5863208, "DJB2 ab")
+断言(DJB2("abc") 等于 193485963, "DJB2 abc")
+断言(DJB2("foobar") 等于 4259602622, "DJB2 foobar")
+断言(DJB2("hello") 等于 261238937, "DJB2 hello")
+断言(DJB2("123456789") 等于 902675330, "DJB2 数字串")
+断言(DJB2("汉言") 等于 758351765, "DJB2 汉言")
+# —— SDBM ——
+断言(SDBM("") 等于 0, "SDBM 空串")
+断言(SDBM("a") 等于 97, "SDBM a")
+断言(SDBM("ab") 等于 6363201, "SDBM ab")
+断言(SDBM("abc") 等于 807794786, "SDBM abc")
+断言(SDBM("foobar") 等于 2789440269, "SDBM foobar")
+断言(SDBM("hello") 等于 684824882, "SDBM hello")
+断言(SDBM("123456789") 等于 1755344949, "SDBM 数字串")
+断言(SDBM("汉言") 等于 995687234, "SDBM 汉言")
+# —— ELF哈希 ——
+断言(ELF哈希("") 等于 0, "ELF哈希 空串")
+断言(ELF哈希("a") 等于 97, "ELF哈希 a")
+断言(ELF哈希("ab") 等于 1650, "ELF哈希 ab")
+断言(ELF哈希("abc") 等于 26499, "ELF哈希 abc")
+断言(ELF哈希("foobar") 等于 114710658, "ELF哈希 foobar")
+断言(ELF哈希("hello") 等于 7258927, "ELF哈希 hello")
+断言(ELF哈希("123456789") 等于 108572393, "ELF哈希 数字串")
+断言(ELF哈希("汉言") 等于 253395712, "ELF哈希 汉言")
+# —— Jenkins哈希 ——
+断言(Jenkins哈希("") 等于 0, "Jenkins哈希 空串")
+断言(Jenkins哈希("a") 等于 3392050242, "Jenkins哈希 a")
+断言(Jenkins哈希("ab") 等于 1172708952, "Jenkins哈希 ab")
+断言(Jenkins哈希("abc") 等于 3977453403, "Jenkins哈希 abc")
+断言(Jenkins哈希("foobar") 等于 4182965735, "Jenkins哈希 foobar")
+断言(Jenkins哈希("hello") 等于 3372029979, "Jenkins哈希 hello")
+断言(Jenkins哈希("123456789") 等于 3328923845, "Jenkins哈希 数字串")
+断言(Jenkins哈希("汉言") 等于 2733612446, "Jenkins哈希 汉言")
+# 非文本实参必须报「需要文本」而不是静默取值
+尝试
+    DJB2(真)
+捕获 错
+    说 错.信息
+尝试
+    SDBM(1.5)
+捕获 错
+    说 错.信息
+尝试
+    ELF哈希([1, 2])
+捕获 错
+    说 错.信息
+尝试
+    Jenkins哈希(空)
+捕获 错
+    说 错.信息

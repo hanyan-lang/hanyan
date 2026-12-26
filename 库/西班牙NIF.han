@@ -1,0 +1,98 @@
+# 库/西班牙NIF.han —— 西班牙个人税号 DNI/NIF（T473）
+# 口径（固定）：
+#   1) 个人 DNI/NIF = 8 位数字 + 1 个校验字母，写作 “12345678Z”。
+#   2) 校验字母：把 8 位数字当整数，对 23 取余，余数作下标查表
+#      “TRWAGMYFPDXBNJZSQVHLCKE”（余 0 → T，余 14 → Z）。
+#   3) 可核范例（公开通用示例 12345678Z）：12345678 mod 23 = 14 → Z，合法；
+#      00000000 → 余 0 → T。
+#   4) 本库只做个人 DNI/NIF 的算式校验：不覆盖 NIE（外国人号，X/Y/Z 开头 + 7 位）与
+#      CIF（企业号，另一套算法），也不查 Agencia Tributaria 登记状态。
+#   5) 本文件是库，不带 主()。
+
+函数 _nif_收壳(_nif_w)
+    _nif_t = ""
+    _nif_i = 0
+    当 _nif_i < 长度(_nif_w)
+        _nif_c = 子串(_nif_w, _nif_i, 1)
+        如果 _nif_c 不等于 " " 且 _nif_c 不等于 "-" 且 _nif_c 不等于 "."
+            _nif_t = _nif_t + _nif_c
+        _nif_i = _nif_i + 1
+    返回 _nif_t
+
+函数 _nif_大(_nif_w)
+    _nif_t = ""
+    _nif_i = 0
+    当 _nif_i < 长度(_nif_w)
+        _nif_n = 码点(_nif_w, _nif_i)
+        如果 _nif_n >= 97 且 _nif_n <= 122
+            _nif_t = _nif_t + 字符(_nif_n - 32)
+        否则
+            _nif_t = _nif_t + 子串(_nif_w, _nif_i, 1)
+        _nif_i = _nif_i + 1
+    返回 _nif_t
+
+函数 _nif_是数(_nif_c)
+    _nif_n = 码点(_nif_c, 0)
+    如果 _nif_n >= 48 且 _nif_n <= 57
+        返回 真
+    返回 假
+
+函数 _nif_是字(_nif_c)
+    _nif_n = 码点(_nif_c, 0)
+    如果 _nif_n >= 65 且 _nif_n <= 90
+        返回 真
+    返回 假
+
+函数 NIF_规范(_nif_w)
+    如果 类型(_nif_w) 不等于 "文本"
+        报错("NIF_规范 的 号码 需要文本，实际是 " + 类型(_nif_w))
+    返回 _nif_大(_nif_收壳(_nif_w))
+
+# 8 位数字 → 校验字母
+函数 NIF_校验字母(_nif_w)
+    如果 类型(_nif_w) 不等于 "文本"
+        报错("NIF_校验字母 的 号码 需要文本，实际是 " + 类型(_nif_w))
+    _nif_s = _nif_大(_nif_收壳(_nif_w))
+    如果 长度(_nif_s) 不等于 8
+        报错("NIF_校验字母 的 号码 需要 8 位，实际是 " + 转文本(长度(_nif_s)) + " 位")
+    _nif_i = 0
+    当 _nif_i < 8
+        如果 _nif_是数(子串(_nif_s, _nif_i, 1)) 等于 假
+            报错("NIF_校验字母 的第 " + 转文本(_nif_i + 1) + " 位 需要数字，实际是 “" + 子串(_nif_s, _nif_i, 1) + "”")
+        _nif_i = _nif_i + 1
+    _nif_表 = "TRWAGMYFPDXBNJZSQVHLCKE"
+    返回 子串(_nif_表, 转整数(_nif_s) % 23, 1)
+
+函数 _nif_验(_nif_w, _nif_名)
+    如果 类型(_nif_w) 不等于 "文本"
+        报错(_nif_名 + " 的 号码 需要文本，实际是 " + 类型(_nif_w))
+    _nif_s = _nif_大(_nif_收壳(_nif_w))
+    如果 长度(_nif_s) 不等于 9
+        报错(_nif_名 + " 的 号码 需要 9 位，实际是 " + 转文本(长度(_nif_s)) + " 位")
+    _nif_i = 0
+    当 _nif_i < 8
+        如果 _nif_是数(子串(_nif_s, _nif_i, 1)) 等于 假
+            报错(_nif_名 + " 的第 " + 转文本(_nif_i + 1) + " 位 需要数字，实际是 “" + 子串(_nif_s, _nif_i, 1) + "”")
+        _nif_i = _nif_i + 1
+    如果 _nif_是字(子串(_nif_s, 8, 1)) 等于 假
+        报错(_nif_名 + " 的 校验字母 需要字母，实际是 “" + 子串(_nif_s, 8, 1) + "”")
+    返回 _nif_s
+
+函数 NIF_校验(_nif_w)
+    _nif_s = _nif_验(_nif_w, "NIF_校验")
+    如果 子串(_nif_s, 8, 1) 不等于 NIF_校验字母(子串(_nif_s, 0, 8))
+        返回 假
+    返回 真
+
+# 结构错当“不合法”，不抛错
+函数 NIF_有效(_nif_w)
+    尝试
+        _nif_r = NIF_校验(_nif_w)
+        返回 _nif_r
+    捕获 _nif_错
+        返回 假
+
+# 8 位数字 → 补上校验字母
+函数 NIF_完整(_nif_w)
+    _nif_s = _nif_大(_nif_收壳(_nif_w))
+    返回 _nif_s + NIF_校验字母(_nif_s)

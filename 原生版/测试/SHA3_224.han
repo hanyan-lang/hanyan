@@ -1,0 +1,67 @@
+# 原生版/测试/SHA3_224.han —— SHA3-224 验收（期望由 CPython hashlib.sha3_224 现算，不来自被测实现）
+
+函数 查文本(名, 实, 期)
+    如果 实 等于 期
+        返回 0
+    报错("断言失败：" + 名 + " 期望 " + 期 + " 实际 " + 实)
+
+函数 查整(名, 实, 期)
+    如果 实 等于 期
+        返回 0
+    报错("断言失败：" + 名 + " 期望 " + 转文本(期) + " 实际 " + 转文本(实))
+
+函数 造长(n, 字)
+    文 = []
+    i = 0
+    当 i < n
+        追加(文, 字)
+        i = i + 1
+    返回 连接(文, "")
+
+
+查文本("", SHA3_224(""), "6b4e03423667dbb73b6e15454f0eb1abd4597f9a1b078e3f5b5a6bc7")
+查文本("abc", SHA3_224("abc"), "e642824c3f8cf24ad09234ee7d3c766fc9a3a5168d0c94ad73b46fdf")
+查文本("中文测试", SHA3_224("中文测试"), "1787a39c8ada04c58009d0b4f6da676ee505180d41ffc723a1454e20")
+查文本("The quick brown fox jumps over the lazy dog", SHA3_224("The quick brown fox jumps over the lazy dog"), "d15dadceaa4d5d7bb3b48f446421d542e08ad8887305e28d58335795")
+查文本("汉言", SHA3_224("汉言"), "92ae62809377ed9bed1ae4c343432d740d2a6fec58bcf013fa6947af")
+查文本("a", SHA3_224("a"), "9e86ff69557ca95f405f081269685b38e3a819b309ee942f482b6a8b")
+查文本("xxxxxxxxxxxxxxxxxxxxxxxxxxx", SHA3_224("xxxxxxxxxxxxxxxxxxxxxxxxxxx"), "09fc941739fb248fdd91615d12d4b1b7ddb1af2636f1b58b7ed414c5")
+查文本("yyyyyyyyyyyyyyyyyyyyyyyyyyyy", SHA3_224("yyyyyyyyyyyyyyyyyyyyyyyyyyyy"), "2945924a62a00c6ba5e6e3968022bd26fc320a52300d12106405aee2")
+查文本("汉言是一门中文编程语言", SHA3_224("汉言是一门中文编程语言"), "e9bb016c8e09d3591e316ad7e21f35078ba0a131778580a45f1ac1df")
+查文本("中文编程语言", SHA3_224("中文编程语言"), "6e32dd201248f86573f3432cce00f4a4d827b3b629c59b3c38b9bde7")
+查文本("0123456789", SHA3_224("0123456789"), "06aa5c957a256ce91b3db10862fb3b5bbc77f2b621a57dba88ad0167")
+查文本("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz", SHA3_224("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"), "4bf95d3cf3ddb718d9fbcf1df2bcc50c9040000d4c93f515a123e67e")
+查文本("!", SHA3_224("!"), "9c7295bd0fbfcbd37135049ee844df5d9121a73957a875081cfe6939")
+查文本("~", SHA3_224("~"), "dc49a0792f0bd1c51a19378ca32b0e8ba88d81bd45c3a30d224a2c5e")
+查文本(" ", SHA3_224(" "), "4cb5f87b01b38adc0e6f13f915668c2394cb1fb7a2795635b894dda1")
+查文本("漢語", SHA3_224("漢語"), "77b333c3efc7bed3af303102f6ab4c2ff12284a6e369f7702eceffad")
+查文本("входные данные", SHA3_224("входные данные"), "0733ff8df3a2a6714ea39232d9eafa49b155a9a5c02718587d10a828")
+查文本("长度143", SHA3_224(造长(143, "z")), "6104a2b2a96e34402cc720db2fbf5e042924638f0f4deb3af7834f34")
+查文本("长度144", SHA3_224(造长(144, "z")), "245fbecf07add76a301aef773f9dcd438895086a2887564299dce96c")
+查文本("长度145", SHA3_224(造长(145, "z")), "9a105eff229e01c8e0cbef104646fe61fadfaec2d3b76212e1527aaa")
+查文本("长度288", SHA3_224(造长(288, "z")), "a46cee68547399db9741a3cd93da062fefaf080d7191a832a6e4753e")
+查文本("长度289", SHA3_224(造长(289, "z")), "cca5960e438adf91e54f2f988a2eb9f4f83af6cac3e1a6f4b90e8fb0")
+查文本("长度1000", SHA3_224(造长(1000, "z")), "18ba28d7868ca761ae465d03c6fbbf5dba1457bed50645725264e494")
+查整("输出长度", 长度(SHA3_224("abc")), 56)
+查整("输出长度.空", 长度(SHA3_224("")), 56)
+查文本("openssl.empty", SHA3_224(""), "6b4e03423667dbb73b6e15454f0eb1abd4597f9a1b078e3f5b5a6bc7")
+查文本("openssl.abc", SHA3_224("abc"), "e642824c3f8cf24ad09234ee7d3c766fc9a3a5168d0c94ad73b46fdf")
+查文本("openssl.中文测试", SHA3_224("中文测试"), "1787a39c8ada04c58009d0b4f6da676ee505180d41ffc723a1454e20")
+查整("字节数", 长度(SHA3_224("abc")), 56)
+记号 = 0
+尝试
+    SHA3_224(1)
+捕获 错
+    如果 包含(错.信息, "SHA3_224 需要文本")
+        记号 = 1
+查整("err1", 记号, 1)
+记号 = 0
+尝试
+    SHA3_224([])
+捕获 错
+    如果 包含(错.信息, "SHA3_224 需要文本")
+        记号 = 2
+查整("err2", 记号, 2)
+
+说("全部通过：28 条断言 + 2 组报错")
+

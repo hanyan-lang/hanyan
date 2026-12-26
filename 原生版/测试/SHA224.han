@@ -1,0 +1,87 @@
+# 原生版/测试/SHA224.han —— SHA224 验收（期望由 CPython hashlib/hmac 现算，不来自被测实现）
+
+函数 查文本(名, 实, 期)
+    如果 实 等于 期
+        返回 0
+    报错("断言失败：" + 名 + " 期望 " + 期 + " 实际 " + 实)
+
+函数 造长(n)
+    文 = []
+    i = 0
+    当 i < n
+        追加(文, "a")
+        i = i + 1
+    返回 连接(文, "")
+
+查文本("SHA224.空.长", 转文本(长度(SHA224(""))), "56")
+查文本("SHA224.空.值", SHA224(""), "d14a028c2a3a2bc9476102bb288234c415a2b01f828ea62ac5b3e42f")
+查文本("SHA224.abc.长", 转文本(长度(SHA224("abc"))), "56")
+查文本("SHA224.abc.值", SHA224("abc"), "23097d223405d8228642a477bda255b32aadbce4bda0b3f7e36c9da7")
+查文本("SHA224.汉.长", 转文本(长度(SHA224("汉言"))), "56")
+查文本("SHA224.汉.值", SHA224("汉言"), "f0799bdf3ae1871ef27351f6f15de29937b5b1ff05f9ad1c18163b10")
+查文本("SHA224.混合.长", 转文本(长度(SHA224("汉言hanyan 2026"))), "56")
+查文本("SHA224.混合.值", SHA224("汉言hanyan 2026"), "33f98f20367bd498c26fa3603a502fd27e8b230a0028dfcbec4d0d26")
+查文本("SHA224.a55.长", 转文本(长度(SHA224("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"))), "56")
+查文本("SHA224.a55.值", SHA224("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "fb0bd626a70c28541dfa781bb5cc4d7d7f56622a58f01a0b1ddd646f")
+查文本("SHA224.a56.长", 转文本(长度(SHA224("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"))), "56")
+查文本("SHA224.a56.值", SHA224("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "d40854fc9caf172067136f2e29e1380b14626bf6f0dd06779f820dcd")
+查文本("SHA224.a119.长", 转文本(长度(SHA224("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"))), "56")
+查文本("SHA224.a119.值", SHA224("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "e000e6709d26667b631faa7fc1bd404eb4774003c5fb4f51a0184875")
+查文本("SHA224.a120.长", 转文本(长度(SHA224("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"))), "56")
+查文本("SHA224.a120.值", SHA224("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "66924e30a9929327e7a6cf03747397226ed2efc180ebe3dea7132a79")
+查文本("SHA224.a1000.长", 转文本(长度(SHA224("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"))), "56")
+查文本("SHA224.a1000.值", SHA224("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"), "4e8f0ce90b64661a2b5e84be6d93a7d9b76871062f1814433d04a03d")
+查文本("SHA224.消息50.长", 转文本(长度(SHA224("消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息"))), "56")
+查文本("SHA224.消息50.值", SHA224("消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息消息"), "aa47f47037c80f4d65ebe347699bb9cc9f1c11041d8590384d70b2c6")
+查文本("SHA224.键键.值", HMAC_SHA224("键", "汉言消息"), "646ae8aaf839ce1fd362caaa923f242593210a149b638371e167346e")
+查文本("SHA224.键a1.值", HMAC_SHA224("a", "汉言消息"), "df01ffe80f6b52cc11671b00f686c749b00acf9f88eafb45ec4823d8")
+查文本("SHA224.键a63.值", HMAC_SHA224("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "汉言消息"), "88fc48bf813bba183c5c7e9bb0117f9f920ee99d61451ef01b2cc3fc")
+查文本("SHA224.键a64.值", HMAC_SHA224("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "汉言消息"), "ca0773d6d48ce20213663699d51abaf05d268f3f5162037200b0c95a")
+查文本("SHA224.键a65.值", HMAC_SHA224("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "汉言消息"), "b83dbcedb469d356275a848382b684151081732cad07641408e638f4")
+查文本("SHA224.键a128.值", HMAC_SHA224("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "汉言消息"), "072afd9487891db255db47a14a6587a3501d514e2944fd943a038963")
+查文本("SHA224.消消息.值", HMAC_SHA224("键", "消息"), "78191b222c38130cb875d5973a5f6bdc7aba0961941044e2d4f92764")
+查文本("SHA224.消abc.值", HMAC_SHA224("键", "abc"), "49bc3f8678d86cbc2493acc63d92f480152ea740fcbd80582cec2db6")
+查文本("SHA224.消空.值", HMAC_SHA224("键", ""), "675151b53f5b493ac41825e121596d8feaa67f85dfb8bcd6c0fdce23")
+查文本("SHA224.消长9.值", HMAC_SHA224("键", "abcdefghi"), "4c351ac69486ba8a24c815256cc2932264bcb9a170ae255b847df3dc")
+
+# 用 造长 复用长文本，验证「同内容不同构造方式」结果一致
+查文本("SHA224.造长.值", SHA224(造长(1000)), "4e8f0ce90b64661a2b5e84be6d93a7d9b76871062f1814433d04a03d")
+
+# 参数校验（解释器与原生文案都要一致）
+记号 = 0
+尝试
+    SHA224(1)
+捕获 错
+    如果 包含(错.信息, "SHA224 需要文本")
+        记号 = 1
+查文本("err1", 转文本(记号), "1")
+记号 = 0
+尝试
+    SHA224([1, 2])
+捕获 错
+    如果 包含(错.信息, "SHA224 需要文本")
+        记号 = 2
+查文本("err2", 转文本(记号), "2")
+记号 = 0
+尝试
+    SHA224(真)
+捕获 错
+    如果 包含(错.信息, "SHA224 需要文本")
+        记号 = 3
+查文本("err3", 转文本(记号), "3")
+记号 = 0
+尝试
+    HMAC_SHA224(1, "消息")
+捕获 错
+    如果 包含(错.信息, "HMAC_SHA224 的 键 需要文本")
+        记号 = 4
+查文本("err4", 转文本(记号), "4")
+记号 = 0
+尝试
+    HMAC_SHA224("键", 2)
+捕获 错
+    如果 包含(错.信息, "HMAC_SHA224 的 消息 需要文本")
+        记号 = 5
+查文本("err5", 转文本(记号), "5")
+
+说("全部通过：31 条断言 + 5 组报错")

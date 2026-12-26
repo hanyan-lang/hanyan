@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>汉言文档</title>
+<style>
+body{margin:0;padding:0;background:#fbfbfa;color:#1b1b1b;font:16px/1.78 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+.bar{position:sticky;top:0;z-index:9;display:flex;flex-wrap:wrap;gap:14px;align-items:baseline;padding:12px 24px;background:rgba(251,251,250,.94);border-bottom:1px solid #e6e6e2;font-size:14px;backdrop-filter:blur(6px)}
+.bar a{color:#1b1b1b;text-decoration:none;border-bottom:1px solid #cfcfca}
+.bar a:hover{border-color:#1b1b1b}
+.bar .now{color:#8a8a8a}
+.bar .sp{flex:1}
+main{max-width:820px;margin:0 auto;padding:40px 24px 96px}
+h1{font-size:30px;font-weight:600;line-height:1.35;margin:0 0 22px}
+h2{font-size:22px;font-weight:600;margin:38px 0 12px;padding-bottom:6px;border-bottom:1px solid #ecece8}
+h3{font-size:18px;font-weight:600;margin:28px 0 10px}
+h4,h5,h6{font-size:16px;font-weight:600;margin:22px 0 8px;color:#333}
+p{margin:0 0 14px}
+ul,ol{margin:0 0 14px;padding-left:26px}
+li{margin:0 0 5px}
+li>ul,li>ol{margin:5px 0 5px}
+code{font-family:ui-monospace,Consolas,monospace;background:#f0f0ec;padding:1px 5px;border-radius:3px;font-size:13.5px}
+pre{margin:0 0 18px;padding:14px 16px;background:#f4f4f0;border:1px solid #e8e8e2;border-radius:6px;overflow-x:auto;line-height:1.6}
+pre code{background:none;padding:0;font-size:13px;white-space:pre}
+blockquote{margin:0 0 16px;padding:2px 0 2px 16px;border-left:3px solid #d8d8d2;color:#555}
+blockquote p:last-child{margin-bottom:0}
+.tw{overflow-x:auto;margin:0 0 20px;border:1px solid #e8e8e2;border-radius:6px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 12px;border-bottom:1px solid #ecece8;text-align:left;vertical-align:top}
+th{background:#f4f4f0;font-weight:600;white-space:nowrap}
+tr:last-child td{border-bottom:none}
+hr{border:none;border-top:1px solid #e6e6e2;margin:26px 0}
+a{color:#1b5fa8}
+.msg{color:#8a8a8a;padding:40px 0}
+@media (max-width:620px){main{padding:26px 16px 80px}h1{font-size:24px}h2{font-size:19px}}
+</style>
+</head>
+<body>
+<div class="bar">
+  <a href="index.html">← 汉言首页</a>
+  <span class="now" id="now"></span>
+  <span class="sp"></span>
+  <a id="raw" href="#">.md 原文</a>
+  <a href="#" id="top">回到顶部</a>
+</div>
+<main id="main"><p class="msg">正在读取文档……</p></main>
+<script>
+(function(){
+  var 转义 = function(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");};
+
+  /* 行内：先摘出代码段与链接，避免后续规则把它们改坏 */
+  function 行内(s){
+    var 片 = [], n = 0;
+    s = s.replace(/`([^`]*)`/g, function(m,c){ 片.push('<code>' + 转义(c) + '</code>'); return '\u0000' + (n++) + '\u0000'; });
+    s = 转义(s);
+    s = s.replace(/\[([^\]]*)\]\(([^)\s]+)\)/g, function(m,t,u){
+      片.push('<a href="' + u + '" rel="noopener noreferrer">' + t + '</a>'); return '\u0000' + (n++) + '\u0000';
+    });
+    s = s.replace(/https?:\/\/[^\s<>\u0000]+/g, function(u){ return '<a href="' + u + '" rel="noopener noreferrer">' + u + '</a>'; });
+    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+    s = s.replace(/\u0000(\d+)\u0000/g, function(m,i){ return 片[+i]; });
+    return s;
+  }
+
+  function 切格(行){
+    var 出 = [], 缓 = '';
+    for(var i = 0; i < 行.length; i++){
+      var c = 行[i];
+      if(c === '\\' && 行[i+1] === '|'){ 缓 += '|'; i++; continue; }
+      if(c === '|'){ 出.push(缓); 缓 = ''; continue; }
+      缓 += c;
+    }
+    出.push(缓);
+    if(出.length && 出[0].trim() === '') 出.shift();
+    if(出.length && 出[出.length-1].trim() === '') 出.pop();
+    return 出;
+  }
+
+  function 是分隔行(行){
+    var t = 行.trim();
+    if(t.indexOf('|') < 0 && t.indexOf('-') < 0) return false;
+    return /^\|?[\s:-]*-[\s:|-]*\|?$/.test(t) && t.indexOf('-') >= 0;
+  }
+
+  function 渲染(源){
+    var 行们 = 源.replace(/\r\n?/g, '\n').split('\n');
+    var 出 = [], i = 0, 段 = [];
+
+    function 收段(){
+      if(段.length){ 出.push('<p>' + 行内(段.join('\n').trim()) .replace(/\n/g, '<br>') + '</p>'); 段 = []; }
+    }
+
+    while(i < 行们.length){
+      var 行 = 行们[i];
+
+      /* 围栏代码 */
+      var f = 行.match(/^\s*```(.*)$/);
+      if(f){
+        收段();
+        var 语 = f[1].trim(), 码 = [];
+        i++;
+        while(i < 行们.length && !/^\s*```\s*$/.test(行们[i])){ 码.push(行们[i]); i++; }
+        i++;
+        出.push('<pre><code' + (语 ? ' class="lang-' + 转义(语) + '"' : '') + '>' + 转义(码.join('\n')) + '</code></pre>');
+        continue;
+      }
+
+      if(!行.trim()){ 收段(); i++; continue; }
+
+      /* 表格 */
+      if(行.indexOf('|') >= 0 && i + 1 < 行们.length && 是分隔行(行们[i+1])){
+        收段();
+        var 头 = 切格(行), 对 = 切格(行们[i+1]).map(function(c){
+          var t = c.trim();
+          if(/^:-+:$/.test(t)) return 'center';
+          if(/^:-+$/.test(t)) return 'left';
+          if(/^-+:$/.test(t)) return 'right';
+          return '';
+        });
+        i += 2;
+        var 体 = [];
+        while(i < 行们.length && 行们[i].indexOf('|') >= 0 && 行们[i].trim() !== ''){
+          体.push(切格(行们[i])); i++;
+        }
+        var h = '<div class="tw"><table><thead><tr>';
+        头.forEach(function(c, k){ h += '<th' + (对[k] ? ' style="text-align:' + 对[k] + '"' : '') + '>' + 行内(c.trim()) + '</th>'; });
+        h += '</tr></thead><tbody>';
+        体.forEach(function(格){
+          h += '<tr>';
+          头.forEach(function(_, k){
+            h += '<td' + (对[k] ? ' style="text-align:' + 对[k] + '"' : '') + '>' + 行内((格[k] || '').trim()) + '</td>';
+          });
+          h += '</tr>';
+        });
+        h += '</tbody></table></div>';
+        出.push(h);
+        continue;
+      }
+
+      /* 无表头的表格块：仓库里有些表被说明文字截断，后半段只剩数据行，
+         GFM 会把它们当段落（整段竖线很难看），这里按无表头表格渲染。 */
+      if(/^\s*\|.*\|\s*$/.test(行) && i + 1 < 行们.length && /^\s*\|.*\|\s*$/.test(行们[i+1])){
+        收段();
+        var 块 = [];
+        while(i < 行们.length && /^\s*\|.*\|\s*$/.test(行们[i])){ 块.push(切格(行们[i])); i++; }
+        var 列 = 0;
+        块.forEach(function(r){ if(r.length > 列) 列 = r.length; });
+        var h2 = '<div class="tw"><table><tbody>';
+        块.forEach(function(格){
+          if(格.length === 1 && /^[\s:-]+$/.test(格[0])) return;
+          h2 += '<tr>';
+          for(var k = 0; k < 列; k++){ h2 += '<td>' + 行内((格[k] || '').trim()) + '</td>'; }
+          h2 += '</tr>';
+        });
+        h2 += '</tbody></table></div>';
+        出.push(h2);
+        continue;
+      }
+
+      /* 标题 */
+      var hd = 行.match(/^(#{1,6})\s+(.*)$/);
+      if(hd){ 收段(); var 级 = hd[1].length; 出.push('<h' + 级 + '>' + 行内(hd[2].trim()) + '</h' + 级 + '>'); i++; continue; }
+
+      /* 分隔线 */
+      if(/^\s*([-*_])\1{2,}\s*$/.test(行)){ 收段(); 出.push('<hr>'); i++; continue; }
+
+      /* 引用 */
+      if(/^\s*>/.test(行)){
+        收段();
+        var 引 = [];
+        while(i < 行们.length && /^\s*>/.test(行们[i])){ 引.push(行们[i].replace(/^\s*>\s?/, '')); i++; }
+        出.push('<blockquote><p>' + 行内(引.join('\n')).replace(/\n/g, '<br>') + '</p></blockquote>');
+        continue;
+      }
+
+      /* 列表：按缩进分层 */
+      var li = 行.match(/^(\s*)([-*+]|\d+\.)\s+(.*)$/);
+      if(li){
+        收段();
+        var 序 = /\d+\./.test(li[2]);
+        var 栈 = [{ 缩: li[1].length, 序: 序 }];
+        出.push(序 ? '<ol>' : '<ul>');
+        出.push('<li>' + 行内(li[3].trim()) + '</li>');
+        i++;
+        while(i < 行们.length){
+          var 次 = 行们[i].match(/^(\s*)([-*+]|\d+\.)\s+(.*)$/);
+          if(次){
+            var 缩 = 次[1].length, 次序 = /\d+\./.test(次[2]);
+            while(缩 < 栈[栈.length-1].缩){ 出.push(栈.pop().序 ? '</ol>' : '</ul>'); }
+            if(缩 > 栈[栈.length-1].缩){
+              出.push(次序 ? '<ol>' : '<ul>'); 栈.push({ 缩: 缩, 序: 次序 });
+            } else if(次序 !== 栈[栈.length-1].序){
+              出.push(栈.pop().序 ? '</ol>' : '</ul>');
+              出.push(次序 ? '<ol>' : '<ul>'); 栈.push({ 缩: 缩, 序: 次序 });
+            }
+            出.push('<li>' + 行内(次[3].trim()) + '</li>');
+            i++; continue;
+          }
+          /* 缩进续行并入上一项 */
+          if(/^\s{2,}\S/.test(行们[i]) && 行们[i].trim()){
+            出[出.length-1] = 出[出.length-1].replace(/<\/li>$/, '<br>' + 行内(行们[i].trim()) + '</li>');
+            i++; continue;
+          }
+          break;
+        }
+        while(栈.length){ 出.push(栈.pop().序 ? '</ol>' : '</ul>'); }
+        continue;
+      }
+
+      /* 普通段落 */
+      段.push(行);
+      i++;
+    }
+    收段();
+    return 出.join('\n');
+  }
+
+  var 参 = new URLSearchParams(location.search);
+  var 文 = 参.get('f') || '文档/索引.md';
+  var 名 = decodeURIComponent(文.split('/').pop() || 文);
+
+  document.getElementById('now').textContent = 名;
+  document.getElementById('raw').setAttribute('href', 文);
+  document.getElementById('top').setAttribute('href', '#');
+  document.title = 名 + ' · 汉言';
+
+  fetch(文, { cache: 'no-cache' })
+    .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+    .then(function(文源){
+      var html = 渲染(文源);
+      document.getElementById('main').innerHTML = html;
+      var h1 = document.querySelector('#main h1');
+      if(h1) document.title = h1.textContent.trim() + ' · 汉言';
+    })
+    .catch(function(e){
+      document.getElementById('main').innerHTML = '<p class="msg">读取失败：' + 转义(e.message) + '。可以直接打开 <a href="' + 转义(文) + '">.md 原文</a>。</p>';
+    });
+})();
+</script>
+</body>
+</html>
