@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>2048 · 汉言规则驱动</title>
+<style>
+  :root{
+    --bg:#141821; --panel:#1d2430; --cell:#2a3342; --cell-empty:#232b39;
+    --ink:#e9eef7; --dim:#8b98ad; --accent:#7ad3a5;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0; background:radial-gradient(1200px 600px at 50% -10%, #1c2634 0%, var(--bg) 60%);
+    color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    display:flex; align-items:center; justify-content:center; min-height:100%;
+  }
+  .wrap{width:min(92vw, 420px); padding:18px 0 26px}
+  header{display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin-bottom:14px}
+  h1{margin:0; font-size:32px; letter-spacing:1px; font-weight:800}
+  h1 span{color:var(--accent)}
+  .scores{display:flex; gap:8px}
+  .box{background:var(--panel); border-radius:10px; padding:8px 12px; min-width:78px; text-align:center; border:1px solid rgba(255,255,255,.06)}
+  .box b{display:block; font-size:11px; color:var(--dim); font-weight:600; letter-spacing:1px}
+  .box strong{display:block; font-size:20px; margin-top:2px; font-variant-numeric:tabular-nums}
+  .board{
+    position:relative; width:100%; aspect-ratio:1/1; background:var(--panel);
+    border-radius:14px; padding:10px; display:grid; grid-template-columns:repeat(4,1fr); gap:10px;
+    border:1px solid rgba(255,255,255,.06); touch-action:none;
+  }
+  .cell{
+    position:relative; border-radius:9px; background:var(--cell-empty);
+    display:flex; align-items:center; justify-content:center;
+    font-weight:800; font-variant-numeric:tabular-nums; user-select:none;
+    transition:background .12s ease, color .12s ease;
+  }
+  .cell .n{font-size:clamp(18px, 7.2vw, 34px); line-height:1}
+  .cell[data-v="128"] .n,.cell[data-v="256"] .n,.cell[data-v="512"] .n{font-size:clamp(16px,6.2vw,30px)}
+  .cell[data-v="1024"] .n,.cell[data-v="2048"] .n,.cell[data-v="4096"] .n,.cell[data-v="8192"] .n{font-size:clamp(14px,5.2vw,26px)}
+  .overlay{
+    position:absolute; inset:0; border-radius:14px; display:none; flex-direction:column; gap:10px;
+    align-items:center; justify-content:center; background:rgba(12,16,22,.82); backdrop-filter:blur(2px);
+  }
+  .overlay.show{display:flex}
+  .overlay p{margin:0; font-size:18px; font-weight:700}
+  .overlay small{color:var(--dim)}
+  .row{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:14px}
+  button{
+    appearance:none; border:0; cursor:pointer; font:inherit; font-weight:700;
+    background:var(--accent); color:#0d1a14; padding:11px 18px; border-radius:10px;
+  }
+  button:active{transform:translateY(1px)}
+  .hint{color:var(--dim); font-size:12px; line-height:1.6}
+  .check{
+    margin-top:14px; padding:10px 12px; border-radius:10px; background:#0f1620;
+    border:1px solid rgba(255,255,255,.06); font-size:12px; color:var(--dim); line-height:1.7;
+  }
+  .check b{color:var(--accent)}
+  .check.bad b{color:#ff8a80}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; color:#cfe0f5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>20<span>48</span></h1>
+    <div class="scores">
+      <div class="box"><b>分数</b><strong id="score">0</strong></div>
+      <div class="box"><b>最高</b><strong id="best">0</strong></div>
+    </div>
+  </header>
+
+  <div class="board" id="board">
+    <div class="overlay" id="overlay">
+      <p id="over-title">这局结束了</p>
+      <small id="over-sub">按「新开一局」继续</small>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="hint">方向键 / WASD 移动<br>手机可直接在棋盘上滑动</div>
+    <button id="new">新开一局</button>
+  </div>
+
+  <div class="check" id="check">规则对拍：等待自检…</div>
+</div>
+
+<script id="vec" type="application/json">[{"seed":1,"dir":"左下右上左下右上左下右上左下右上左下右上左下右上","moves":24,"score":148,"grid":[0,4,2,2,0,2,32,8,0,0,0,2,0,0,0,0]},{"seed":2,"dir":"左下右上左下右上左下右上左下右上左下右上左下右上","moves":24,"score":116,"grid":[4,16,4,4,0,0,16,8,0,0,0,2,2,0,0,0]},{"seed":3,"dir":"左下右上左下右上左下右上左下右上左下右上左下右上","moves":24,"score":92,"grid":[2,8,2,2,2,0,4,4,0,0,16,8,0,0,0,4]},{"seed":4,"dir":"左下右上左下右上左下右上左下右上左下右上左下右上","moves":23,"score":148,"grid":[4,4,32,8,0,0,8,4,0,0,0,2,0,0,0,0]},{"seed":5,"dir":"左下右上左下右上左下右上左下右上左下右上左下右上","moves":24,"score":100,"grid":[2,2,8,8,0,0,16,2,0,0,2,8,0,0,0,4]},{"seed":6,"dir":"左下右上左下右上左下右上左下右上左下右上左下右上","moves":24,"score":160,"grid":[2,2,2,2,0,32,2,16,0,0,0,4,0,0,0,0]},{"seed":7,"dir":"左下右上左下右上左下右上左下右上左下右上左下右上","moves":24,"score":92,"grid":[0,2,4,2,0,8,8,4,2,16,0,2,0,0,0,4]},{"seed":8,"dir":"左下右上左下右上左下右上左下右上左下右上左下右上","moves":24,"score":160,"grid":[2,2,32,2,0,0,0,4,0,0,0,16,0,0,2,4]},{"seed":9,"dir":"左下右上左下右上左下右上左下右上左下右上左下右上","moves":24,"score":116,"grid":[0,16,2,2,0,0,16,8,0,0,4,2,0,0,2,0]},{"seed":10,"dir":"左下右上左下右上左下右上左下右上左下右上左下右上","moves":24,"score":144,"grid":[0,2,8,4,0,4,32,4,0,0,0,2,0,4,0,0]},{"seed":11,"dir":"左下右上左下右上左下右上左下右上左下右上左下右上","moves":24,"score":92,"grid":[2,8,4,4,4,2,16,8,0,0,0,2,0,2,0,0]},{"seed":12,"dir":"左下右上左下右上左下右上左下右上左下右上左下右上","moves":24,"score":140,"grid":[0,8,2,4,0,2,32,4,0,2,4,4,0,0,0,0]},{"seed":13,"dir":"左下右上左下右上左下右上左下右上左下右上左下右上","moves":24,"score":100,"grid":[2,2,16,2,0,8,8,8,0,2,0,4,0,0,0,0]},{"seed":14,"dir":"左下右上左下右上左下右上左下右上左下右上左下右上","moves":24,"score":144,"grid":[4,4,8,4,0,0,32,4,2,0,0,4,0,0,0,0]},{"seed":15,"dir":"左下右上左下右上左下右上左下右上左下右上左下右上","moves":24,"score":140,"grid":[2,2,32,4,0,2,4,4,0,0,0,2,0,0,0,0]},{"seed":16,"dir":"左下右上左下右上左下右上左下右上左下右上左下右上","moves":24,"score":152,"grid":[0,2,8,2,0,0,8,32,0,0,0,4,0,0,0,4]},{"seed":17,"dir":"左下右上左下右上左下右上左下右上左下右上左下右上","moves":24,"score":92,"grid":[4,4,2,2,2,8,16,8,0,0,2,4,0,0,0,0]},{"seed":18,"dir":"左下右上左下右上左下右上左下右上左下右上左下右上","moves":24,"score":144,"grid":[2,2,4,8,0,2,32,2,0,0,0,8,0,0,0,2]},{"seed":19,"dir":"左下右上左下右上左下右上左下右上左下右上左下右上","moves":24,"score":152,"grid":[2,32,4,4,8,0,0,0,2,0,0,0,0,0,0,0]},{"seed":20,"dir":"左下右上左下右上左下右上左下右上左下右上左下右上","moves":24,"score":112,"grid":[2,4,4,2,0,0,16,8,0,2,0,16,0,0,0,2]}]</script>
+<script>
+/* ===== 2048 规则：汉言 库/游戏2048.han 的移植 =====
+   随机是同一套线性同余：种 = (种 * 1103515245 + 12345) % 2^31。
+   JS 的 Number 只有 53 位，乘法用 Math.imul 取低 32 位再 & 0x7FFFFFFF，
+   等价于对 2^31 取模（2^31 整除 2^32），所以逐位结果与汉言一致。 */
+var VEC = JSON.parse(document.getElementById('vec').textContent);
+
+function rnd(st, mod){
+  st.seed = (Math.imul(st.seed, 1103515245) + 12345) & 0x7FFFFFFF;
+  return st.seed % mod;
+}
+
+function emptyGrid(){
+  return [[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]];
+}
+
+function place(st){
+  var spots = [];
+  for(var i=0;i<4;i++){
+    for(var j=0;j<4;j++){
+      if(st.grid[i][j] === 0) spots.push([i,j]);
+    }
+  }
+  if(spots.length === 0) return false;
+  var p = spots[rnd(st, spots.length)];
+  var v = rnd(st, 10) === 0 ? 4 : 2;
+  st.grid[p[0]][p[1]] = v;
+  return true;
+}
+
+function newGame(seed){
+  var st = {grid: emptyGrid(), score: 0, seed: seed, moves: 0};
+  place(st);
+  place(st);
+  return st;
+}
+
+function slide(line){
+  var comp = [];
+  for(var i=0;i<line.length;i++) if(line[i] !== 0) comp.push(line[i]);
+  var out = [], score = 0, k = 0;
+  while(k < comp.length){
+    if(k + 1 < comp.length && comp[k] === comp[k+1]){
+      out.push(comp[k] * 2);
+      score += comp[k] * 2;
+      k += 2;
+    }else{
+      out.push(comp[k]);
+      k += 1;
+    }
+  }
+  while(out.length < 4) out.push(0);
+  return [out, score];
+}
+
+function lineOf(grid, idx, dir){
+  var line = [], j;
+  if(dir === '左') return grid[idx].slice();
+  if(dir === '右'){
+    for(j=3;j>=0;j--) line.push(grid[idx][j]);
+    return line;
+  }
+  if(dir === '上'){
+    for(j=0;j<4;j++) line.push(grid[j][idx]);
+    return line;
+  }
+  for(j=0;j<4;j++) line.push(grid[3-j][idx]);
+  return line;
+}
+
+function writeLine(grid, idx, dir, line){
+  var moved = false, j, row;
+  if(dir === '左' || dir === '右'){
+    row = grid[idx];
+    if(dir === '左'){
+      for(j=0;j<4;j++){ if(row[j] !== line[j]) moved = true; row[j] = line[j]; }
+    }else{
+      for(j=3;j>=0;j--){ if(row[j] !== line[3-j]) moved = true; row[j] = line[3-j]; }
+    }
+    return moved;
+  }
+  if(dir === '上'){
+    for(j=0;j<4;j++){
+      row = grid[j];
+      if(row[idx] !== line[j]) moved = true;
+      row[idx] = line[j];
+    }
+    return moved;
+  }
+  for(j=3;j>=0;j--){
+    row = grid[j];
+    if(row[idx] !== line[3-j]) moved = true;
+    row[idx] = line[3-j];
+  }
+  return moved;
+}
+
+function move(st, dir){
+  if(dir !== '上' && dir !== '下' && dir !== '左' && dir !== '右') return false;
+  var moved = false, total = 0, k, ln, sl, row;
+  for(k=0;k<4;k++){
+    ln = lineOf(st.grid, k, dir);
+    sl = slide(ln);
+    total += sl[1];
+    if(writeLine(st.grid, k, dir, sl[0])) moved = true;
+  }
+  if(moved){
+    st.score += total;
+    st.moves += 1;
+    place(st);
+  }
+  return moved;
+}
+
+function canMove(grid){
+  for(var i=0;i<4;i++){
+    for(var j=0;j<4;j++){
+      if(grid[i][j] === 0) return true;
+      if(j+1<4 && grid[i][j] === grid[i][j+1]) return true;
+      if(i+1<4 && grid[i][j] === grid[i+1][j]) return true;
+    }
+  }
+  return false;
+}
+
+/* ===== 页面渲染 ===== */
+var COLORS = {
+  0:   ['#232b39', '#8b98ad'],
+  2:   ['#eee4da', '#4a4238'],
+  4:   ['#ede0c8', '#4a4238'],
+  8:   ['#f2b179', '#ffffff'],
+  16:  ['#f59563', '#ffffff'],
+  32:  ['#f67c5f', '#ffffff'],
+  64:  ['#f65e3b', '#ffffff'],
+  128: ['#edcf72', '#ffffff'],
+  256: ['#edcc61', '#ffffff'],
+  512: ['#edc850', '#ffffff'],
+  1024:['#edc53f', '#ffffff'],
+  2048:['#edc22e', '#ffffff']
+};
+
+var st = newGame((Date.now() >>> 0) % 2147483647);
+var best = 0;
+try { best = parseInt(localStorage.getItem('hanyan2048best') || '0', 10) || 0; } catch(e){ best = 0; }
+
+var board = document.getElementById('board');
+var overlay = document.getElementById('overlay');
+var scoreEl = document.getElementById('score');
+var bestEl = document.getElementById('best');
+
+for(var ci=0; ci<16; ci++){
+  var d = document.createElement('div');
+  d.className = 'cell';
+  d.id = 'c' + ci;
+  board.insertBefore(d, overlay);
+}
+
+function paint(){
+  for(var i=0;i<4;i++){
+    for(var j=0;j<4;j++){
+      var v = st.grid[i][j];
+      var el = document.getElementById('c' + (i*4+j));
+      var pair = COLORS[v] || ['#3c3a32', '#ffffff'];
+      el.style.background = pair[0];
+      el.style.color = pair[1];
+      el.dataset.v = String(v);
+      el.innerHTML = v === 0 ? '' : '<span class="n">' + v + '</span>';
+    }
+  }
+  scoreEl.textContent = String(st.score);
+  if(st.score > best) best = st.score;
+  bestEl.textContent = String(best);
+  try { localStorage.setItem('hanyan2048best', String(best)); } catch(e){}
+  if(!canMove(st.grid)){
+    document.getElementById('over-title').textContent = '这局结束了';
+    document.getElementById('over-sub').textContent = '得分 ' + st.score + '，按「新开一局」再来';
+    overlay.classList.add('show');
+  }else{
+    overlay.classList.remove('show');
+  }
+}
+
+function step(dir){
+  if(move(st, dir)){
+    paint();
+  }
+}
+
+document.getElementById('new').addEventListener('click', function(){
+  st = newGame((Date.now() >>> 0) % 2147483647);
+  paint();
+});
+
+window.addEventListener('keydown', function(e){
+  var map = {
+    ArrowUp:'上', ArrowDown:'下', ArrowLeft:'左', ArrowRight:'右',
+    w:'上', s:'下', a:'左', d:'右', W:'上', S:'下', A:'左', D:'右'
+  };
+  var dir = map[e.key];
+  if(dir){ e.preventDefault(); step(dir); }
+});
+
+var touchX = 0, touchY = 0;
+board.addEventListener('touchstart', function(e){
+  var t = e.changedTouches[0];
+  touchX = t.clientX; touchY = t.clientY;
+}, {passive:true});
+board.addEventListener('touchend', function(e){
+  var t = e.changedTouches[0];
+  var dx = t.clientX - touchX, dy = t.clientY - touchY;
+  if(Math.abs(dx) < 24 && Math.abs(dy) < 24) return;
+  if(Math.abs(dx) > Math.abs(dy)) step(dx > 0 ? '右' : '左');
+  else step(dy > 0 ? '下' : '上');
+}, {passive:true});
+
+/* ===== 自检：用汉言生成的黄金向量验证本页 JS 与 库/游戏2048.han 完全一致 ===== */
+(function selfCheck(){
+  var el = document.getElementById('check');
+  var pass = 0, fail = 0, firstFail = '';
+  for(var i=0;i<VEC.length;i++){
+    var v = VEC[i];
+    var s = newGame(v.seed);
+    for(var k=0;k<v.dir.length;k++) move(s, v.dir[k]);
+    var flat = [];
+    for(var a=0;a<4;a++) for(var b=0;b<4;b++) flat.push(s.grid[a][b]);
+    var ok = s.score === v.score && s.moves === v.moves;
+    if(ok){
+      for(var q=0;q<16;q++){ if(flat[q] !== v.grid[q]){ ok = false; break; } }
+    }
+    if(ok){ pass++; }
+    else {
+      fail++;
+      if(!firstFail) firstFail = '种子 ' + v.seed + ' 期望 ' + v.score + ' 分，本页算出 ' + s.score + ' 分';
+    }
+  }
+  if(fail === 0){
+    el.innerHTML = '规则对拍：<b>' + pass + ' / ' + VEC.length + ' 通过</b>' +
+      '<br>本页 JS 与汉言 <code>库/游戏2048.han</code> 在全部向量上逐格一致（含随机序列）。';
+  }else{
+    el.className = 'check bad';
+    el.innerHTML = '规则对拍：<b>' + pass + ' / ' + VEC.length + ' 通过，' + fail + ' 条不一致</b>' +
+      '<br>' + firstFail;
+  }
+})();
+
+paint();
+</script>
+</body>
+</html>

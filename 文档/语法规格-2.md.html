@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>语法规格 · 第二版 · 汉言</title>
+<link rel="stylesheet" href="../样式.css">
+</head>
+<body>
+<div class="顶"><a href="../index.html">← 汉言</a>　<a href="语法规格-2.md">原文 Markdown</a></div>
+<h1>汉言语法规格 · 第二版（汉言 2.0）</h1>
+<ul>
+<li>发布日期：2026-12-24</li>
+<li>实现版本：<code>语言版本()</code> = <code>2.0.0</code></li>
+<li>语法版本：<code>语法版本()</code> = <code>2</code></li>
+<li>兼容：<strong>完全向后兼容 v1</strong>。v1 的写法（<code>函数</code>/<code>返回</code>/<code>如果</code>/<code>当</code>/<code>遍历</code>）一字不改照样编译、照样跑；</li>
+</ul>
+<p>v2 的写法与 v1 的写法可以在同一个文件里混着写，不需要文件级开关，也不需要编译参数。</p>
+<h2>1 两个版本号为什么要分开</h2>
+<p>C++ 用 <code>C++11</code>/<code>C++17</code>/<code>C++20</code> 这种号，是把「语法长什么样」和「编译器实现到哪一步」绑在一个号里。</p>
+<p>汉言把它拆成两件事：</p>
+<table>
+<thead><tr><th>号</th><th>谁报</th><th>管什么</th><th>什么时候动</th></tr></thead><tbody>
+<tr><td>语言版本（<code>语言版本()</code>）</td><td><code>hanyan.py 版本</code>、生成的 C 产物头、<code>hy_rt.h</code> 的 <code>HY_LANG_VERSION</code></td><td>实现修订：修 bug、加内置函数、改性能</td><td>每次发版</td></tr>
+<tr><td>语法版本（<code>语法版本()</code>）</td><td>同左，另有 <code>HY_SYNTAX_VERSION</code></td><td>写法集合：收哪些关键字</td><td>只在改写法时动</td></tr>
+</tbody></table>
+<p>好处很直接：加一个内置函数不会让「语法版本」跳号，老程序不会因为版本号变了就要重测；</p>
+<p>反过来，改写法时一定能从号上看出来。<strong>语法版本 2</strong> 的含义就是「收第 2 节这套写法」，它不是另一门语言。</p>
+<h2>2 v2 写法（第一批）</h2>
+<table>
+<thead><tr><th>v2 写法</th><th>等价 v1 写法</th><th>一句话解释</th></tr></thead><tbody>
+<tr><td><code>工序 名(参…)</code></td><td><code>函数 名(参…)</code></td><td>一段「拿料、干活、交付」的事叫工序，不叫函数</td></tr>
+<tr><td><code>交出 值</code></td><td><code>返回 值</code></td><td>工序把结果交出去</td></tr>
+<tr><td><code>倘若 条件</code></td><td><code>如果 条件</code></td><td></td></tr>
+<tr><td><code>往复 条件</code></td><td><code>当 条件</code></td><td></td></tr>
+<tr><td><code>逐项 名 在 表</code></td><td><code>遍历 名 在 表</code></td><td>表里逐项过一遍，名字里就带「逐项」</td></tr>
+</tbody></table>
+<p><code>否则</code>、<code>否则如果</code>、<code>尝试</code>/<code>捕获</code>、<code>常量</code>、<code>跳出</code>、<code>继续</code>、<code>真</code>/<code>假</code>/<code>空</code> 两版通用，不改名。</p>
+<h3>2.1 怎么实现的（为什么不是两套语法）</h3>
+<p>v2 不是第二棵树，也不做「写法开关」。词法阶段就把别名折成 v1 关键字：</p>
+<pre><code>工序 → 函数     交出 → 返回     倘若 → 如果     往复 → 当     逐项 → 遍历</code></pre>
+<p>解释器在 <code>hanyan.py</code> 的 <code>_V2_ALIAS</code> 折，原生编译器在 <code>自举/词法.han</code> 的 <code>别名表</code> 折。</p>
+<p>折完之后语法分析、中间表示、代码生成、运行时全部走同一条路，</p>
+<p>所以<strong>不可能出现「v2 在解释器能跑、在原生版不能跑」这种分歧</strong>——两边看到的是同一批关键字。</p>
+<p>代价是报错文案里出现的是 v1 名字（<code>函数 “阶乘”</code>），这是有意的：诊断信息只有一套，不随写法漂移。</p>
+<h2>3 与别的语言的关系（不是抄的，是哪来的）</h2>
+<p>写之前先把「抄」和「撞」分清：</p>
+<ul>
+<li><strong>不是抄 C/C++</strong>：汉言的语句块用缩进界定，没有大括号，没有分号结尾，没有 <code>int x;</code> 式声明，没有指针，没有 <code>main</code>。</li>
+<li><strong>不是抄 Python</strong>：Python 的块标记是冒号+缩进，汉言没有冒号；Python 的作用域、类、装饰器、<code>self</code> 汉言都没有；</li>
+</ul>
+<p><code>如果/当/遍历</code> 这类词是中文里本来就有的连词，任何一门中文语言都会用到，不构成结构上的照搬。</p>
+<ul>
+<li><strong>不是抄 Go/Rust/Lua</strong>：没有 <code>func</code>/<code>fn</code>/<code>end</code>，没有所有权与生命周期概念，没有 <code>end</code> 收尾块。</li>
+<li><strong>v2 的取舍理由</strong>：选「工序/交出」而不是继续用「函数/返回」，是因为「函数」是数学词（映射），</li>
+</ul>
+<p>而汉言里这个东西有副作用、有循环、会报错，本质更接近「一道工序」；「交出」比「返回」更贴近</p>
+<p>「把算好的东西交给调用方」这个动作。这批词是为了自洽，不是为了跟谁不同而不同。</p>
+<h2>4 兼容与验收</h2>
+<ul>
+<li>验收文件：<code>原生版/测试/语法第二版.han</code>（24 条断言，A 版本报号 / B 工序式写法 / C 混写与等价 / D 两号互不干扰），</li>
+</ul>
+<p>已进 <code>原生版/回归.sh</code> 的 <code>TEST_LIST</code>，双引擎逐字节对拍。</p>
+<ul>
+<li>单元测试：<code>测试/test_hanyan.py::test_语法第二版</code>。</li>
+<li>v1 的 514 项解释器测试 + 全部原生回归组不受影响（v1 关键字一个没删）。</li>
+<li>已知口径差异（非缺陷）：内置函数实参个数，解释器在<strong>运行期</strong>判，原生编译器在<strong>编译期</strong>判。</li>
+</ul>
+<p>因此「<code>语法版本(1)</code> 报错」这一条只能写进 Python 单测，不能写进双引擎对拍文件。</p>
+<h2>5 下一版（v3）候选</h2>
+<p>按「先能验、再加」的顺序排：</p>
+<ol>
+<li><code>倘若…否则倘若…</code>（把 <code>否则如果</code> 也换一套词，现在两版同名）。</li>
+<li><code>工序</code> 的返回值检查：声明过「交出 整数」就编译期拦 <code>交出 "文本"</code>。</li>
+<li>块标记从纯缩进扩成「可选的 <code>完毕</code> 收尾」，让长工序在编辑器折行后仍看得出边界。</li>
+<li><code>逐项</code> 支持带序号的写法（<code>逐项 项、序 在 表</code>）。</li>
+</ol>
+<p>以上都还没实现，不要当成既有能力。</p>
+<p class="尾">本页由汉言语自身生成：<code>python3 hanyan.py 运行 工具/生成站点.han</code></p>
+</body>
+</html>

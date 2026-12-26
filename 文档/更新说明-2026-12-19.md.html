@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>更新说明 · 汉言</title>
+<link rel="stylesheet" href="../样式.css">
+</head>
+<body>
+<div class="顶"><a href="../index.html">← 汉言</a>　<a href="更新说明-2026-12-19.md">原文 Markdown</a></div>
+<h1>汉言 Windows 端更新包（2026-12-19）</h1>
+<p>把这个包里的文件按原路径覆盖到你的汉言目录（例如 <code>D:\doubao\汉言-中文编程语言\</code>）即可。</p>
+<h2>这次修的是什么</h2>
+<p>你遇到的“电脑版编译器编译不了、缺少东西”，实测是四件事叠在一起：</p>
+<ol>
+<li><strong>种子.exe 太旧</strong>（2026-12-10 那份）。它不认识后来的 <code>引用</code> 语义，示例 10 会报</li>
+</ol>
+<p><code>找不到要引用的文件“工具库.han”</code>，新语法也会报“未知的内置函数”。→ 换成 2026-12-19 构建的 <code>种子.exe</code>。</p>
+<ol>
+<li><strong>机器上没有 gcc 在 PATH 里</strong>。C 语言编译器不自带，<code>种子.exe</code> 只把 <code>.han</code> 翻成 <code>.c</code>，<code>.c → .exe</code> 必须靠 gcc/zig/clang。</li>
+</ol>
+<p>你机器上其实装了两套（Dev-Cpp 的 TDM-GCC 4.9.2、MSYS2 GCC 16.2.0），但都没进 PATH。</p>
+<ol>
+<li><strong>Dev-Cpp 的 GCC 4.9.2 编不动汉言的 C 代码</strong>：它的 <code>hy_rt.h</code> 里有中文标识符（如 <code>位 += 1;</code>），</li>
+</ol>
+<p>GCC 10 才支持 UTF-8 标识符；而且默认 C89 不接受 for 里声明变量。所以要用 MSYS2 的 GCC 16。</p>
+<ol>
+<li><strong>hyside.exe 自身的三个缺陷</strong>：</li>
+</ol>
+<p>- 命令行传相对路径时被误判成“先把文件存盘”；</p>
+<p>- 探测编译器时只看 PATH，不去常见安装目录找，也不问版本；</p>
+<p>- 调用 gcc 时不带 <code>-std=gnu11</code>，且没把 gcc 目录加进 PATH（MSYS2 的 gcc 缺了自家 DLL 会静默失败）。</p>
+<h2>包里有什么</h2>
+<table>
+<thead><tr><th>文件</th><th>说明</th></tr></thead><tbody>
+<tr><td><code>Windows\示例exe\种子.exe</code></td><td>2026-12-19 构建（1,558,528 字节），含到 T751 的全部内置</td></tr>
+<tr><td><code>Windows\编辑器\hyside.exe</code></td><td>修好的 IDE：编译器自动探测 + 版本检查 + <code>-std=gnu11</code> + 相对路径可用</td></tr>
+<tr><td><code>原生版\hy_rt.h</code>、<code>hy_win.h</code></td><td>与种子配套的 C 运行时头（缺了就对不上）</td></tr>
+<tr><td><code>一键编译.bat</code></td><td>不用 IDE：把 <code>.han</code> 拖到它上面就出 <code>.exe</code> 并运行</td></tr>
+</tbody></table>
+<h2>一键编译.bat 用法</h2>
+<ol>
+<li>把 <code>一键编译.bat</code> 放在汉言目录根下（和 <code>Windows\</code>、<code>原生版\</code> 同级）。</li>
+<li>把任意 <code>.han</code> 文件拖到它上面，或命令行：<code>一键编译.bat 示例\10-模块与数据.han</code></li>
+<li>它会自动在 <code>C:\msys64</code>、<code>D:\msys64</code>、Dev-Cpp 等位置找 gcc，挑版本，编译并运行。</li>
+</ol>
+<h2>实测结果（本机 Windows，MSYS2 GCC 16.2.0）</h2>
+<ul>
+<li><code>示例 01–10</code> 中 01–09 全部编译成功并生成 exe；10 需要新版 <code>种子.exe</code>（本包已含）。</li>
+<li>生成物为静态链接 exe，双击即可运行，不依赖 DLL。</li>
+</ul>
+<p class="尾">本页由汉言语自身生成：<code>python3 hanyan.py 运行 工具/生成站点.han</code></p>
+</body>
+</html>

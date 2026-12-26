@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>汉言 · 中文编程语言</title>
+<meta name="description" content="汉言是一门用汉字书写的中文编程语言，零第三方依赖，自带 Python 解释器与 C 原生编译器，双引擎逐字节同结果，可在浏览器直接试玩。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="汉言 · 中文编程语言">
+<meta property="og:description" content="用汉字写代码：零第三方依赖，自带解释器、C 原生编译器、渲染与 3D 游戏引擎，浏览器里就能直接试玩。">
+<meta property="og:url" content="https://hanyan-lang.github.io/hanyan/">
+<meta property="og:locale" content="zh_CN">
+<meta name="twitter:card" content="summary">
+<link rel="canonical" href="https://hanyan-lang.github.io/hanyan/">
+<link rel="stylesheet" href="样式.css">
+</head>
+<body>
+<h1>汉言<span class="签">当前版本 2.0.0 · 语法版本 2</span></h1>
+<p class="介">一门用汉字写的中文编程语言。零第三方依赖：解释器只用 Python 标准库，原生编译器只用 C 标准库，同一个程序在两边逐字节同结果。</p>
+<p class="介">源码、文档、验收测试都在 <a href="https://github.com/hanyan-lang/hanyan">GitHub 仓库</a> 与 <a href="https://codeberg.org/hanyan-lang/hanyan">Codeberg 仓库</a> 里，下面的文档就是全部说明；也可以不安装任何东西，先在浏览器里直接试写、直接运行。</p>
+
+<div class="试玩">
+  <a href="在线体验/编译器/index.html">
+    <b>在线编译器 →</b>
+    <span>纯浏览器运行，内置「你好 / 九九乘法表 / 斐波那契 / 排序 / 汉诺塔」等 10 个示例，打开就能写中文代码。</span>
+  </a>
+  <a href="在线体验/2048/index.html">
+    <b>汉言版 2048 →</b>
+    <span>用汉言编写的小游戏示例，看看这门语言能做出什么可交互的东西。</span>
+  </a>
+</div>
+
+<div class="开始">
+  <h2>源码仓库</h2>
+  <p>全部代码与文档同时托管在 GitHub 与 Codeberg，两处内容一致，公开可克隆、可提 issue，任选其一：</p>
+  <pre><code>git clone https://github.com/hanyan-lang/hanyan.git
+# 或
+git clone https://codeberg.org/hanyan-lang/hanyan.git</code></pre>
+  <p>仓库地址：<a href="https://github.com/hanyan-lang/hanyan">github.com/hanyan-lang/hanyan</a>　·　<a href="https://codeberg.org/hanyan-lang/hanyan">codeberg.org/hanyan-lang/hanyan</a>　·　有问题在仓库的「议题 / Issues」里提。</p>
+  <p style="margin-bottom:0">许可证：<b>MIT</b> —— 免费使用、免费修改、免费商用、免费再发布，保留版权声明即可。</p>
+</div>
+
+<div class="开始">
+  <h2>本地快速开始</h2>
+  <p>需要 Python 3.10+（原生编译器另需 C 编译器），在仓库根目录执行：</p>
+  <pre><code>python3 hanyan.py 运行 示例/01-你好.han</code></pre>
+  <p style="margin-bottom:0">完整安装、目录结构与原生编译方法见 <a href="文档/README.md.html">项目简介</a>。</p>
+</div>
+
+<h2>文档</h2>
+<div class="目录">
+<div class="目录项"><b><a href="文档/README.md.html">项目简介</a></b><span>汉言是什么、怎么跑起来、目录结构　<a href="文档/README.md">原文 Markdown</a></span></div>
+<div class="目录项"><b><a href="文档/语法手册.md.html">语法手册</a></b><span>关键字、表达式、语句块、内置函数全表　<a href="文档/语法手册.md">原文 Markdown</a></span></div>
+<div class="目录项"><b><a href="文档/语法规格-2.md.html">语法规格 · 第二版</a></b><span>汉言 2.0 的写法集合与版本号口径　<a href="文档/语法规格-2.md">原文 Markdown</a></span></div>
+<div class="目录项"><b><a href="文档/语法变更记录.md.html">语法变更记录</a></b><span>写法层面每次改了什么、为什么改　<a href="文档/语法变更记录.md">原文 Markdown</a></span></div>
+<div class="目录项"><b><a href="文档/能力矩阵.md.html">能力矩阵</a></b><span>已实现能力条目与验收状态　<a href="文档/能力矩阵.md">原文 Markdown</a></span></div>
+<div class="目录项"><b><a href="文档/规范.md.html">工程规范</a></b><span>零依赖、双引擎一致、测试先行的约束　<a href="文档/规范.md">原文 Markdown</a></span></div>
+<div class="目录项"><b><a href="文档/路线.md.html">路线</a></b><span>还没做的、正在做的、不打算做的　<a href="文档/路线.md">原文 Markdown</a></span></div>
+<div class="目录项"><b><a href="文档/更新说明-2026-12-19.md.html">更新说明</a></b><span>2026-12-19 这一版改了什么　<a href="文档/更新说明-2026-12-19.md">原文 Markdown</a></span></div>
+</div>
+<p class="尾">汉言 · 中文编程语言　|　解释器与原生编译器双引擎一致，全部文档随源码一同发布。</p>
+</body>
+</html>
